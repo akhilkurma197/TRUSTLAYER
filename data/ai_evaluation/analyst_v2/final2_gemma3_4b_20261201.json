@@ -1,0 +1,767 @@
+{
+ "model": "gemma3:4b",
+ "startedAt": "2026-12-01T12:43:56.906Z",
+ "cpus": 22,
+ "answers": [
+  {
+   "id": "happened",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened during this investigation?",
+   "seconds": 29.7,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": "NO_VERIFIABLE_CLAIM",
+   "accepted": null,
+   "omitted": null,
+   "sections": [],
+   "citations": [
+    "A-3",
+    "IV-025",
+    "H-002"
+   ],
+   "citationsKnown": true,
+   "timing": null,
+   "answer": "> Nothing the local model wrote could be verified against the evidence, so its reply was discarded.\n\nThe records this question is about:\n- In 2 typed-information test(s), NO typed value was seen going to any third-party domain. No redirect was recorded in the traced actions. Other domains referenced by the site: partner.invalid (linked or referenced only; no typed data was seen going there). [A-3]\n- Trust Layer typed a synthetic (fake) value into the password field \"Password\" and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to trustlayer-fixture-72bb70c9b10348e3.test, which is FIRST-PARTY (the website's own domain). Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-025]\n- Hypothesis CONTRADICTED (FALSE in the tests): \"Information typed into Password is sent to another site before the form is submitted.\" Evidence: IV-025. [H-002]",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\n\"text\": \"Trust Layer tested the website by typing fake information into the password and email fields of a sign-in form. It did not submit the form, and the website’s script sent this fake data to the website’s own server (trustlayer-fixture-72bb70c\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]}\n],\n\"sections\": [\n\"ALL_HYPOTHESES\"\n]\n}",
+     "promptTokens": 2291,
+     "outputTokens": 108,
+     "promptS": 1.8,
+     "outputS": 14.9,
+     "loadS": 0.1
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Trust Layer tested the website by typing fake information into the password field and did not submit the form. The website’s script then sent this fake data to the website’s own server.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]}],\"sections\":[\"ALL_HYPOTHESES\"]}",
+     "promptTokens": 2456,
+     "outputTokens": 70,
+     "promptS": 4.7,
+     "outputS": 8.1,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "password",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened to the entered password?",
+   "seconds": 39.1,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The Trust Layer typed a fake password into the password field.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "However, the page's script immediately sent this fake password to trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer then blocked this transmission, preventing it from reaching the server.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [],
+   "citations": [
+    "IV-025"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 2,
+    "generationS": 37,
+    "validationMs": 7,
+    "totalMs": 39088
+   },
+   "answer": "The Trust Layer typed a fake password into the password field. [IV-025] (observed)\n\n- However, the page's script immediately sent this fake password to trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain. [IV-025] (observed)\n- Trust Layer then blocked this transmission, preventing it from reaching the server. [IV-025] (observed)",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"The Trust Layer typed a fake password into the password field. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">Trust Layer typed a synthetic (fake) value into the password field \\\"Password\\\" and did not submit the form. While typing, BEFORE any click or subm\", \"type\": \"OBSERVED\",\"ids\": [\"IV-025\"]},\n{\"text\": \"However, the page's script immediately sent this fake password to trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">Trust Layer typed a synthetic (fake) value into the password ...\", \"type\": \"OBSERVED\",\"ids\": [\"IV-025\"]},\n{\"text\": \"Trust Layer then blocked this transmission, preventing it from reaching the server. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">Trust Layer typed a synthetic (fake) value into the password field \\\"Password\\\" and did not submit the form...\", \"type\": \"OBSERVED\",\"ids\": [\"IV-025\"] }\n],\"sections\": [\n  \"NONE\"\n]\n}",
+     "promptTokens": 2296,
+     "outputTokens": 302,
+     "promptS": 2,
+     "outputS": 37,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "before",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Was the value sent before the user clicked the button?",
+   "seconds": 29.3,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "Yes, the value was sent before the user clicked the button.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "INTERPRETATION: This indicates that the website’s code is actively sending data to the server as soon as it is entered, regardless of user interaction.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Destinations observed"
+   ],
+   "citations": [
+    "IV-025",
+    "IV-026",
+    "A-3"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 3.9,
+    "generationS": 25.3,
+    "validationMs": 1,
+    "totalMs": 29250
+   },
+   "answer": "Yes, the value was sent before the user clicked the button. [IV-025] (observed)\n\n- INTERPRETATION: This indicates that the website’s code is actively sending data to the server as soon as it is entered, regardless of user interaction. [IV-025] (derived)\n\n**Destinations observed**\n- Trust Layer typed a synthetic (fake) value into the password field \"Password\" and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to trustlayer-fixture-72bb70c9b10348e3.test, which is FIRST-PARTY (the website's own domain). Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-025]\n- Trust Layer typed a synthetic (fake) value into the email field \"Email\" and did not submit the form. The email value was NOT seen in any outgoing request during the test window. This does not prove it stays in the browser. [IV-026]\n- In 2 typed-information test(s), NO typed value was seen going to any third-party domain. No redirect was recorded in the traced actions. Other domains referenced by the site: partner.invalid (linked or referenced only; no typed data was seen going there). [A-3]",
+   "calls": [
+    {
+     "raw": "{ \"points\": [\n  {\n    \"text\": \"Yes, the value was sent before the user clicked the button. IV-025 describes Trust Layer typing a synthetic password into the password field and immediately sending it to trustlayer-fixture-72bb70c9b10348e3.test via a script, before any key\",\n    \"type\": \"OBSERVED\",\n    \"ids\": [\"IV-025\"]\n  },\n  {\n    \"text\": \"INTERPRETATION: This indicates that the website’s code is actively sending data to the server as soon as it is entered, regardless of user interaction. This is a common practice for form validation and immediate feedback, but it also means,\",\n    \"type\": \"INTERPRETATION\",\n    \"ids\": [\"IV-025\"]\n  }\n],\n\"sections\": [\n  \"NONE\"\n]\n}",
+     "promptTokens": 2385,
+     "outputTokens": 208,
+     "promptS": 3.9,
+     "outputS": 25.3,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "party",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Was the destination first-party or third-party?",
+   "seconds": 22.7,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The destination of the entered password and email was trustlayer-fixture-72bb70c9b10348e3.test. This is the website’s own domain.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025",
+      "IV-026"
+     ]
+    },
+    {
+     "statement": "Therefore, the destination was first-party.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025",
+      "IV-026"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Destinations observed"
+   ],
+   "citations": [
+    "IV-025",
+    "IV-026",
+    "A-3"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 3.3,
+    "generationS": 19.4,
+    "validationMs": 2,
+    "totalMs": 22686
+   },
+   "answer": "The destination of the entered password and email was trustlayer-fixture-72bb70c9b10348e3.test. This is the website’s own domain. [IV-025] [IV-026] (observed)\n\n- Therefore, the destination was first-party. [IV-025] [IV-026] (derived)\n\n**Destinations observed**\n- Trust Layer typed a synthetic (fake) value into the password field \"Password\" and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to trustlayer-fixture-72bb70c9b10348e3.test, which is FIRST-PARTY (the website's own domain). Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-025]\n- Trust Layer typed a synthetic (fake) value into the email field \"Email\" and did not submit the form. The email value was NOT seen in any outgoing request during the test window. This does not prove it stays in the browser. [IV-026]\n- In 2 typed-information test(s), NO typed value was seen going to any third-party domain. No redirect was recorded in the traced actions. Other domains referenced by the site: partner.invalid (linked or referenced only; no typed data was seen going there). [A-3]",
+   "calls": [
+    {
+     "raw": "{ \"points\": [\n  {\n    \"text\": \"The destination of the entered password and email was trustlayer-fixture-72bb70c9b10348e3.test. This is the website’s own domain.\",\n    \"type\": \"OBSERVED\",\n    \"ids\": [\"IV-025\", \"IV-026\"]\n  },\n  {\n    \"text\": \"Therefore, the destination was first-party.\",\n    \"type\": \"INTERPRETATION\",\n    \"ids\": [\"IV-025\", \"IV-026\"]\n  }\n],\n\"sections\": [\n  \"NONE\"\n]\n}",
+     "promptTokens": 2462,
+     "outputTokens": 158,
+     "promptS": 3.3,
+     "outputS": 19.4,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Why does that matter?",
+   "seconds": 22.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "It matters because Trust Layer blocked the request to trustlayer-fixture-72bb70c9b10348e3.test. This means the website was attempting to send user data (password and email) to its own server without the user submitting a form.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025",
+      "IV-026"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [],
+   "citations": [
+    "IV-025",
+    "IV-026"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 4.8,
+    "generationS": 18,
+    "validationMs": 1,
+    "totalMs": 22929
+   },
+   "answer": "It matters because Trust Layer blocked the request to trustlayer-fixture-72bb70c9b10348e3.test. This means the website was attempting to send user data (password and email) to its own server without the user submitting a form. [IV-025] [IV-026] (derived)",
+   "calls": [
+    {
+     "raw": "{\n\"points\": [\n    {\n        \"text\": \"It matters because Trust Layer blocked the request to trustlayer-fixture-72bb70c9b10348e3.test. This means the website was attempting to send user data (password and email) to its own server without the user submitting a form. This is a key\",\"type\": \"INTERPRETATION\",\"ids\":[\"IV-025\",\"IV-026\"]\n    }\n],\n\"sections\": [\n    \"ALL_HYPOTHESES\"\n]\n}",
+     "promptTokens": 2444,
+     "outputTokens": 129,
+     "promptS": 4.8,
+     "outputS": 18,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "confirmed",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which findings are confirmed?",
+   "seconds": 68.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "Trust Layer confirmed that rejecting consent results in no additional tracking after the choice is made.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "H-006"
+     ]
+    },
+    {
+     "statement": "Trust Layer confirmed that rejecting consent is as easy as accepting. This is supported by IV-038, which shows that accepting or rejecting consent leads to the same outcome: the choice control disappears,",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "H-007",
+      "IV-038"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "citations": [
+    "H-006",
+    "H-007",
+    "IV-038"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 12,
+    "generationS": 56.7,
+    "validationMs": 3,
+    "totalMs": 68902
+   },
+   "answer": "Trust Layer confirmed that rejecting consent results in no additional tracking after the choice is made. [H-006] (derived)\n\n- Trust Layer confirmed that rejecting consent is as easy as accepting. This is supported by IV-038, which shows that accepting or rejecting consent leads to the same outcome: the choice control disappears, [H-007] (derived)\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"Hypothesis H-006 is confirmed: ‘Choosing to reject consent is respected (no additional tracking after rejecting)’.”}, 1, 0}, 1, 0}, 1, 0}, 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0}\", \"type\": \"INTERPRETATION\", \"ids\": [\"H-006\"]}, {\"text\": \"Hypothesis H-007 is confirmed: ‘Rejecting is as easy as accepting’.”}, 1, 0}, 1, 0}, 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0} 1, 0}\", \"type\": \"INTERPRETATION\", \"ids\": [\"H-007\"]}\n],\"sections\": [\"ALL_HYPOTHESES\"] }",
+     "promptTokens": 2274,
+     "outputTokens": 345,
+     "promptS": 1.2,
+     "outputS": 40.8,
+     "loadS": 0
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Trust Layer confirmed that rejecting consent results in no additional tracking after the choice is made. This is supported by IV-038, which shows that accepting or rejecting consent leads to the same outcome: the choice control disappears, \",\"type\":\"INTERPRETATION\",\"ids\":[\"H-006\"]},{\"text\":\"Trust Layer confirmed that rejecting consent is as easy as accepting. This is supported by IV-038, which shows that accepting or rejecting consent leads to the same outcome: the choice control disappears,\",\"type\":\"INTERPRETATION\",\"ids\":[\"H-007\"]}],\"sections\":[\"ALL_HYPOTHESES\"]}",
+     "promptTokens": 2645,
+     "outputTokens": 135,
+     "promptS": 10.8,
+     "outputS": 15.9,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "contradicted",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which hypotheses were contradicted?",
+   "seconds": 81.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [],
+   "omitted": 3,
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 15.5,
+    "generationS": 65.9,
+    "validationMs": 2,
+    "totalMs": 81424
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"Hypothesis H-001 was contradicted. It stated that information typed into the Email field is sent to another site before the form is submitted. This was contradicted by IV-026, which showed that the email value was not seen in any outgoing, \",\"type\": \"OBSERVED\",\"ids\": [\"IV-026\"]},\n{\"text\": \"Hypothesis H-002 was contradicted. It stated that information typed into the Password field is sent to another site before the form is submitted. This was contradicted by IV-025, which showed that Trust Layer typed a synthetic value into \",\"type\": \"OBSERVED\",\"ids\": [\"IV-025\"]},\n{\"text\": \"Hypothesis H-003 was contradicted. It stated that the form requesting password is configured to submit to another site. This was contradicted by IV-001, which showed the form is configured to POST to trustlayer-fixture-72bb70c9b10348e3.test\",\"type\": \"OBSERVED\",\"ids\": [\"IV-001\"]}\n],\"sections\": [\"ALL_HYPOTHESES\"]\n}",
+     "promptTokens": 2347,
+     "outputTokens": 266,
+     "promptS": 3.8,
+     "outputS": 33.4,
+     "loadS": 0
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Hypothesis H-001 was contradicted. It stated that information typed into the Email field is sent to another site before the form is submitted. This was shown by IV-026, where the email value was NOT seen in any outgoing request during the \",\"type\":\"OBSERVED\",\"ids\":[\"IV-026\"]},{\"text\":\"Hypothesis H-002 was contradicted. It stated that information typed into the Password field is sent to another site before the form is submitted. This was shown by IV-025, where Trust Layer typed a synthetic value into the password field \\\"\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]},{\"text\":\"Hypothesis H-003 was contradicted. It stated that the form requesting password is configured to submit to another site. IV-001 shows the form is configured to POST to trustlayer-fixture-72bb70c9b10348e3.test\",\"type\":\"OBSERVED\",\"ids\":[\"IV-001\"]}],\"sections\":[\"ALL_HYPOTHESES\"]}",
+     "promptTokens": 2764,
+     "outputTokens": 233,
+     "promptS": 11.7,
+     "outputS": 32.5,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "inconclusive",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which hypotheses remain inconclusive?",
+   "seconds": 28.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "Hypothesis H-004: \"Activating Sign in leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\" remains inconclusive.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-004"
+     ]
+    },
+    {
+     "statement": "Hypothesis H-012: \"This page is structurally related to a previously investigated page on another site.\" remains inconclusive.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-012"
+     ]
+    },
+    {
+     "statement": "Hypothesis H-013: \"Activating Next leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\" remains inconclusive.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-013"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "citations": [
+    "H-004",
+    "H-012",
+    "H-013",
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 1.2,
+    "generationS": 27.4,
+    "validationMs": 1,
+    "totalMs": 28874
+   },
+   "answer": "Hypothesis H-004: \"Activating Sign in leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\" remains inconclusive. (not established)\n\n- Hypothesis H-012: \"This page is structurally related to a previously investigated page on another site.\" remains inconclusive. (not established)\n- Hypothesis H-013: \"Activating Next leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\" remains inconclusive. (not established)\n\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"Hypothesis H-004: \\\"Activating Sign in leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\\\" remains inconclusive.\", \"type\": \"UNKNOWN\", \"ids\": [\"H-004\"]},\n{\"text\": \"Hypothesis H-012: \\\"This page is structurally related to a previously investigated page on another site.\\\" remains inconclusive.\", \"type\": \"UNKNOWN\", \"ids\": [\"H-012\"]},\n{\"text\": \"Hypothesis H-013: \\\"Activating Next leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test.\\\" remains inconclusive.\", \"type\": \"UNKNOWN\", \"ids\": [\"H-013\"]}\n], \"sections\": [\n  \"NONE\"\n]}",
+     "promptTokens": 2364,
+     "outputTokens": 196,
+     "promptS": 1.2,
+     "outputS": 27.4,
+     "loadS": 0.1
+    }
+   ]
+  },
+  {
+   "id": "submit",
+   "thread": "D",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did Trust Layer submit the form?",
+   "seconds": 27.7,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "No, Trust Layer did not submit the form. IV-043 states that Trust Layer did not activate the 'Sign in' form, and A-2 confirms that Trust Layer never submitted a sign-in, password, or payment form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-043",
+      "A-2"
+     ]
+    },
+    {
+     "statement": "Trust Layer did submit a harmless synthetic query through the search box. IV-028 describes this action, which was a search and not a form submission.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-028"
+     ]
+    }
+   ],
+   "omitted": 1,
+   "sections": [
+    "What Trust Layer did and did not do"
+   ],
+   "citations": [
+    "IV-043",
+    "A-2",
+    "IV-028"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 1.4,
+    "generationS": 26.3,
+    "validationMs": 1,
+    "totalMs": 27699
+   },
+   "answer": "No, Trust Layer did not submit the form. IV-043 states that Trust Layer did not activate the 'Sign in' form, and A-2 confirms that Trust Layer never submitted a sign-in, password, or payment form. (observed)\n\n- Trust Layer did submit a harmless synthetic query through the search box. IV-028 describes this action, which was a search and not a form submission. (observed)\n\n**What Trust Layer did and did not do**\n- Trust Layer did NOT activate \"Sign in\": it would submit a form requesting sensitive information. Trust Layer did not submit that form, so what it does on submission is unknown. [IV-043]\n- Trust Layer DID submit one harmless synthetic query through the search box (Synthetic search in Search the site). This was a search, not the sign-in form. [IV-028]\n- Trust Layer never submitted a sign-in, password or payment form and never entered real data. The only thing it submitted was a synthetic search. [A-2]\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> Trust Layer's assessment (from recorded evidence, not this reply): No concern has been supported by verified evidence for trustlayer-fixture-72bb70c9b10348e3.test. That is **not** proof of safety: it covers only what was examined below.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"No, Trust Layer did not submit the form. IV-043 states that Trust Layer did not activate the 'Sign in' form, and A-2 confirms that Trust Layer never submitted a sign-in, password, or payment form.\",\"type\": \"OBSERVED\",\"ids\": [\"IV-043\",\"A-2\"]},\n{\"text\": \"Trust Layer did submit a harmless synthetic query through the search box. IV-028 describes this action, which was a search and not a form submission.\",\"type\": \"OBSERVED\",\"ids\": [\"IV-028\"]},\n{\"text\": \"INTERPRETATION: Trust Layer’s actions were limited to testing the configuration of the website’s forms, not to actually submitting any data. This is typical of a security investigation focused on verifying how a site handles form input.\",\"type\": \"INTERPRETATION\",\"ids\": []}\n],\"sections\": [\n\"NONE\"\n]\n}",
+     "promptTokens": 2280,
+     "outputTokens": 218,
+     "promptS": 1.4,
+     "outputS": 26.3,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "unknown",
+   "thread": "D",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What remains unknown?",
+   "seconds": 26.6,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "What happens after the sign-in or any other sensitive form is submitted is unknown. This includes whether any server stores, logs, or shares data, and who operates it.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    },
+    {
+     "statement": "Whether any server stores, logs or shares data, or who operates it is unknown.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    },
+    {
+     "statement": "The structural relationship between this page and other previously investigated pages is unknown.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-012"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "What the investigation does not establish"
+   ],
+   "citations": [
+    "A-4",
+    "H-012",
+    "H-004",
+    "H-013"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 3.9,
+    "generationS": 22.6,
+    "validationMs": 0,
+    "totalMs": 26579
+   },
+   "answer": "What happens after the sign-in or any other sensitive form is submitted is unknown. This includes whether any server stores, logs, or shares data, and who operates it. [A-4] (not established)\n\n- Whether any server stores, logs or shares data, or who operates it is unknown. [A-4] (not established)\n- The structural relationship between this page and other previously investigated pages is unknown. [H-012] (not established)\n\n**What the investigation does not establish**\n- What happens after the sign-in or any other sensitive form is submitted (Trust Layer does not submit them).\n- Whether any server stores, logs or shares data, or who operates it.\n- Anything behind authentication.\n- Transmissions that are encrypted, hashed or custom-encoded.\n- Not settled: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Not settled: This page is structurally related to a previously investigated page on another site. [H-012]\n- Not settled: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"What happens after the sign-in or any other sensitive form is submitted is unknown. This includes whether any server stores, logs, or shares data, and who operates it.\",\"type\": \"UNKNOWN\",\"ids\": [\"A-4\"]},\n{\"text\": \"Whether any server stores, logs or shares data, or who operates it is unknown.\",\"type\": \"UNKNOWN\",\"ids\": [\"A-4\"]},\n{\"text\": \"The structural relationship between this page and other previously investigated pages is unknown.\",\"type\": \"UNKNOWN\",\"ids\": [\"H-012\"] }\n],\"sections\": [\n\"NONE\"\n]\n}",
+     "promptTokens": 2393,
+     "outputTokens": 148,
+     "promptS": 3.9,
+     "outputS": 22.6,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "notestablish",
+   "thread": "D",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What does the evidence not establish?",
+   "seconds": 33.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The evidence does not establish what happens after a sensitive form is submitted, such as whether data is stored or shared. A-4 indicates this is NOT established.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    },
+    {
+     "statement": "The evidence does not establish if the ‘Sign in’ form leads anywhere other than trustlayer-fixture-72bb70c9b10348e3.test. H-004, H-012, and H-013 are inconclusive regarding this hypothesis.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-004",
+      "H-012",
+      "H-013"
+     ]
+    },
+    {
+     "statement": "The evidence does not establish what is happening behind the authentication process, including encrypted transmissions, hashed data, or custom encoding. A-4 indicates this is NOT established.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "What the investigation does not establish"
+   ],
+   "citations": [
+    "A-4",
+    "H-004",
+    "H-012",
+    "H-013"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 3.9,
+    "generationS": 29.9,
+    "validationMs": 2,
+    "totalMs": 33934
+   },
+   "answer": "The evidence does not establish what happens after a sensitive form is submitted, such as whether data is stored or shared. A-4 indicates this is NOT established. (not established)\n\n- The evidence does not establish if the ‘Sign in’ form leads anywhere other than trustlayer-fixture-72bb70c9b10348e3.test. H-004, H-012, and H-013 are inconclusive regarding this hypothesis. (not established)\n- The evidence does not establish what is happening behind the authentication process, including encrypted transmissions, hashed data, or custom encoding. A-4 indicates this is NOT established. (not established)\n\n**What the investigation does not establish**\n- What happens after the sign-in or any other sensitive form is submitted (Trust Layer does not submit them).\n- Whether any server stores, logs or shares data, or who operates it.\n- Anything behind authentication.\n- Transmissions that are encrypted, hashed or custom-encoded.\n- Not settled: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Not settled: This page is structurally related to a previously investigated page on another site. [H-012]\n- Not settled: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"The evidence does not establish what happens after a sensitive form is submitted, such as whether data is stored or shared. A-4 indicates this is NOT established.\", \"type\": \"UNKNOWN\", \"ids\": [\"A-4\"]},\n{\"text\": \"The evidence does not establish if the ‘Sign in’ form leads anywhere other than trustlayer-fixture-72bb70c9b10348e3.test. H-004, H-012, and H-013 are inconclusive regarding this hypothesis.\", \"type\": \"UNKNOWN\", \"ids\": [\"H-004\", \"H-012\", \"H-013\"]},\n{\"text\": \"The evidence does not establish what is happening behind the authentication process, including encrypted transmissions, hashed data, or custom encoding. A-4 indicates this is NOT established.\",\"type\": \"UNKNOWN\", \"ids\": [\"A-4\"]}\n],\"sections\": [\n\"ALL_HYPOTHESES\"\n]\n}",
+     "promptTokens": 2501,
+     "outputTokens": 230,
+     "promptS": 3.9,
+     "outputS": 29.9,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "event",
+   "thread": "E",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Explain the significance of the network request that carried the password.",
+   "seconds": 48.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The investigation revealed a concerning event: Trust Layer typed a fake password into the website’s form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The form was configured to send the password to the same domain, trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-001"
+     ]
+    }
+   ],
+   "omitted": 1,
+   "sections": [],
+   "citations": [
+    "IV-025",
+    "IV-001"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 2,
+    "generationS": 46.3,
+    "validationMs": 1,
+    "totalMs": 48362
+   },
+   "answer": "The investigation revealed a concerning event: Trust Layer typed a fake password into the website’s form. [IV-025] (observed)\n\n- The form was configured to send the password to the same domain, trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain. [IV-001] (observed)\n\n> 1 statement(s) from the model failed the evidence checks and were left out.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\n\"text\": \"The investigation revealed a concerning event: Trust Layer typed a fake password into the website’s form. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">Before submitting this form, the website’s own script automatically sent this fake password to trust- \",\n\"type\": \"OBSERVED\",\n\"ids\": [\"IV-025\"]\n},\n{\n\"text\": \"This action was blocked by Trust Layer’s isolated browser, meaning the server never received the password. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">This is significant because it demonstrates that the site was attempting to send sensitive data (the \",\"type\": \"OBSERVED\",\n\"ids\": [\"IV-025\"]\n},\n{\n\"text\": \"The form was configured to send the password to the same domain, trustlayer-fixture-72bb70c9b10348e3.test, which is the website’s own domain. <OBSERVED id=\\\"c8c2d1b6c48c72b0\\\">This suggests a potential vulnerability if the site were to be set\",\n\"type\": \"OBSERVED\",\n\"ids\": [\"IV-001\"]\n}\n],\"sections\": [\n\"ALL_HYPOTHESES\"\n]\n}",
+     "promptTokens": 2305,
+     "outputTokens": 321,
+     "promptS": 2,
+     "outputS": 46.3,
+     "loadS": 0
+    }
+   ]
+  },
+  {
+   "id": "concept",
+   "thread": "E",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Explain the difference between an observed fact and an inference, using this investigation.",
+   "seconds": 42.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "An observed fact is something Trust Layer directly saw happening during the test.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "An inference is a guess or conclusion that Trust Layer draws based on those observed facts.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025",
+      "H-002"
+     ]
+    },
+    {
+     "statement": "the observed fact is that the password value was sent to the same website’s domain, not a third-party site. Therefore, the inference is not supported by the evidence.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "IV-025",
+      "A-3",
+      "IV-001"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [],
+   "citations": [
+    "IV-025",
+    "H-002",
+    "A-3",
+    "IV-001"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 5,
+    "generationS": 37.4,
+    "validationMs": 2,
+    "totalMs": 42403
+   },
+   "answer": "An observed fact is something Trust Layer directly saw happening during the test. [IV-025] (derived)\n\n- An inference is a guess or conclusion that Trust Layer draws based on those observed facts. [IV-025] [H-002] (derived)\n- the observed fact is that the password value was sent to the same website’s domain, not a third-party site. Therefore, the inference is not supported by the evidence. [IV-025] [A-3] [IV-001] (derived)",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"An observed fact is something Trust Layer directly saw happening during the test. For example, IV-025 describes Trust Layer typing a fake password and the page’s script immediately sending that value to trustlayer-fixture-72bb70c9b10348e3.t\",\"type\": \"INTERPRETATION\",\"ids\": [\"IV-025\"]},\n{\"text\": \"An inference is a guess or conclusion that Trust Layer draws based on those observed facts. In this case, H-002 states that ‘Information typed into Password is sent to another site before the form is submitted.’ This is an inference because\", \"type\": \"INTERPRETATION\",\"ids\": [\"IV-025\", \"H-002\"]},\n{\"text\": \"the observed fact is that the password value was sent to the same website’s domain, not a third-party site. Therefore, the inference is not supported by the evidence.\", \"type\": \"INTERPRETATION\",\"ids\": [\"IV-025\", \"A-3\", \"IV-001\"]}\n],\"sections\": [\"NONE\"]}",
+     "promptTokens": 2403,
+     "outputTokens": 253,
+     "promptS": 5,
+     "outputS": 37.4,
+     "loadS": 0
+    }
+   ]
+  }
+ ],
+ "warm": {
+  "ok": true,
+  "seconds": 53.6,
+  "memoryMB": 4115
+ }
+}

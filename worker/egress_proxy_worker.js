@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { ControlledEgressProxy } from '../core/investigators/egress_proxy.js';
 import { normalizeTestLocalFixturePolicy } from '../core/investigators/test_local_fixture.js';
+import { armEgressLifetime, EGRESS_LIFETIME_EXPIRED_EXIT_CODE, parseEgressLifetimeMs } from '../core/investigators/egress_lifetime.js';
 
 function argsFromCli() {
   const values = {};
@@ -23,6 +24,9 @@ if (!args.username || !args.password || !args.output) {
 }
 
 const correlationId = args.correlationId || 'UNAVAILABLE';
+let maxLifetimeMs;
+try { maxLifetimeMs = parseEgressLifetimeMs(args['max-lifetime-ms']); }
+catch { await failStartup('Egress proxy rejected an invalid max-lifetime-ms value.'); }
 const fixtureArguments = ['test-fixture-host', 'test-fixture-address', 'test-fixture-port', 'test-fixture-network'];
 const suppliedFixtureArguments = fixtureArguments.filter(name => args[name] !== undefined);
 let testLocalFixturePolicy = null;
@@ -51,6 +55,7 @@ const proxy = new ControlledEgressProxy({
 
 try {
   await proxy.start();
+  try { fs.writeFileSync('/tmp/.policy-token', proxy.policyToken, { mode: 0o600 }); } catch {}
   console.log('TRUST_LAYER_EGRESS_READY');
 } catch (error) {
   console.error(`Egress proxy failed to start: ${error.message}`);
@@ -73,14 +78,22 @@ function persistObservations() {
   }
 }
 const observationFlush = setInterval(persistObservations, 200);
-async function stop() {
+async function stop(exitCode = 0) {
   if (stopping) return;
+  try { fs.unlinkSync('/tmp/.policy-token'); } catch {}
   stopping = true;
   clearInterval(observationFlush);
   persistObservations();
   await proxy.stop();
-  process.exit(0);
+  process.exit(exitCode);
 }
 
-process.on('SIGTERM', stop);
-process.on('SIGINT', stop);
+process.on('SIGTERM', () => stop(0));
+process.on('SIGINT', () => stop(0));
+// Independent of the backend: if the owning job's cleanup never runs (backend exited),
+// the proxy still stops instead of running until Docker shuts down.
+armEgressLifetime(() => {
+  process.stderr.write(`Egress proxy lifetime of ${maxLifetimeMs} ms expired without cleanup; stopping.
+`);
+  void stop(EGRESS_LIFETIME_EXPIRED_EXIT_CODE);
+}, maxLifetimeMs);

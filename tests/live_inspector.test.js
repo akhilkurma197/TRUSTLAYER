@@ -11,7 +11,7 @@ import dns from 'node:dns/promises';
 import { SSRFGuard } from '../core/investigators/ssrf_guard.js';
 import { ControlledEgressProxy } from '../core/investigators/egress_proxy.js';
 import { redactSensitiveUrl } from '../core/investigators/url_redaction.js';
-import { classifyWorkerResultStatus } from '../core/investigators/worker_result_status.js';
+import { classifyWorkerResultStatus, classifyNavigationFailure } from '../core/investigators/worker_result_status.js';
 import { LiveJobController, JOB_STATUS } from '../core/investigators/live_job_controller.js';
 import { IntelligenceSummaryBuilder } from '../core/investigators/intelligence_summary.js';
 import { InvestigationEngine, INSPECTION_MODE } from '../core/investigation_engine.js';
@@ -272,6 +272,33 @@ describe('IntelligenceSummaryBuilder — 8 Core Questions Synthesizer', () => {
     assert.equal(classifyWorkerResultStatus(503, 20), 'HTTP_ERROR');
     assert.equal(classifyWorkerResultStatus(null, 20), 'PARTIAL');
     assert.equal(classifyWorkerResultStatus(null, 0), 'FAILED');
+  });
+
+  it('keeps a successful HTTP response partial when the rendered page is not stable', () => {
+    assert.equal(classifyWorkerResultStatus(200, 12, 'RENDER_PARTIAL'), 'PARTIAL');
+    assert.equal(classifyWorkerResultStatus(200, 0, 'RENDER_FAILED'), 'FAILED');
+    assert.equal(classifyWorkerResultStatus(200, 12, 'RENDER_COMPLETE'), 'SUCCESS');
+  });
+
+  it('distinguishes a plain HTTP denial from an evidenced browser challenge', () => {
+    assert.equal(classifyNavigationFailure({ httpStatus: 403, renderedText: 'Access denied' }).failureCategory, 'HTTP_ACCESS_DENIED');
+    assert.equal(classifyNavigationFailure({ httpStatus: 403, renderedText: 'Verify you are human to continue' }).failureCategory, 'BOT_PROTECTION_OR_CHALLENGE');
+    assert.equal(classifyNavigationFailure({ httpStatus: 403, responseHeaders: { 'x-trustlayer-egress-policy': 'blocked' } }).failureCategory, 'PROXY_FAILURE');
+  });
+
+  it('maps bounded navigation and connection failures without exposing raw diagnostics', () => {
+    const cases = [
+      ['net::ERR_NAME_NOT_RESOLVED', 'DNS_FAILURE'],
+      ['net::ERR_CERT_AUTHORITY_INVALID', 'TLS_FAILURE'],
+      ['net::ERR_PROXY_CONNECTION_FAILED', 'PROXY_FAILURE'],
+      ['Navigation timeout of 7000ms exceeded', 'NAVIGATION_TIMEOUT'],
+      ['Browser disconnected unexpectedly', 'BROWSER_CRASH']
+    ];
+    for (const [navigationError, category] of cases) {
+      const result = classifyNavigationFailure({ navigationError });
+      assert.equal(result.failureCategory, category);
+      assert.doesNotMatch(result.explanation, /ERR_|7000|proxy.*\d+|container|stack/i);
+    }
   });
 
   it('truthfully reports zero live network connection in URL_ONLY mode', () => {

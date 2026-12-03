@@ -87,8 +87,9 @@ test('controller binds an interaction to its active case and enforces the action
   const handle = {
     job: { caseId: 'TL-2026-1031-1200-ABC' }, interactive: true, interactionCount: 0,
     interactiveReady: true, interactiveStarted: true, sessionDeadline: Date.now() + 10_000, pendingInteractions: new Map(),
-    child: { exitCode: null, stdin: { write(line) {
+    sentRequests: [], child: { exitCode: null, stdin: { write(line) {
       const request = JSON.parse(line);
+      handle.sentRequests.push(request);
       queueMicrotask(() => {
         const pending = handle.pendingInteractions.get(request.requestId);
         if (pending) { handle.pendingInteractions.delete(request.requestId); clearTimeout(pending.timer); pending.resolve({ requestId: request.requestId, ok: true, action: 'back' }); }
@@ -97,9 +98,10 @@ test('controller binds an interaction to its active case and enforces the action
   };
   controller.activeJobs = new Map([['job-a', handle]]);
   assert.equal((await controller.interact('TL-2026-1031-1200-OTHER', { type: 'back' })).ok, false);
-  const accepted = await controller.interact('TL-2026-1031-1200-ABC', { type: 'back' });
+  const accepted = await controller.interact('TL-2026-1031-1200-ABC', { type: 'back' }, 'action-correlation-1');
   assert.equal(accepted.ok, true);
   assert.equal(accepted.action, 'back');
+  assert.equal(handle.sentRequests[0].actionCorrelationId, 'action-correlation-1');
   const queued = await Promise.all(Array.from({ length: 10 }, () => controller.interact(handle.job.caseId, { type: 'pointer_move', x: 5000, y: 5000 })));
   assert.equal(queued.filter(result => result.ok).length, 8, 'the supervisor accepts only a bounded number of pending actions');
   assert.equal(queued.filter(result => /queue is full/.test(result.error || '')).length, 2);

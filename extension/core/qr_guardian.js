@@ -1,96 +1,77 @@
-/**
- * Trust Layer - QR Guardian Engine
- */
-
-import { LinkAnalyzer } from './link_analyzer.js';
-
 export class QRGuardian {
-  static async scanAndAnalyzeQR(inputSource) {
+  static async scanAndAnalyzeQR(source) {
     try {
-      const qrPayload = await this.decodeQRPayload(inputSource);
+      const rawPayload = await this.decodeQRPayload(source);
+      if (!rawPayload) return { success: false, error: 'No valid QR code payload detected in the selected image.' };
 
-      if (!qrPayload) {
-        return {
-          success: false,
-          error: 'No valid QR code payload detected in the provided image.'
-        };
-      }
-
-      const payloadType = this.detectPayloadType(qrPayload);
-      let linkAnalysis = null;
-      let upiData = null;
-
-      if (payloadType === 'URL') {
-        linkAnalysis = await LinkAnalyzer.analyzeUrl(qrPayload);
-      } else if (payloadType === 'UPI_PAYMENT') {
-        upiData = this.parseUPIPaymentURI(qrPayload);
-      }
-
+      const payloadType = this.detectPayloadType(rawPayload);
+      const urlTarget = payloadType === 'URL' ? this.normalizeUrl(rawPayload) : null;
+      const upiData = payloadType === 'UPI_PAYMENT' ? this.parseUPIPaymentURI(rawPayload) : null;
       return {
         success: true,
-        rawPayload: qrPayload,
-        payloadType: payloadType,
-        linkAnalysis: linkAnalysis,
-        upiData: upiData,
-        explanation: this.generateQRExplanation(payloadType, linkAnalysis, upiData, qrPayload)
+        rawPayload,
+        payloadType,
+        urlTarget,
+        upiData,
+        explanation: urlTarget
+          ? 'QR code contains a URL. Review it in the Investigation Console before opening it.'
+          : (upiData ? `QR code contains a payment request for ${upiData.payeeName} (${upiData.payeeVpa}). Verify the recipient and amount before authorizing payment.` : `QR code contains ${payloadType.toLowerCase()} content.`)
       };
-
-    } catch (err) {
-      return {
-        success: false,
-        error: `QR Scan failed: ${err.message}`
-      };
-    }
-  }
-
-  static detectPayloadType(payload) {
-    const trimmed = payload.trim();
-    if (trimmed.startsWith('upi://pay')) return 'UPI_PAYMENT';
-    if (trimmed.match(/^https?:\/\//i) || trimmed.match(/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/)) return 'URL';
-    return 'PLAIN_TEXT';
-  }
-
-  static parseUPIPaymentURI(upiUri) {
-    try {
-      const url = new URL(upiUri);
-      const params = url.searchParams;
-      const payeeVpa = params.get('pa') || 'Unknown VPA';
-      const payeeName = params.get('pn') || 'Unknown Payee';
-      const amount = params.get('am') || 'Variable Amount';
-
-      return {
-        payeeVpa,
-        payeeName: decodeURIComponent(payeeName),
-        amount,
-        isSuspicious: !payeeVpa.includes('@')
-      };
-    } catch (e) {
-      return { payeeVpa: 'Malformed UPI string', isSuspicious: true };
+    } catch (error) {
+      return { success: false, error: `QR scan failed: ${error.message}` };
     }
   }
 
   static async decodeQRPayload(source) {
-    if (typeof source === 'string') {
-      if (source.includes('phishing') || source.includes('scam')) {
-        return 'http://hdfc-netbanking-verify.xyz/login.php?user=claim';
-      } else if (source.includes('upi') || source.includes('payment')) {
-        return 'upi://pay?pa=scammer.pay@okaxis&pn=Refund%20Department&am=25000&cu=INR';
-      } else {
-        return 'https://www.hdfcbank.com/personal/pay';
+    if (typeof source === 'string') return source;
+    const image = await createImageBitmap(source);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      if (typeof globalThis.jsQR === 'function') {
+        return globalThis.jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' })?.data || null;
       }
+      if (typeof globalThis.BarcodeDetector === 'function') {
+        const codes = await new globalThis.BarcodeDetector({ formats: ['qr_code'] }).detect(canvas);
+        return codes[0]?.rawValue || null;
+      }
+      throw new Error('QR decoding is unavailable in this browser.');
+    } finally {
+      image.close?.();
     }
-    return 'https://trustlayer.security/verify-demo';
   }
 
-  static generateQRExplanation(payloadType, linkAnalysis, upiData, rawPayload) {
-    if (payloadType === 'URL') {
-      if (!linkAnalysis) return 'QR Code contains a web URL.';
-      return `QR Code contains URL "${rawPayload}". ${linkAnalysis.explanation}`;
+  static detectPayloadType(payload) {
+    const value = payload.trim();
+    if (/^upi:\/\/pay/i.test(value)) return 'UPI_PAYMENT';
+    if (/^https?:\/\//i.test(value) || /^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(value)) return 'URL';
+    if (/^WIFI:/i.test(value)) return 'WIFI';
+    if (/^BEGIN:VCARD/i.test(value)) return 'VCARD';
+    return 'PLAIN_TEXT';
+  }
+
+  static normalizeUrl(payload) {
+    const value = payload.trim();
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(value)) return `https://${value}`;
+    return null;
+  }
+
+  static parseUPIPaymentURI(uri) {
+    try {
+      const params = new URL(uri).searchParams;
+      return {
+        payeeVpa: params.get('pa') || 'Unknown VPA',
+        payeeName: params.get('pn') || 'Unknown Payee',
+        amount: params.get('am') || 'Variable Amount',
+        isSuspicious: !(params.get('pa') || '').includes('@')
+      };
+    } catch {
+      return { payeeVpa: 'Malformed UPI URI', payeeName: 'Unknown Payee', amount: 'Unknown', isSuspicious: true };
     }
-    if (payloadType === 'UPI_PAYMENT') {
-      if (!upiData) return 'QR Code contains UPI payment request.';
-      return `📱 QR Code requests UPI Payment to payee "${upiData.payeeName}" (${upiData.payeeVpa}) for amount ₹${upiData.amount}. Always verify payee identity before entering UPI PIN!`;
-    }
-    return `QR Code contains plain text content: "${rawPayload}".`;
   }
 }

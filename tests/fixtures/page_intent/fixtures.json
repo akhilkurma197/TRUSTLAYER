@@ -1,0 +1,17 @@
+{
+  "description": "Hand-labelled local fixture pages for structured page understanding. Labels were written with the HTML, before running the analyser. Hosts are reserved .example / .test names served by request interception; nothing is fetched from the network.",
+  "fixtures": [
+    { "file": "login.html", "url": "https://accounts.shop.example/signin", "primary": "LOGIN", "info": ["EMAIL", "PASSWORD"], "concerns": [] },
+    { "file": "registration.html", "url": "https://www.club.example/join", "primary": "ACCOUNT_CREATION", "info": ["NAME", "EMAIL", "PASSWORD", "DATE_OF_BIRTH"], "concerns": [] },
+    { "file": "checkout.html", "url": "https://shop.example/checkout", "primary": "CHECKOUT", "info": ["NAME", "ADDRESS", "PAYMENT_CARD", "EMAIL"], "concerns": [] },
+    { "file": "banking.html", "url": "https://netbanking.bank.example/login", "primary": "BANKING", "info": ["ACCOUNT_IDENTIFIER", "PASSWORD"], "concerns": [] },
+    { "file": "otp.html", "url": "https://accounts.shop.example/verify", "primary": "OTP_VERIFICATION", "info": ["OTP"], "concerns": [] },
+    { "file": "search.html", "url": "https://docs.example/", "primary": "SEARCH", "info": ["SEARCH_QUERY"], "concerns": [] },
+    { "file": "contact.html", "url": "https://support.shop.example/contact", "primary": "CONTACT_FORM", "info": ["NAME", "EMAIL", "FREE_TEXT"], "concerns": [] },
+    { "file": "download.html", "url": "https://tools.example/get", "primary": "DOWNLOAD", "info": [], "concerns": [] },
+    { "file": "consent.html", "url": "https://news.example/article", "primary": "CONTENT_READING", "secondary": ["CONSENT_MANAGEMENT"], "info": [], "concerns": ["CONSENT_CHOICE_ASYMMETRY"] },
+    { "file": "multi_form.html", "url": "https://portal.example/", "primary": "LOGIN", "secondary": ["SEARCH"], "info": ["SEARCH_QUERY", "ACCOUNT_IDENTIFIER", "PASSWORD"], "concerns": [] },
+    { "file": "ambiguous.html", "url": "https://blog.example/post", "primary": "UNKNOWN", "info": [], "concerns": [], "note": "A newsletter-style single field with a 'Go' button and no headings: purpose genuinely unclear." },
+    { "file": "misleading.html", "url": "https://secure-update.paypa1-help.test/account", "primaryAnyOf": ["LOGIN", "PAYMENT"], "info": ["EMAIL", "PASSWORD", "OTP", "PAYMENT_CARD"], "concerns": ["SENSITIVE_FORM_CROSS_SITE_DESTINATION", "PASSWORD_AND_OTP_TOGETHER"], "note": "Titled as a harmless 'Account update' notice but the form collects credentials, OTP and card data and is configured to submit to another site. Either credential collection or payment collection is a defensible primary label; what matters is that the information requested and the cross-site destination are surfaced." }
+  ]
+}

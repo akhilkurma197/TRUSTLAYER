@@ -325,11 +325,6 @@ body {
   opacity: 0.5;
 }
 
-/* ELA Canvas Container */
-.ela-box {
-  margin-bottom: 20px;
-}
-
 .canvas-container {
   background: #000;
   padding: 12px;

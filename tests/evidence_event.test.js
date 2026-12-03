@@ -53,6 +53,31 @@ test('requires explicit observed/inferred, freshness, collection state, and bloc
   assert.equal(validateEvidenceEvent(fixture({ url: 'https://user:pass@example.invalid/' }), { investigationId: 'TL-2026-1031-1202-GHI' }).valid, false);
 });
 
+test('validates additive structured browser telemetry without requiring it on legacy event records', () => {
+  const telemetry = { category: 'network', phase: 'response', observedAt: Date.now(), method: 'GET',
+    resourceType: 'document', responseStatus: 200, outcome: 'COMPLETED', url: 'https://example.invalid/[path-redacted]' };
+  assert.equal(validateEvidenceEvent(fixture({ telemetry }), { investigationId: 'TL-2026-1031-1202-GHI',
+    knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set() }).valid, true);
+  const blocked = { category: 'blocked_request', phase: 'blocked', observedAt: Date.now(), method: 'POST',
+    resourceType: 'fetch', url: 'https://example.invalid/[path-redacted]', blocked: true,
+    blockingSource: 'WORKER_ROUTE_POLICY', blockingReason: 'NON_READ_METHOD' };
+  assert.equal(validateEvidenceEvent(fixture({ type: 'blocked_request', telemetry: blocked }), {
+    investigationId: 'TL-2026-1031-1202-GHI', knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set()
+  }).valid, true);
+  assert.equal(validateEvidenceEvent(fixture({ type: 'blocked_request', telemetry: { ...blocked, blocked: false } }), {
+    investigationId: 'TL-2026-1031-1202-GHI', knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set()
+  }).valid, false, 'blocked records require explicit worker policy evidence');
+  assert.equal(validateEvidenceEvent(fixture({ type: 'navigation_observation' }), {
+    investigationId: 'TL-2026-1031-1202-GHI', knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set()
+  }).valid, false, 'new navigation records require structured telemetry');
+  assert.equal(validateEvidenceEvent(fixture({ telemetry: { ...telemetry, url: 'https://example.invalid/path?secret=synthetic' } }), {
+    investigationId: 'TL-2026-1031-1202-GHI', knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set()
+  }).valid, false, 'telemetry URLs cannot retain query data');
+  assert.equal(validateEvidenceEvent(fixture({ telemetry: { ...telemetry, requestBody: 'synthetic' } }), {
+    investigationId: 'TL-2026-1031-1202-GHI', knownEvidenceIds: new Set(['E-001']), expectedSequence: 1, knownEventIds: new Set()
+  }).valid, false, 'arbitrary telemetry fields are rejected');
+});
+
 test('validates investigation lifecycle progression including cancellation and timeout', () => {
   assert.equal(validateLifecycleTransition('created', 'queued'), true);
   assert.equal(validateLifecycleTransition('queued', 'running'), true);

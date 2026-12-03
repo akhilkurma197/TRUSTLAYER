@@ -26,9 +26,7 @@ test('interactive browser panel uses existing case-authenticated APIs and bounde
 });
 
 test('verdict UI distinguishes URL-only indicators from a final evidence outcome', () => {
-  assert.match(homeHtml, /rawBadgeText === 'SAFE' \? 'NO URL INDICATORS'/,
-    'a structurally clean URL is not displayed as a safe destination');
-  assert.match(consoleHtml, /rawClass === 'SAFE' \? 'NO URL INDICATORS'/,
+  assert.match(consoleHtml, /NO_MAJOR_INDICATORS: \['No major indicators'/,
     'the URL layer is labeled as a preliminary indicator result');
   assert.match(consoleHtml, /pageAssessment\.fullRenderedInspection \? \(pageAssessment\.outcome \|\| pr\) : 'UNVERIFIED'/,
     'the page layer remains unverified until rendered inspection completes');
@@ -36,7 +34,7 @@ test('verdict UI distinguishes URL-only indicators from a final evidence outcome
     'the final UI consumes the evidence-based outcome');
   assert.match(consoleHtml, /report\.verdict\.outcome \|\| report\.verdict\.value/,
     'the report view displays the canonical outcome while preserving legacy clients');
-  assert.match(investigationEngine, /classification: icase\.schema\.ruleEngineResult\?\.classification \|\| 'UNAVAILABLE',[\s\S]*?scope: 'URL_STRUCTURE_ONLY', isPreliminary: true/);
+  assert.match(investigationEngine, /\[urlCategory\] \|\| 'UNAVAILABLE',[\s\S]*?scope: 'URL_STRUCTURE_ONLY', isPreliminary: true/);
 });
 
 test('interactive opt-in is selected before creation and is never offered as an existing-case conversion', () => {
@@ -48,8 +46,15 @@ test('interactive opt-in is selected before creation and is never offered as an 
     'a real associated label must toggle the pre-creation checkbox');
   assert.match(consoleHtml, /function syncInteractiveOptinAvailability\(\)[\s\S]*?checkbox\.disabled = !enabled/,
     'the opt-in is available only while Mode C is selected');
-  assert.match(consoleHtml, /showModeCConsentModal\(target, null, interactiveOptIn\)/,
+  assert.match(consoleHtml, /showModeCConsentModal\(target, null, interactiveOptIn, autonomousOptIn, aiOptIn\)/,
     'the pre-creation selection must survive into consent confirmation');
+  // Exactly two browser investigation modes are offered; the old separate autonomous inspection option is gone.
+  assert.doesNotMatch(consoleHtml, /id="intake-mode-c-autonomous-optin"|Autonomous Website Inspection<\/strong>/);
+  assert.match(consoleHtml, /<strong[^>]*>Manual Live Browser<\/strong>[\s\S]*?Trust Layer does not run autonomous AI investigation/);
+  assert.match(consoleHtml, /<strong[^>]*>Autonomous AI Investigation<\/strong>[\s\S]*?The browser is read-only for you/);
+  assert.equal((consoleHtml.match(/id="intake-mode-c-(?:interactive|ai)-optin"/g) || []).length, 2);
+  assert.match(backendServer, /if \(interactive && autonomousObservation\) return res\.status\(400\)/,
+    'manual interaction and autonomous observation cannot be enabled together');
   assert.match(consoleHtml, /interactive: interactive === true/,
     'the selection must be sent on the initial case-creation request');
   assert.match(consoleHtml, /created\.interactiveEnabled === true/,
@@ -162,9 +167,15 @@ test('Docker acceptance checks the card immediately after case creation, before 
     'observer must not capture credentials or target data');
 });
 
-test('URL-only homepage result cannot label absence of indicators as a verified safe link', () => {
-  assert.match(homeHtml, /URL_ONLY_NO_INDICATORS/);
-  assert.match(homeHtml, /page safety is unverified/);
+test('URL Intelligence hands deeper analysis to the existing evidence-based Investigation Console', () => {
+  // The landing page assesses first; the Console case flow starts from the explicit deeper-investigation link.
+  assert.match(homeHtml, /investigation\.html\?target=\$\{encodeURIComponent\(deeperTarget\)\}/);
+  assert.match(consoleHtml, /params\.get\('target'\)/);
+  assert.match(consoleHtml, /triggerCase\(targetParam\)/);
+  assert.doesNotMatch(consoleHtml, /triggerCase\(decodeURIComponent\(targetParam\)\)/,
+    'URLSearchParams already decodes the value; decoding it again can corrupt escaped URL data');
+  assert.match(consoleHtml, /NO_MAJOR_INDICATORS: \['No major indicators'/);
+  assert.match(consoleHtml, /pageAssessment\.fullRenderedInspection[\s\S]*?'UNVERIFIED'/);
   assert.doesNotMatch(homeHtml, /Verified Safe Web Link/);
 });
 
@@ -230,7 +241,7 @@ test('Docker fixture test performs the first browser action before bounded conta
 
 test('interactive termination records a bounded reason and refreshes the case UI', () => {
   assert.match(browserWorker, /emit\('interactive_session_ended',[\s\S]{0,160}reason: endReason/);
-  assert.match(investigationEngine, /endedReason = reason/);
+  assert.match(investigationEngine, /endedReason = icase\._sessionEndReason \|\| reason/);
   assert.match(investigationEngine, /liveInspection\.runtimeSessionActive = false/);
   assert.match(investigationEngine, /stage: 'INTERACTIVE_SESSION_ENDED'/);
 });

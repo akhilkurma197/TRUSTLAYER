@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trust Layer</title>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="../vendor/matrix-rain.css">
+  <link rel="stylesheet" href="sidepanel.css">
+  <script defer src="../vendor/matrix-rain.js"></script>
+  <script defer src="../shared/url_intelligence_v2.js"></script>
+  <script defer src="../shared/analysis.js"></script>
+  <script defer src="../shared/guard_core.js"></script>
+  <script defer src="../vendor/jsQR.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+  <script type="module" src="guard_panel.js"></script>
+  <script type="module" src="oracle_panel.js"></script>
+</head>
+<body>
+<div class="app-layout panel">
+  <header class="top-bar panel-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🛡️</div>
+      <div class="brand-text">
+        <h2>TRUST LAYER</h2>
+        <span class="version">Browser security assistant</span>
+      </div>
+    </div>
+    <button id="close-panel" type="button" class="btn close" aria-label="Close panel" title="Close (Esc)">✕</button>
+    <div class="system-status" id="protection-badge" role="status"><span class="status-indicator" aria-hidden="true"></span><span id="protection-text">Checking</span></div>
+  </header>
+
+  <main class="content-container">
+    <div class="dashboard-module active">
+
+      <section class="card glass score-strip" id="score-card" aria-labelledby="score-title" hidden>
+        <h3 id="score-title">URL engine score</h3>
+        <div class="score-row"><span id="score-value" class="score-value">—</span><span id="score-category" class="score-category"></span></div>
+        <p id="score-detail" class="ua-sub"></p>
+      </section>
+
+      <section class="card glass" aria-labelledby="site-title">
+        <h3 id="site-title">Current website</h3>
+        <p id="site-host" class="host">—</p>
+        <div id="assessment-label" class="ua-decision" data-decision="ANALYSIS_FAILED">Not checked</div>
+        <p id="assessment-source" class="ua-sub" data-source=""></p>
+        <p id="assessment-time" class="ua-sub"></p>
+      </section>
+
+      <section class="card glass" aria-labelledby="quick-title">
+        <h3 id="quick-title">Quick assessment · URL only</h3>
+        <p id="assessment-headline" class="headline"></p>
+        <p id="assessment-summary" class="ua-sub"></p>
+        <p id="assessment-offline" class="ua-sub" hidden></p>
+        <p id="assessment-comparison" class="ua-sub" hidden></p>
+        <p id="assessment-limits" class="ua-sub" hidden></p>
+        <p id="assessment-server-note" class="ua-sub" hidden></p>
+        <div id="assessment-loading" class="loading" hidden><div class="spinner" aria-hidden="true"></div></div>
+        <button id="check-url" type="button" class="btn" hidden>Check this URL</button>
+      </section>
+
+      <section class="card glass" aria-labelledby="findings-title" id="findings-card" hidden>
+        <h3 id="findings-title">Important findings</h3>
+        <div id="findings"></div>
+        <details id="more-findings" hidden><summary>More details</summary><div id="findings-rest"></div></details>
+      </section>
+
+      <section class="card glass" aria-labelledby="oracle-title">
+        <h3 id="oracle-title">Scam Oracle</h3>
+        <div id="oracle-body"><p class="ua-sub">Loading…</p></div>
+      </section>
+
+      <section class="card glass" aria-labelledby="guard-title">
+        <h3 id="guard-title">Guard · today</h3>
+        <div id="guard-body"><p class="ua-sub">Loading…</p></div>
+      </section>
+
+      <section class="card glass" aria-labelledby="sites-title">
+        <h3 id="sites-title">My Sites</h3>
+        <div id="sites-body"><p class="ua-sub">Loading…</p></div>
+      </section>
+
+      <section class="card glass" aria-labelledby="peek-title">
+        <h3 id="peek-title">Peek Safely</h3>
+        <div id="peek-body"><p class="ua-sub">Loading…</p></div>
+      </section>
+
+      <section class="card glass" aria-labelledby="fa-title">
+        <h3 id="fa-title">Report a false alarm</h3>
+        <div id="fa-body"><p class="ua-sub">Loading…</p></div>
+      </section>
+
+      <section class="card glass" aria-labelledby="deep-title">
+        <h3 id="deep-title">Deeper investigation</h3>
+        <ul id="stages" class="stages"></ul>
+        <p id="investigation-note" class="ua-sub"></p>
+        <div id="report-summary" class="report" hidden></div>
+        <button id="start-investigation" type="button" class="btn primary-glow">Start deeper investigation</button>
+        <button id="open-report" type="button" class="btn" hidden>Open full report</button>
+      </section>
+
+      <section class="card glass" aria-labelledby="analyst-title">
+        <h3 id="analyst-title">AI analyst</h3>
+        <p class="ua-sub">Questions about an investigation are answered in the Trust Layer website, under Autonomous AI Investigation. This panel runs no AI.</p>
+        <button id="open-analyst" type="button" class="btn" disabled>Open the AI analyst for this website</button>
+        <p id="analyst-note" class="ua-sub"></p>
+      </section>
+
+      <section class="card glass" aria-labelledby="history-title" id="history-card" hidden>
+        <h3 id="history-title">Investigation history</h3>
+        <ul id="history" class="stages"></ul>
+      </section>
+
+      <section class="card glass" aria-labelledby="protection-title">
+        <h3 id="protection-title">Protection</h3>
+        <label class="toggle"><input id="protection-enabled" type="checkbox"><span>Check each page's URL automatically</span></label>
+        <p class="ua-sub">While this is on, Trust Layer also shows a warning banner on risky pages and pauses before risky submissions and downloads. Turning it off stops all of these. Closing this panel does not change it.</p>
+      </section>
+
+      <details class="card glass" id="settings">
+        <summary class="signal-label">Settings</summary>
+        <label class="toggle"><input id="hover-cards" type="checkbox"><span>Show hover cards on web pages</span></label>
+        <p class="ua-sub">Off by default. Applies to pages loaded after you change it.</p>
+        <label class="signal-label" for="console-url">Console address</label>
+        <form class="url-form" id="console-form"><input id="console-url" type="url" placeholder="http://127.0.0.1:3000"><button id="save-console" type="submit" class="btn">Save</button></form>
+        <p id="connection-state" class="ua-sub"></p>
+        <button id="pair-console" type="button" class="btn">Pair with Console</button>
+        <form class="url-form" id="pair-form"><input id="pair-code" type="text" maxlength="128" autocomplete="one-time-code" placeholder="Paste pairing code" aria-label="One-time pairing code"><button id="exchange-code" type="submit" class="btn">Connect</button></form>
+        <p id="settings-message" class="url-form-status" role="status"></p>
+        <label class="signal-label" for="qr-file">Scan a QR image locally</label>
+        <input id="qr-file" type="file" accept="image/*">
+        <div id="qr-result" class="ua-sub" role="status"></div>
+        <p id="shortcut-state" class="ua-sub"></p>
+        <button id="shortcut-settings" type="button" class="btn">Change keyboard shortcut</button>
+      </details>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,13 +1,64 @@
 /** Versioned, investigation-scoped event contract for collected evidence. */
 export const EVIDENCE_EVENT_VERSION = 1;
 export const EVIDENCE_EVENT_TYPES = Object.freeze([
-  'user_action', 'redirect', 'network_observation', 'dom_change', 'screenshot', 'risk_finding'
+  'user_action', 'redirect', 'navigation_observation', 'network_observation', 'blocked_request', 'dom_change', 'screenshot', 'risk_finding'
 ]);
 export const EVIDENCE_COLLECTION_STATUS = Object.freeze(['complete', 'partial', 'failed', 'missing']);
 export const EVIDENCE_FRESHNESS = Object.freeze(['live', 'replayed', 'stored']);
 
 const SECRET_KEY = /(?:password|passwd|cookie|authorization|token|secret|form.?value|input.?value|credential)/i;
 const LIMITS = Object.freeze({ text: 2048, references: 64, reference: 160 });
+const TELEMETRY_KEYS = new Set(['category', 'phase', 'observedAt', 'actionCorrelationId', 'actionType', 'method',
+  'resourceType', 'responseStatus', 'outcome', 'url', 'mutationCount', 'elementCategories',
+  'blocked', 'blockingSource', 'blockingReason']);
+const TELEMETRY_CATEGORIES = new Set(['action', 'navigation', 'network', 'blocked_request', 'dom_change']);
+const RESOURCE_TYPES = new Set(['document', 'stylesheet', 'image', 'media', 'font', 'script', 'texttrack',
+  'xhr', 'fetch', 'eventsource', 'websocket', 'manifest', 'other']);
+const ELEMENT_CATEGORIES = new Set(['form', 'input', 'button', 'link', 'dialog', 'iframe', 'media', 'other']);
+
+function validateTelemetry(telemetry, event, fail) {
+  if (!telemetry || typeof telemetry !== 'object' || Array.isArray(telemetry)) return fail('telemetry must be an object');
+  if (Object.keys(telemetry).some(key => !TELEMETRY_KEYS.has(key))) fail('telemetry contains an unsupported field');
+  if (!TELEMETRY_CATEGORIES.has(telemetry.category)) fail('invalid telemetry category');
+  if (!Number.isFinite(telemetry.observedAt) || telemetry.observedAt <= 0) fail('invalid telemetry observation timestamp');
+  if (telemetry.actionCorrelationId !== undefined && (typeof telemetry.actionCorrelationId !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(telemetry.actionCorrelationId))) fail('invalid telemetry action correlation');
+  if (telemetry.url !== undefined) {
+    try {
+      const url = new URL(telemetry.url);
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) fail('telemetry URL must be redacted credential-free HTTP(S)');
+    } catch { fail('invalid telemetry URL'); }
+  }
+  const phases = {
+    action: new Set(['accepted', 'rejected', 'started', 'completed', 'failed']),
+    navigation: new Set(['started', 'url_changed', 'completed', 'failed', 'redirect']),
+    network: new Set(['request', 'response', 'completed', 'failed']),
+    blocked_request: new Set(['blocked']),
+    dom_change: new Set(['mutation'])
+  };
+  if (!phases[telemetry.category]?.has(telemetry.phase)) fail('invalid telemetry phase');
+  if (telemetry.actionType !== undefined && !['navigate', 'back', 'forward', 'reload', 'scroll', 'click', 'type',
+      'screenshot', 'pointer_move', 'pointer_click', 'pointer_scroll', 'type_focused', 'key'].includes(telemetry.actionType)) fail('invalid telemetry action type');
+  if (telemetry.method !== undefined && (typeof telemetry.method !== 'string' || !/^[A-Z]{1,16}$/.test(telemetry.method))) fail('invalid telemetry method');
+  if (telemetry.resourceType !== undefined && !RESOURCE_TYPES.has(telemetry.resourceType)) fail('invalid telemetry resource type');
+  if (telemetry.responseStatus !== undefined && (!Number.isInteger(telemetry.responseStatus) || telemetry.responseStatus < 100 || telemetry.responseStatus > 599)) fail('invalid telemetry response status');
+  if (telemetry.outcome !== undefined && !['PENDING', 'COMPLETED', 'FAILED', 'UNKNOWN'].includes(telemetry.outcome)) fail('invalid telemetry outcome');
+  if (telemetry.mutationCount !== undefined && (!Number.isInteger(telemetry.mutationCount) || telemetry.mutationCount < 1 || telemetry.mutationCount > 1000)) fail('invalid DOM mutation count');
+  if (telemetry.elementCategories !== undefined && (!Array.isArray(telemetry.elementCategories) || telemetry.elementCategories.length > 8 ||
+      telemetry.elementCategories.some(value => !ELEMENT_CATEGORIES.has(value)))) fail('invalid DOM element categories');
+  if (telemetry.category === 'blocked_request') {
+    if (telemetry.blocked !== true || telemetry.blockingSource !== 'WORKER_ROUTE_POLICY' || telemetry.blockingReason !== 'NON_READ_METHOD') {
+      fail('blocked request must identify the explicit worker route policy');
+    }
+    if (!telemetry.method || !telemetry.resourceType || !telemetry.url) fail('blocked request requires destination, method, and resource type metadata');
+  } else if (telemetry.blocked !== undefined || telemetry.blockingSource !== undefined || telemetry.blockingReason !== undefined) {
+    fail('blocking metadata is only valid for explicit blocked requests');
+  }
+  if (event.type === 'navigation_observation' && telemetry.category !== 'navigation') fail('navigation event requires navigation telemetry');
+  if (event.type === 'redirect' && (telemetry.category !== 'navigation' || telemetry.phase !== 'redirect')) fail('redirect event requires redirect telemetry');
+  if (event.type === 'blocked_request' && telemetry.category !== 'blocked_request') fail('blocked request event requires blocked-request telemetry');
+  if (event.type === 'dom_change' && telemetry.category !== 'dom_change') fail('DOM change event requires DOM telemetry');
+  if (event.type === 'network_observation' && telemetry.category !== 'network') fail('network event requires network telemetry');
+}
 
 export function validateEvidenceEvent(event, { investigationId, knownEvidenceIds, expectedSequence, knownEventIds } = {}) {
   const errors = [];
@@ -42,6 +93,8 @@ export function validateEvidenceEvent(event, { investigationId, knownEvidenceIds
   }
   if (event.finding !== undefined && (typeof event.finding !== 'string' || event.finding.length > LIMITS.text)) fail('finding exceeds the text limit');
   if (event.observation !== undefined && (typeof event.observation !== 'string' || event.observation.length > LIMITS.text)) fail('observation exceeds the text limit');
+  if (['navigation_observation', 'blocked_request'].includes(event.type) && event.telemetry === undefined) fail('structured telemetry is required for this event type');
+  if (event.telemetry !== undefined) validateTelemetry(event.telemetry, event, fail);
   if (event.confidence !== undefined && (!Number.isFinite(event.confidence) || event.confidence < 0 || event.confidence > 1)) fail('confidence must be between 0 and 1');
   if (event.severity !== undefined && !['info', 'low', 'medium', 'high', 'critical', 'unknown'].includes(event.severity)) fail('invalid severity');
   const serialized = JSON.stringify(event);

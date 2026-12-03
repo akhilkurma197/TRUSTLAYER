@@ -8,6 +8,11 @@
 import { HTTPReconInvestigator } from './http_recon.js';
 import { URLParser } from '../ml/url_parser.js';
 
+export const MODE_B_LIMITATIONS = [
+  'The full rendered webpage was not inspected: Mode B does not launch Chromium, execute JavaScript, or load secondary resources.',
+  'Client-side redirects (HTML meta-refresh, DOM manipulation, JavaScript location updates) are not inspected by Mode B HTTP transport probing.'
+];
+
 export class RedirectTracer {
   /**
    * Executes Mode B redirect chain and safe header inspection.
@@ -28,16 +33,17 @@ export class RedirectTracer {
    *   securityHeadersPresent: string[],
    *   securityHeadersMissing: string[],
    *   summary: string,
+   *   reasons: string[],
    *   error: string|null
    * }>}
    */
   static async trace(targetUrl, options = {}) {
     const probeRes = await HTTPReconInvestigator.probe(targetUrl, {
-      timeoutMs: options.timeoutMs || 5000,
-      maxTotalMs: options.maxTotalMs || 15000,
+      timeoutMs: options.timeoutMs || 4000,
       maxHops: options.maxHops || 10,
-      maxBytes: options.maxBytes,
+      maxTotalMs: options.maxTotalMs || 15000,
       allowedPorts: options.allowedPorts,
+      signal: options.signal || null,
       _testBypassSsrf: options._testBypassSsrf === true
     });
 
@@ -60,7 +66,7 @@ export class RedirectTracer {
         initialResolvedIps: probeRes.initialResolvedIps || [],
         finalResolvedIps: probeRes.finalResolvedIps || [],
         latencyMs: probeRes.latencyMs || 0,
-        limitations: ['The full rendered webpage was not inspected.'],
+        limitations: [...MODE_B_LIMITATIONS],
         summary: `Mode B trace blocked by network boundary policy; no risk conclusion was made: ${probeRes.error}`,
         error: probeRes.error
       };
@@ -84,7 +90,7 @@ export class RedirectTracer {
         initialResolvedIps: probeRes.initialResolvedIps || [],
         finalResolvedIps: probeRes.finalResolvedIps || [],
         latencyMs: probeRes.latencyMs || 0,
-        limitations: ['The full rendered webpage was not inspected.'],
+        limitations: [...MODE_B_LIMITATIONS],
         summary: `Mode B trace incomplete; no risk conclusion was made: ${probeRes.error}`,
         error: probeRes.error
       };
@@ -112,54 +118,10 @@ export class RedirectTracer {
       }
     }
 
-    // 2. Static HTML Analysis of Response (Meta-Refresh & JS Redirect Candidates)
-    let metaRefresh = null;
+    // 2. Client-side redirects (HTML meta-refresh / JS) are intentionally not analyzed in Mode B
+    // as Trust Layer strictly enforces zero HTTP response body collection.
+    const metaRefresh = null;
     const inferredJsRedirects = [];
-    const htmlSnippet = probeRes.bodySnippet || '';
-
-    if (htmlSnippet) {
-      // Check for <meta http-equiv="refresh" content="...;url=...">
-      const metaMatch = htmlSnippet.match(/<meta[^>]*http-equiv=["']refresh["'][^>]*content=["']([^"']*)["'][^>]*>/i) ||
-                        htmlSnippet.match(/<meta[^>]*content=["']([^"']*)["'][^>]*http-equiv=["']refresh["'][^>]*>/i);
-      if (metaMatch) {
-        const contentStr = metaMatch[1] || '';
-        const urlPart = contentStr.match(/url\s*=\s*([^;,\s]+)/i);
-        const delayPart = contentStr.match(/^\s*(\d+)/);
-        const destination = urlPart ? urlPart[1].replace(/['"]/g, '').trim() : '';
-        const delaySec = delayPart ? parseInt(delayPart[1], 10) : 0;
-        if (destination) {
-          metaRefresh = {
-            destination,
-            delaySec,
-            rawDeclaration: metaMatch[0]
-          };
-        }
-      }
-
-      // Check for static JS redirect candidates (e.g. window.location = "...", location.href = "...", location.replace("..."))
-      const jsPatterns = [
-        /(?:window\.)?location\s*=\s*['"]([^'"]+)['"]/gi,
-        /(?:window\.)?location\.href\s*=\s*['"]([^'"]+)['"]/gi,
-        /(?:window\.)?location\.replace\s*\(\s*['"]([^'"]+)['"]\s*\)/gi
-      ];
-
-      for (const pattern of jsPatterns) {
-        let m;
-        while ((m = pattern.exec(htmlSnippet)) !== null) {
-          const dest = m[1];
-          if (dest && !dest.startsWith('#') && !dest.startsWith('javascript:')) {
-            if (!inferredJsRedirects.some(r => r.candidateUrl === dest)) {
-              inferredJsRedirects.push({
-                type: 'STATIC_JS_REDIRECT_CANDIDATE',
-                candidateUrl: dest,
-                snippet: m[0],
-                status: 'INFERRED' // Strictly marked as INFERRED, not executed
-              });
-            }
-          }
-        }
-      }
-    }
 
     // 3. Security Headers Evaluation
     const headers = probeRes.headers || {};
@@ -220,20 +182,6 @@ export class RedirectTracer {
       reasons.push('Redirect chain terminates on Punycode domain.');
     }
 
-    // Check meta-refresh to external domain
-    if (metaRefresh && metaRefresh.destination.startsWith('http')) {
-      const metaP = URLParser.parse(metaRefresh.destination);
-      if (metaP.domain && metaP.domain !== finalParsed.domain) {
-        riskScore += 25;
-        reasons.push(`Static meta-refresh targets external domain: ${metaP.hostname}.`);
-      }
-    }
-
-    // Check static JS redirects to external domains
-    if (inferredJsRedirects.length > 0) {
-      reasons.push(`Found ${inferredJsRedirects.length} static client-side JavaScript redirect candidate(s).`);
-    }
-
     // Classification
     riskScore = Math.min(riskScore, 59);
     // Redirect traits are investigative signals; this layer has no reputation feed
@@ -269,7 +217,7 @@ export class RedirectTracer {
       initialResolvedIps: probeRes.initialResolvedIps || [],
       finalResolvedIps: probeRes.finalResolvedIps || [],
       latencyMs: probeRes.latencyMs || 0,
-        limitations: ['The full rendered webpage was not inspected: Mode B does not launch Chromium, execute JavaScript, or load secondary resources.'],
+      limitations: [...MODE_B_LIMITATIONS],
       securityHeadersPresent,
       securityHeadersMissing,
       summary,

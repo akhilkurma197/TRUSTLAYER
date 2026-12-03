@@ -1,0 +1,1511 @@
+{
+  "generatedAt": "2026-11-26T12:52:49.886Z",
+  "models": {
+    "v1": "URL-TABULAR-V1 (production; logistic regression trained on 39 URLs)",
+    "v2": "url-model-candidate-v2.0.0"
+  },
+  "thresholds": {
+    "v1": 0.5,
+    "v1AbstentionBand": [
+      0.38,
+      0.62
+    ],
+    "v2Frozen": 0.7580277259278897,
+    "v2AbstentionMargin": 0.17279264460447485,
+    "v2MatchedToV1ValidationFpr": 0.939705166212625,
+    "v1ValidationFpr": 0.0017464198393293748
+  },
+  "datasetBias": {
+    "legitimateRows": 134850,
+    "legitimateRowsWithPathOrQuery": 0,
+    "phishingRows": 100520,
+    "phishingRowsWithPathOrQuery": 28312
+  },
+  "sets": {
+    "v2FinalTest": {
+      "records": 19908,
+      "phishing": 8440,
+      "v1": {
+        "samples": 19908,
+        "accuracy": 0.7045911191480811,
+        "precision": 0.9945883262466177,
+        "recall": 0.30485781990521327,
+        "f1": 0.46667271243311875,
+        "macroF1": 0.6311966500787984,
+        "falsePositiveRate": 0.001220788280432508,
+        "falseNegativeRate": 0.6951421800947867,
+        "confusionMatrix": {
+          "tp": 2573,
+          "fp": 14,
+          "tn": 11454,
+          "fn": 5867
+        },
+        "threshold": 0.5,
+        "rocAuc": 0.9215893400883067,
+        "prAuc": 0.9297940508856114,
+        "brier": 0.18687922451577224,
+        "calibration": {
+          "expectedCalibrationError": 0.2243754068716092,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 12079,
+              "meanScore": 0.03474254491265841,
+              "positiveRate": 0.12501034853878631
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1715,
+              "meanScore": 0.13873539358600578,
+              "positiveRate": 0.5889212827988338
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 734,
+              "meanScore": 0.24457506811989096,
+              "positiveRate": 0.832425068119891
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 1980,
+              "meanScore": 0.35637934343434446,
+              "positiveRate": 0.9777777777777777
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 813,
+              "meanScore": 0.442254858548586,
+              "positiveRate": 0.984009840098401
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 344,
+              "meanScore": 0.5458866279069768,
+              "positiveRate": 0.9738372093023255
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 477,
+              "meanScore": 0.6489486373165624,
+              "positiveRate": 0.9958071278825996
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 335,
+              "meanScore": 0.7486677611940298,
+              "positiveRate": 1
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 552,
+              "meanScore": 0.8519963768115937,
+              "positiveRate": 0.9945652173913043
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 879,
+              "meanScore": 0.9697456200227541,
+              "positiveRate": 1
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9224934699618244,
+          "abstained": 1543,
+          "coveredPrecision": 0.998162609095085,
+          "coveredRecall": 0.31379061371841155,
+          "coveredFalsePositiveRate": 0.00034965034965034965,
+          "allRowRecall": 0.2574644549763033
+        }
+      },
+      "v2AtFrozenThreshold": {
+        "samples": 19908,
+        "accuracy": 0.9342475386779184,
+        "precision": 0.9830646253895137,
+        "recall": 0.8597156398104265,
+        "f1": 0.9172618671386134,
+        "macroF1": 0.9313544176284856,
+        "falsePositiveRate": 0.010899895361004535,
+        "falseNegativeRate": 0.14028436018957346,
+        "confusionMatrix": {
+          "tp": 7256,
+          "fp": 125,
+          "tn": 11343,
+          "fn": 1184
+        },
+        "threshold": 0.7580277259278897,
+        "rocAuc": 0.9791943158957048,
+        "prAuc": 0.9793166714996219,
+        "brier": 0.0463684011729049,
+        "calibration": {
+          "expectedCalibrationError": 0.017910241755171474,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 8241,
+              "meanScore": 0.031932252622316956,
+              "positiveRate": 0.021113942482708408
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1831,
+              "meanScore": 0.1436807893907154,
+              "positiveRate": 0.09830693610049153
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 894,
+              "meanScore": 0.24289029895864384,
+              "positiveRate": 0.17225950782997762
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 553,
+              "meanScore": 0.34477373916417603,
+              "positiveRate": 0.26220614828209765
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 355,
+              "meanScore": 0.4467670202571727,
+              "positiveRate": 0.4225352112676056
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 279,
+              "meanScore": 0.549723242060756,
+              "positiveRate": 0.4838709677419355
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 221,
+              "meanScore": 0.6491509596767415,
+              "positiveRate": 0.6153846153846154
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 259,
+              "meanScore": 0.7506044778978107,
+              "positiveRate": 0.7606177606177607
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 422,
+              "meanScore": 0.8555524122498998,
+              "positiveRate": 0.8459715639810427
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 6853,
+              "meanScore": 0.9889907964991258,
+              "positiveRate": 0.9940172187363199
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9417319670484228,
+          "abstained": 1160,
+          "coveredPrecision": 0.9971372608106072,
+          "coveredRecall": 0.8784178391292806,
+          "coveredFalsePositiveRate": 0.001694310683074728,
+          "allRowRecall": 0.7841232227488152
+        }
+      },
+      "v2AtV1MatchedFpr": {
+        "samples": 19908,
+        "accuracy": 0.9037070524412296,
+        "precision": 0.998014964116659,
+        "recall": 0.7744075829383886,
+        "f1": 0.8721062112215624,
+        "macroF1": 0.8974459440528,
+        "falsePositiveRate": 0.0011335891175444715,
+        "falseNegativeRate": 0.22559241706161137,
+        "confusionMatrix": {
+          "tp": 6536,
+          "fp": 13,
+          "tn": 11455,
+          "fn": 1904
+        },
+        "threshold": 0.939705166212625,
+        "rocAuc": 0.9791943158957048,
+        "prAuc": 0.9793166714996219,
+        "brier": 0.0463684011729049,
+        "calibration": {
+          "expectedCalibrationError": 0.017910241755171474,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 8241,
+              "meanScore": 0.031932252622316956,
+              "positiveRate": 0.021113942482708408
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1831,
+              "meanScore": 0.1436807893907154,
+              "positiveRate": 0.09830693610049153
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 894,
+              "meanScore": 0.24289029895864384,
+              "positiveRate": 0.17225950782997762
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 553,
+              "meanScore": 0.34477373916417603,
+              "positiveRate": 0.26220614828209765
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 355,
+              "meanScore": 0.4467670202571727,
+              "positiveRate": 0.4225352112676056
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 279,
+              "meanScore": 0.549723242060756,
+              "positiveRate": 0.4838709677419355
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 221,
+              "meanScore": 0.6491509596767415,
+              "positiveRate": 0.6153846153846154
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 259,
+              "meanScore": 0.7506044778978107,
+              "positiveRate": 0.7606177606177607
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 422,
+              "meanScore": 0.8555524122498998,
+              "positiveRate": 0.8459715639810427
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 6853,
+              "meanScore": 0.9889907964991258,
+              "positiveRate": 0.9940172187363199
+            }
+          ]
+        },
+        "abstention": null
+      }
+    },
+    "v2FinalTest_homepageOnly": {
+      "records": 18422,
+      "phishing": 6954,
+      "v1": {
+        "samples": 18422,
+        "accuracy": 0.7401476495494518,
+        "precision": 0.9936218678815489,
+        "recall": 0.31363244176013805,
+        "f1": 0.4767734178598754,
+        "macroF1": 0.651963166774314,
+        "falsePositiveRate": 0.001220788280432508,
+        "falseNegativeRate": 0.686367558239862,
+        "confusionMatrix": {
+          "tp": 2181,
+          "fp": 14,
+          "tn": 11454,
+          "fn": 4773
+        },
+        "threshold": 0.5,
+        "rocAuc": 0.9631442719052975,
+        "prAuc": 0.9539895799538476,
+        "brier": 0.15231852198784016,
+        "calibration": {
+          "expectedCalibrationError": 0.1865187384648788,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 11359,
+              "meanScore": 0.034644942336473264,
+              "positiveRate": 0.06954837573730081
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1505,
+              "meanScore": 0.13936870431893683,
+              "positiveRate": 0.53156146179402
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 664,
+              "meanScore": 0.24434879518072297,
+              "positiveRate": 0.8147590361445783
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 1933,
+              "meanScore": 0.3565939989653399,
+              "positiveRate": 0.9772374547335747
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 766,
+              "meanScore": 0.44178720626631895,
+              "positiveRate": 0.9830287206266318
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 314,
+              "meanScore": 0.5450509554140127,
+              "positiveRate": 0.9713375796178344
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 451,
+              "meanScore": 0.6488077605321514,
+              "positiveRate": 0.9955654101995566
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 293,
+              "meanScore": 0.7491423208191123,
+              "positiveRate": 1
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 492,
+              "meanScore": 0.8508310975609744,
+              "positiveRate": 0.9939024390243902
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 645,
+              "meanScore": 0.9656609302325573,
+              "positiveRate": 1
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9212354793182065,
+          "abstained": 1451,
+          "coveredPrecision": 0.9978034047226798,
+          "coveredRecall": 0.32851202314228894,
+          "coveredFalsePositiveRate": 0.00034965034965034965,
+          "allRowRecall": 0.26128846706931264
+        }
+      },
+      "v2AtFrozenThreshold": {
+        "samples": 18422,
+        "accuracy": 0.9325806101400499,
+        "precision": 0.9790338812479034,
+        "recall": 0.8393730227207362,
+        "f1": 0.9038401982037784,
+        "macroF1": 0.925967240526162,
+        "falsePositiveRate": 0.010899895361004535,
+        "falseNegativeRate": 0.16062697727926373,
+        "confusionMatrix": {
+          "tp": 5837,
+          "fp": 125,
+          "tn": 11343,
+          "fn": 1117
+        },
+        "threshold": 0.7580277259278897,
+        "rocAuc": 0.9757209580140921,
+        "prAuc": 0.9720029934709733,
+        "brier": 0.04891274740505816,
+        "calibration": {
+          "expectedCalibrationError": 0.021117456550394022,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 8233,
+              "meanScore": 0.03191222814040521,
+              "positiveRate": 0.020162759625895785
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1830,
+              "meanScore": 0.14368962059426194,
+              "positiveRate": 0.09781420765027322
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 885,
+              "meanScore": 0.2430375641896416,
+              "positiveRate": 0.1638418079096045
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 552,
+              "meanScore": 0.3447570430219264,
+              "positiveRate": 0.2608695652173913
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 351,
+              "meanScore": 0.44629317643782074,
+              "positiveRate": 0.41595441595441596
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 264,
+              "meanScore": 0.5493384161112566,
+              "positiveRate": 0.45454545454545453
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 206,
+              "meanScore": 0.6490302022994687,
+              "positiveRate": 0.587378640776699
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 239,
+              "meanScore": 0.751210191040135,
+              "positiveRate": 0.7405857740585774
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 376,
+              "meanScore": 0.8550062578665569,
+              "positiveRate": 0.8271276595744681
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 5486,
+              "meanScore": 0.9869576712586927,
+              "positiveRate": 0.9925264309150565
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9424601020518945,
+          "abstained": 1060,
+          "coveredPrecision": 0.9964055996973137,
+          "coveredRecall": 0.8567013662979831,
+          "coveredFalsePositiveRate": 0.001694310683074728,
+          "allRowRecall": 0.7574058096059821
+        }
+      },
+      "v2AtV1MatchedFpr": {
+        "samples": 18422,
+        "accuracy": 0.903593529475627,
+        "precision": 0.9975019215987702,
+        "recall": 0.7464768478573482,
+        "f1": 0.853923342655042,
+        "macroF1": 0.8909898654456446,
+        "falsePositiveRate": 0.0011335891175444715,
+        "falseNegativeRate": 0.2535231521426517,
+        "confusionMatrix": {
+          "tp": 5191,
+          "fp": 13,
+          "tn": 11455,
+          "fn": 1763
+        },
+        "threshold": 0.939705166212625,
+        "rocAuc": 0.9757209580140921,
+        "prAuc": 0.9720029934709733,
+        "brier": 0.04891274740505816,
+        "calibration": {
+          "expectedCalibrationError": 0.021117456550394022,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 8233,
+              "meanScore": 0.03191222814040521,
+              "positiveRate": 0.020162759625895785
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1830,
+              "meanScore": 0.14368962059426194,
+              "positiveRate": 0.09781420765027322
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 885,
+              "meanScore": 0.2430375641896416,
+              "positiveRate": 0.1638418079096045
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 552,
+              "meanScore": 0.3447570430219264,
+              "positiveRate": 0.2608695652173913
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 351,
+              "meanScore": 0.44629317643782074,
+              "positiveRate": 0.41595441595441596
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 264,
+              "meanScore": 0.5493384161112566,
+              "positiveRate": 0.45454545454545453
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 206,
+              "meanScore": 0.6490302022994687,
+              "positiveRate": 0.587378640776699
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 239,
+              "meanScore": 0.751210191040135,
+              "positiveRate": 0.7405857740585774
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 376,
+              "meanScore": 0.8550062578665569,
+              "positiveRate": 0.8271276595744681
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 5486,
+              "meanScore": 0.9869576712586927,
+              "positiveRate": 0.9925264309150565
+            }
+          ]
+        },
+        "abstention": null
+      }
+    },
+    "earlierHoldout": {
+      "records": 35179,
+      "phishing": 14957,
+      "v1": {
+        "samples": 35179,
+        "accuracy": 0.732567725063248,
+        "precision": 0.994475138121547,
+        "recall": 0.37306946580196565,
+        "f1": 0.5425904317386231,
+        "macroF1": 0.6768184132985142,
+        "falsePositiveRate": 0.0015329838789437246,
+        "falseNegativeRate": 0.6269305341980344,
+        "confusionMatrix": {
+          "tp": 5580,
+          "fp": 31,
+          "tn": 20191,
+          "fn": 9377
+        },
+        "threshold": 0.5,
+        "rocAuc": 0.8889491632516031,
+        "prAuc": 0.9085201850069443,
+        "brier": 0.19520901646608013,
+        "calibration": {
+          "expectedCalibrationError": 0.22682382102959125,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 21914,
+              "meanScore": 0.033906662407593796,
+              "positiveRate": 0.144017523044629
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3441,
+              "meanScore": 0.1430956989247309,
+              "positiveRate": 0.6594013368206917
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1787,
+              "meanScore": 0.24563822048125392,
+              "positiveRate": 0.898153329602686
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 1398,
+              "meanScore": 0.3471208154506434,
+              "positiveRate": 0.9670958512160229
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 1028,
+              "meanScore": 0.4479889105058369,
+              "positiveRate": 0.9678988326848249
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 1047,
+              "meanScore": 0.5526598853868194,
+              "positiveRate": 0.9837631327602674
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 1281,
+              "meanScore": 0.6377413739266162,
+              "positiveRate": 0.9929742388758782
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 649,
+              "meanScore": 0.748959167950693,
+              "positiveRate": 0.9938366718027735
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 691,
+              "meanScore": 0.8526244573082492,
+              "positiveRate": 0.9985528219971056
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 1943,
+              "meanScore": 0.9709517756047363,
+              "positiveRate": 1
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9241024474828733,
+          "abstained": 2670,
+          "coveredPrecision": 0.9966547192353644,
+          "coveredRecall": 0.33795170960946364,
+          "coveredFalsePositiveRate": 0.0006942034015966678,
+          "allRowRecall": 0.2788660827706091
+        }
+      },
+      "v2AtFrozenThreshold": {
+        "samples": 35179,
+        "accuracy": 0.9353875891867307,
+        "precision": 0.9847141546927545,
+        "recall": 0.8614026877047536,
+        "f1": 0.9189401233907493,
+        "macroF1": 0.9326132429227774,
+        "falsePositiveRate": 0.009890218573830482,
+        "falseNegativeRate": 0.13859731229524638,
+        "confusionMatrix": {
+          "tp": 12884,
+          "fp": 200,
+          "tn": 20022,
+          "fn": 2073
+        },
+        "threshold": 0.7580277259278897,
+        "rocAuc": 0.9740693340359795,
+        "prAuc": 0.9767213072991195,
+        "brier": 0.046249561165427534,
+        "calibration": {
+          "expectedCalibrationError": 0.019948366601024302,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 14740,
+              "meanScore": 0.032064609817993764,
+              "positiveRate": 0.031207598371777476
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3290,
+              "meanScore": 0.14249213774754219,
+              "positiveRate": 0.07446808510638298
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1455,
+              "meanScore": 0.2427488810254056,
+              "positiveRate": 0.14982817869415807
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 874,
+              "meanScore": 0.3459813218806785,
+              "positiveRate": 0.2208237986270023
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 582,
+              "meanScore": 0.4473042815406478,
+              "positiveRate": 0.3470790378006873
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 458,
+              "meanScore": 0.5496329202644041,
+              "positiveRate": 0.5524017467248908
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 399,
+              "meanScore": 0.6491994369261348,
+              "positiveRate": 0.6716791979949874
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 525,
+              "meanScore": 0.7527605898619915,
+              "positiveRate": 0.8
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 964,
+              "meanScore": 0.8569351612549914,
+              "positiveRate": 0.9139004149377593
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 11892,
+              "meanScore": 0.9875999852320518,
+              "positiveRate": 0.9936932391523713
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9289348759202933,
+          "abstained": 2500,
+          "coveredPrecision": 0.9957731595632265,
+          "coveredRecall": 0.8815091986280013,
+          "coveredFalsePositiveRate": 0.0024180142058334592,
+          "allRowRecall": 0.7560339640302199
+        }
+      },
+      "v2AtV1MatchedFpr": {
+        "samples": 35179,
+        "accuracy": 0.8891952585349214,
+        "precision": 0.9963198994704245,
+        "recall": 0.7421274319716521,
+        "f1": 0.8506398957774541,
+        "macroF1": 0.8812847016166981,
+        "falsePositiveRate": 0.002027494807635249,
+        "falseNegativeRate": 0.2578725680283479,
+        "confusionMatrix": {
+          "tp": 11100,
+          "fp": 41,
+          "tn": 20181,
+          "fn": 3857
+        },
+        "threshold": 0.939705166212625,
+        "rocAuc": 0.9740693340359795,
+        "prAuc": 0.9767213072991195,
+        "brier": 0.046249561165427534,
+        "calibration": {
+          "expectedCalibrationError": 0.019948366601024302,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 14740,
+              "meanScore": 0.032064609817993764,
+              "positiveRate": 0.031207598371777476
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3290,
+              "meanScore": 0.14249213774754219,
+              "positiveRate": 0.07446808510638298
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1455,
+              "meanScore": 0.2427488810254056,
+              "positiveRate": 0.14982817869415807
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 874,
+              "meanScore": 0.3459813218806785,
+              "positiveRate": 0.2208237986270023
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 582,
+              "meanScore": 0.4473042815406478,
+              "positiveRate": 0.3470790378006873
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 458,
+              "meanScore": 0.5496329202644041,
+              "positiveRate": 0.5524017467248908
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 399,
+              "meanScore": 0.6491994369261348,
+              "positiveRate": 0.6716791979949874
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 525,
+              "meanScore": 0.7527605898619915,
+              "positiveRate": 0.8
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 964,
+              "meanScore": 0.8569351612549914,
+              "positiveRate": 0.9139004149377593
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 11892,
+              "meanScore": 0.9875999852320518,
+              "positiveRate": 0.9936932391523713
+            }
+          ]
+        },
+        "abstention": null
+      }
+    },
+    "earlierHoldout_homepageOnly": {
+      "records": 31670,
+      "phishing": 11448,
+      "v1": {
+        "samples": 31670,
+        "accuracy": 0.7751815598358067,
+        "precision": 0.9929384965831435,
+        "recall": 0.3807651991614256,
+        "f1": 0.5504482889253693,
+        "macroF1": 0.7002799315874373,
+        "falsePositiveRate": 0.0015329838789437246,
+        "falseNegativeRate": 0.6192348008385744,
+        "confusionMatrix": {
+          "tp": 4359,
+          "fp": 31,
+          "tn": 20191,
+          "fn": 7089
+        },
+        "threshold": 0.5,
+        "rocAuc": 0.948872187654837,
+        "prAuc": 0.9374628328625426,
+        "brier": 0.15527643939343416,
+        "calibration": {
+          "expectedCalibrationError": 0.18215863277549732,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 20338,
+              "meanScore": 0.0345671354115452,
+              "positiveRate": 0.07768708820926344
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3138,
+              "meanScore": 0.14300286806883328,
+              "positiveRate": 0.6265137029955385
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1608,
+              "meanScore": 0.24547101990049777,
+              "positiveRate": 0.8868159203980099
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 1266,
+              "meanScore": 0.3469576619273296,
+              "positiveRate": 0.9636650868878357
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 930,
+              "meanScore": 0.44819440860215093,
+              "positiveRate": 0.964516129032258
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 961,
+              "meanScore": 0.5530626430801251,
+              "positiveRate": 0.9823100936524454
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 1174,
+              "meanScore": 0.6367712947189058,
+              "positiveRate": 0.9923339011925043
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 553,
+              "meanScore": 0.7500121157323689,
+              "positiveRate": 0.9927667269439421
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 535,
+              "meanScore": 0.8498558878504673,
+              "positiveRate": 0.9981308411214953
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 1167,
+              "meanScore": 0.9665705227077974,
+              "positiveRate": 1
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9229239027470793,
+          "abstained": 2441,
+          "coveredPrecision": 0.9954441913439636,
+          "coveredRecall": 0.33756345177664976,
+          "coveredFalsePositiveRate": 0.0006942034015966678,
+          "allRowRecall": 0.2672082459818309
+        }
+      },
+      "v2AtFrozenThreshold": {
+        "samples": 31670,
+        "accuracy": 0.9333438585412062,
+        "precision": 0.9794597925439047,
+        "recall": 0.8330712788259959,
+        "f1": 0.9003540240736371,
+        "macroF1": 0.9251384638218973,
+        "falsePositiveRate": 0.009890218573830482,
+        "falseNegativeRate": 0.1669287211740042,
+        "confusionMatrix": {
+          "tp": 9537,
+          "fp": 200,
+          "tn": 20022,
+          "fn": 1911
+        },
+        "threshold": 0.7580277259278897,
+        "rocAuc": 0.9678122672368851,
+        "prAuc": 0.9654841528982078,
+        "brier": 0.04928867376860541,
+        "calibration": {
+          "expectedCalibrationError": 0.0231942093215743,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 14716,
+              "meanScore": 0.032019911689503924,
+              "positiveRate": 0.02962761620005436
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3277,
+              "meanScore": 0.1424995908412374,
+              "positiveRate": 0.07079646017699115
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1439,
+              "meanScore": 0.2427400635071759,
+              "positiveRate": 0.14037526059763725
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 852,
+              "meanScore": 0.34603119588667913,
+              "positiveRate": 0.2007042253521127
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 565,
+              "meanScore": 0.4470114933075068,
+              "positiveRate": 0.3274336283185841
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 445,
+              "meanScore": 0.5497175702231801,
+              "positiveRate": 0.5393258426966292
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 364,
+              "meanScore": 0.6485093075769429,
+              "positiveRate": 0.6401098901098901
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 488,
+              "meanScore": 0.7532291798005135,
+              "positiveRate": 0.7848360655737705
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 885,
+              "meanScore": 0.8566573151355155,
+              "positiveRate": 0.9062146892655367
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 8639,
+              "meanScore": 0.9845193584287505,
+              "positiveRate": 0.991318439634217
+            }
+          ]
+        },
+        "abstention": {
+          "coverage": 0.9273444900536786,
+          "abstained": 2301,
+          "coveredPrecision": 0.9941089837997055,
+          "coveredRecall": 0.8510191216642151,
+          "coveredFalsePositiveRate": 0.0024180142058334592,
+          "allRowRecall": 0.7075471698113207
+        }
+      },
+      "v2AtV1MatchedFpr": {
+        "samples": 31670,
+        "accuracy": 0.8868961161982949,
+        "precision": 0.9948414695520886,
+        "recall": 0.6906883298392732,
+        "f1": 0.8153227469581357,
+        "macroF1": 0.8669049562207392,
+        "falsePositiveRate": 0.002027494807635249,
+        "falseNegativeRate": 0.30931167016072675,
+        "confusionMatrix": {
+          "tp": 7907,
+          "fp": 41,
+          "tn": 20181,
+          "fn": 3541
+        },
+        "threshold": 0.939705166212625,
+        "rocAuc": 0.9678122672368851,
+        "prAuc": 0.9654841528982078,
+        "brier": 0.04928867376860541,
+        "calibration": {
+          "expectedCalibrationError": 0.0231942093215743,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.1,
+              "count": 14716,
+              "meanScore": 0.032019911689503924,
+              "positiveRate": 0.02962761620005436
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 3277,
+              "meanScore": 0.1424995908412374,
+              "positiveRate": 0.07079646017699115
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 1439,
+              "meanScore": 0.2427400635071759,
+              "positiveRate": 0.14037526059763725
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 852,
+              "meanScore": 0.34603119588667913,
+              "positiveRate": 0.2007042253521127
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 565,
+              "meanScore": 0.4470114933075068,
+              "positiveRate": 0.3274336283185841
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 445,
+              "meanScore": 0.5497175702231801,
+              "positiveRate": 0.5393258426966292
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 364,
+              "meanScore": 0.6485093075769429,
+              "positiveRate": 0.6401098901098901
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 488,
+              "meanScore": 0.7532291798005135,
+              "positiveRate": 0.7848360655737705
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 885,
+              "meanScore": 0.8566573151355155,
+              "positiveRate": 0.9062146892655367
+            },
+            {
+              "lower": 0.9,
+              "upper": 1,
+              "count": 8639,
+              "meanScore": 0.9845193584287505,
+              "positiveRate": 0.991318439634217
+            }
+          ]
+        },
+        "abstention": null
+      }
+    }
+  },
+  "deepLinkProbe": {
+    "name": "legit-deep-link-probe-v1",
+    "records": 40,
+    "note": "All entries are labelled legitimate (0) because the registrable domain is the organisation's official domain. Hand-selected; this is NOT a random or representative sample and must not be used for training, threshold selection or headline metrics. Report it only as a false-positive probe.",
+    "v1FalsePositivesAt050": 0,
+    "v2FalsePositivesAtFrozen": 39,
+    "v2FalsePositivesAtMatched": 37,
+    "productionDecisionHighRisk": 0,
+    "productionDecisionReview": 2,
+    "flagged": [
+      {
+        "host": "accounts.google.com",
+        "v1": 0.3442,
+        "v2": 1,
+        "decision": "REVIEW"
+      },
+      {
+        "host": "www.google.com",
+        "v1": 0.0262,
+        "v2": 0.9311,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "docs.google.com",
+        "v1": 0.0074,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "github.com",
+        "v1": 0.0003,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "github.com",
+        "v1": 0.08,
+        "v2": 0.9975,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.amazon.com",
+        "v1": 0.0415,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.amazon.in",
+        "v1": 0.0185,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.paypal.com",
+        "v1": 0.0122,
+        "v2": 0.9967,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.paypal.com",
+        "v1": 0.1114,
+        "v2": 0.9978,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "login.microsoftonline.com",
+        "v1": 0.2945,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "outlook.live.com",
+        "v1": 0.0055,
+        "v2": 0.9979,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "support.apple.com",
+        "v1": 0.0748,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "appleid.apple.com",
+        "v1": 0.018,
+        "v2": 0.997,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.netflix.com",
+        "v1": 0.0107,
+        "v2": 0.9909,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.netflix.com",
+        "v1": 0.0373,
+        "v2": 0.946,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.facebook.com",
+        "v1": 0.0555,
+        "v2": 0.9916,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.instagram.com",
+        "v1": 0.0873,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "en.wikipedia.org",
+        "v1": 0.0157,
+        "v2": 0.9984,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "stackoverflow.com",
+        "v1": 0.0173,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.linkedin.com",
+        "v1": 0.0587,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.youtube.com",
+        "v1": 0.0537,
+        "v2": 0.9933,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.hdfcbank.com",
+        "v1": 0.0034,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.onlinesbi.sbi",
+        "v1": 0.0078,
+        "v2": 0.9917,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.icicibank.com",
+        "v1": 0.0134,
+        "v2": 1,
+        "decision": "REVIEW"
+      },
+      {
+        "host": "www.flipkart.com",
+        "v1": 0.0527,
+        "v2": 0.9999,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.coinbase.com",
+        "v1": 0.0209,
+        "v2": 0.9994,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.binance.com",
+        "v1": 0.0098,
+        "v2": 0.9996,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "developer.mozilla.org",
+        "v1": 0.0027,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.bbc.com",
+        "v1": 0.0092,
+        "v2": 0.9995,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.nytimes.com",
+        "v1": 0.0116,
+        "v2": 0.9975,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.irs.gov",
+        "v1": 0.0118,
+        "v2": 0.9979,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.gov.uk",
+        "v1": 0.0107,
+        "v2": 0.9181,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.dropbox.com",
+        "v1": 0.0157,
+        "v2": 0.9968,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "drive.google.com",
+        "v1": 0.0175,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "zoom.us",
+        "v1": 0.0148,
+        "v2": 0.9999,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.reddit.com",
+        "v1": 0.0017,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "mail.yahoo.com",
+        "v1": 0.0039,
+        "v2": 0.9947,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "www.ebay.com",
+        "v1": 0.041,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      },
+      {
+        "host": "checkout.stripe.com",
+        "v1": 0.0182,
+        "v2": 1,
+        "decision": "LEGITIMATE"
+      }
+    ]
+  },
+  "productionDecisionEngine": {
+    "set": "earlierHoldout",
+    "counts": {
+      "tp": 1257,
+      "fp": 70,
+      "tn": 17868,
+      "fn": 5783,
+      "reviewPhishing": 7917,
+      "reviewLegitimate": 2284
+    },
+    "directPrecision": 0.947249434815373,
+    "directRecall": 0.08404091729624925,
+    "directFalsePositiveRate": 0.0034615765008406685,
+    "coverage": 0.710025867705165
+  }
+}

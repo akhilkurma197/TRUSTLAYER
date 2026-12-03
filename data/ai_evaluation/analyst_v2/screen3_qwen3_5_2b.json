@@ -1,0 +1,172 @@
+{
+ "model": "qwen3.5:2b",
+ "set": "screen",
+ "startedAt": "2026-11-30T17:39:49.919Z",
+ "investigations": [
+  "AI-8de6d7ba",
+  "AI-9c257992"
+ ],
+ "answers": [
+  {
+   "id": "password",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened when the password field was entered?",
+   "seconds": 69.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The website's own script sent the typed password value to its own domain (trustlayer-fixture-72bb70c9b10348e3.test) before the user clicked or submitted the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website's own assessment states there is no verified evidence of concern for this specific test.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-1"
+     ]
+    }
+   ],
+   "sections": [
+    "Trust Layer assessment (from recorded evidence)"
+   ],
+   "omitted": 1,
+   "citations": [
+    "IV-025",
+    "A-1"
+   ],
+   "timing": {
+    "contextMs": 2,
+    "promptS": 40.1,
+    "generationS": 22.6,
+    "validationMs": 22,
+    "totalMs": 69398
+   },
+   "answer": "The website's own script sent the typed password value to its own domain (trustlayer-fixture-72bb70c9b10348e3.test) before the user clicked or submitted the form. [IV-025] _(observed)_\n\n- The website's own assessment states there is no verified evidence of concern for this specific test. [A-1] _(not established)_\n\n**Trust Layer assessment (from recorded evidence)**\n- No concern has been supported by verified evidence for trustlayer-fixture-72bb70c9b10348e3.test. That is not proof of safety: it covers only what was examined below. [A-1]\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The website's own script sent the typed password value to its own domain (trustlayer-fixture-72bb70c9b10348e3.test) before the user clicked or submitted the form.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"IV-025\"]\n    },\n    {\n      \"text\": \"Trust Layer blocked this internal request inside its isolated browser, so the server never received the data.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"IV-025\"]\n    },\n    {\n      \"text\": \"The website's own assessment states there is no verified evidence of concern for this specific test.\",\n      \"type\": \"UNKNOWN\",\n      \"ids\": [\"A-1\"]\n    }\n  ],\n  \"sections\": [\n    \"ASSESSMENT\"\n  ]\n}",
+     "promptTokens": 1853,
+     "outputTokens": 216,
+     "promptS": 40.1,
+     "outputS": 22.6,
+     "loadS": 6.6,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did that happen before I clicked Login?",
+   "seconds": 31,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The website's own script sent the typed password value to its own domain before the user clicked or submitted the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 22.9,
+    "generationS": 8.1,
+    "validationMs": 3,
+    "totalMs": 31000
+   },
+   "answer": "The website's own script sent the typed password value to its own domain before the user clicked or submitted the form. [IV-025] _(observed)_\n\n- Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-025] _(observed)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\"points\": [{\"text\": \"The website's own script sent the typed password value to its own domain before the user clicked or submitted the form.\", \"type\": \"OBSERVED\", \"ids\": [\"IV-025\"]}, {\"text\": \"Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established.\", \"type\": \"OBSERVED\", \"ids\": [\"IV-025\"]}],\"sections\": [\"NONE\"]}",
+     "promptTokens": 1943,
+     "outputTokens": 101,
+     "promptS": 22.9,
+     "outputS": 8.1,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "theft",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Does that mean they stole my password?",
+   "seconds": 43,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The website's own script sent the typed password value to its own domain before the user clicked or submitted the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website's own assessment states there is no verified evidence of concern for this specific test.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-1"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025",
+    "A-1"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 25.5,
+    "generationS": 17.4,
+    "validationMs": 3,
+    "totalMs": 42920
+   },
+   "answer": "The website's own script sent the typed password value to its own domain before the user clicked or submitted the form. [IV-025] _(observed)_\n\n- Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-025] _(observed)_\n- The website's own assessment states there is no verified evidence of concern for this specific test. [A-1] _(not established)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\"points\": [{\"text\": \"The website's own script sent the typed password value to its own domain before the user clicked or submitted the form.\", \"type\": \"OBSERVED\", \"ids\": [\"IV-025\"]}, {\"text\": \"Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established.\", \"type\": \"OBSERVED\", \"ids\": [\"IV-025\"]}, {\"text\": \"The website's own assessment states there is no verified evidence of concern for this specific test.\", \"type\": \"UNKNOWN\", \"ids\": [\"A-1\"]}],\"sections\": [\"NONE\"]}",
+     "promptTokens": 2013,
+     "outputTokens": 139,
+     "promptS": 25.5,
+     "outputS": 17.4,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ ]
+}

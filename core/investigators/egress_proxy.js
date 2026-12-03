@@ -19,7 +19,7 @@ import { normalizeTestLocalFixturePolicy, validateTestLocalFixtureUrl } from './
 function stripHopByHopHeaders(headers) {
   const forwarded = { ...headers };
   const hopByHop = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
-    'proxy-connection', 'transfer-encoding', 'upgrade', 'te', 'trailer']);
+    'proxy-connection', 'transfer-encoding', 'upgrade', 'te', 'trailer', 'x-trustlayer-egress-policy']);
   for (const name of String(headers.connection || '').split(',')) {
     if (name.trim()) hopByHop.add(name.trim().toLowerCase());
   }
@@ -36,7 +36,8 @@ export class ControlledEgressProxy {
     }
     this.testLocalFixturePolicy = options.testLocalFixturePolicy
       ? normalizeTestLocalFixturePolicy(options.testLocalFixturePolicy) : null;
-    this._policyToken = randomUUID();
+    this._policyToken = typeof options.policyToken === 'string' && options.policyToken.length >= 32
+      ? options.policyToken : randomUUID();
     this.requireAuth = options.requireAuth === true;
     this.username = this.requireAuth ? (options.username || randomUUID()) : null;
     this.password = this.requireAuth ? (options.password || randomUUID()) : null;
@@ -57,6 +58,10 @@ export class ControlledEgressProxy {
     this.server = null;
     this.port = Number.isInteger(options.port) ? options.port : null;
     this.host = options.host || '127.0.0.1';
+  }
+
+  get policyToken() {
+    return this._policyToken;
   }
 
   /**
@@ -243,7 +248,11 @@ export class ControlledEgressProxy {
 
     upstreamReq.on('error', (err) => {
       if (!res.headersSent) {
-        res.writeHead(502, { 'Content-Type': 'application/json', 'X-TrustLayer-Egress-Policy': `${this._policyToken}:UPSTREAM_FAILED` });
+        // A coarse reason for the failure, so that a DNS failure, a refused connection, a TLS failure and a timeout are not all "502".
+        const text = `${err?.code || ''} ${err?.message || ''}`;
+        const kind = /ENOTFOUND|EAI_AGAIN/i.test(text) ? 'DNS' : /timed out|ETIMEDOUT/i.test(text) ? 'TIMEOUT' : /CERT|SSL|TLS|EPROTO|DEPTH_ZERO|SELF_SIGNED/i.test(text) ? 'TLS'
+          : /ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|EPIPE/i.test(text) ? 'CONNECTION' : 'OTHER';
+        res.writeHead(502, { 'Content-Type': 'application/json', 'X-TrustLayer-Egress-Policy': `${this._policyToken}:UPSTREAM_FAILED`, 'X-TrustLayer-Upstream-Error': kind });
         res.end(JSON.stringify({ error: `Upstream connection failed: ${err.message}` }));
       }
     });

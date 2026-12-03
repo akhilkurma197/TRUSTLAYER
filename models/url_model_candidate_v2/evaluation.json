@@ -1,0 +1,971 @@
+{
+  "comparison": "Same separate final domain-disjoint test records; labels are UCI reference labels, not verified current outcomes.",
+  "testRecords": 19908,
+  "testDomains": 14335,
+  "candidateThreshold": 0.7580277259278897,
+  "productionThreshold": 0.5,
+  "production": {
+    "binaryAt0_5": {
+      "samples": 19908,
+      "accuracy": 0.7041390395820776,
+      "precision": 0.9945694336695112,
+      "recall": 0.30379146919431277,
+      "f1": 0.4654202214557996,
+      "macroF1": 0.6304460646135863,
+      "falsePositiveRate": 0.001220788280432508,
+      "falseNegativeRate": 0.6962085308056872,
+      "confusionMatrix": {
+        "tp": 2564,
+        "fp": 14,
+        "tn": 11454,
+        "fn": 5876
+      }
+    },
+    "calibration": {
+      "brierScore": 0.18744478998543268,
+      "expectedCalibrationError10Bins": 0.22507160438014856,
+      "reliabilityBins": [
+        {
+          "lower": 0,
+          "upper": 0.1,
+          "count": 12118,
+          "meanProbability": 0.034716133025251776,
+          "observedPositiveRate": 0.12625845849150025
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 1694,
+          "meanProbability": 0.13876251475796916,
+          "observedPositiveRate": 0.5914994096812278
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 742,
+          "meanProbability": 0.2456498652291104,
+          "observedPositiveRate": 0.8382749326145552
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 1965,
+          "meanProbability": 0.3564302290076343,
+          "observedPositiveRate": 0.9791348600508906
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 811,
+          "meanProbability": 0.44200727496917414,
+          "observedPositiveRate": 0.9839704069050554
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 346,
+          "meanProbability": 0.5460343930635838,
+          "observedPositiveRate": 0.9710982658959537
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 473,
+          "meanProbability": 0.6491678646934465,
+          "observedPositiveRate": 0.9978858350951374
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 333,
+          "meanProbability": 0.7476888888888891,
+          "observedPositiveRate": 1
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 552,
+          "meanProbability": 0.8515393115942022,
+          "observedPositiveRate": 0.9945652173913043
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "count": 874,
+          "meanProbability": 0.9695432494279181,
+          "observedPositiveRate": 1
+        }
+      ]
+    },
+    "abstention": {
+      "band": [
+        0.38,
+        0.62
+      ],
+      "abstentions": 1540,
+      "coverage": 0.9226441631504922,
+      "coveredMetricsAt0_5": {
+        "samples": 18368,
+        "accuracy": 0.7406358885017421,
+        "precision": 0.9981575310916628,
+        "recall": 0.31283383860256964,
+        "f1": 0.47636843262255435,
+        "macroF1": 0.651998529937444,
+        "falsePositiveRate": 0.000349619788480028,
+        "falseNegativeRate": 0.6871661613974304,
+        "confusionMatrix": {
+          "tp": 2167,
+          "fp": 4,
+          "tn": 11437,
+          "fn": 4760
+        }
+      }
+    }
+  },
+  "candidate": {
+    "binaryAtSelectedThreshold": {
+      "samples": 19908,
+      "accuracy": 0.9339461523005826,
+      "precision": 0.9830508474576272,
+      "recall": 0.8590047393364929,
+      "f1": 0.9168510907366424,
+      "macroF1": 0.9310308534804832,
+      "falsePositiveRate": 0.010899895361004535,
+      "falseNegativeRate": 0.14099526066350712,
+      "confusionMatrix": {
+        "tp": 7250,
+        "fp": 125,
+        "tn": 11343,
+        "fn": 1190
+      }
+    },
+    "calibration": {
+      "brierScore": 0.046640890723570645,
+      "expectedCalibrationError10Bins": 0.01717358567626739,
+      "reliabilityBins": [
+        {
+          "lower": 0,
+          "upper": 0.1,
+          "count": 8267,
+          "meanProbability": 0.03182044213460238,
+          "observedPositiveRate": 0.02165235272771259
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 1839,
+          "meanProbability": 0.14376815752707908,
+          "observedPositiveRate": 0.10331702011963023
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 886,
+          "meanProbability": 0.24348731238380655,
+          "observedPositiveRate": 0.16930022573363432
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 546,
+          "meanProbability": 0.3443400075011362,
+          "observedPositiveRate": 0.26556776556776557
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 354,
+          "meanProbability": 0.4473985423998209,
+          "observedPositiveRate": 0.4350282485875706
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 274,
+          "meanProbability": 0.5498368951758275,
+          "observedPositiveRate": 0.4781021897810219
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 222,
+          "meanProbability": 0.6498853875638361,
+          "observedPositiveRate": 0.6171171171171171
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 265,
+          "meanProbability": 0.7521983886798458,
+          "observedPositiveRate": 0.769811320754717
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 414,
+          "meanProbability": 0.8558080896884129,
+          "observedPositiveRate": 0.8454106280193237
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "count": 6841,
+          "meanProbability": 0.988974977561954,
+          "observedPositiveRate": 0.9940067241631341
+        }
+      ]
+    },
+    "abstention": {
+      "marginAroundThreshold": 0.17279264460447485,
+      "abstentions": 1154,
+      "coverage": 0.9420333534257584,
+      "coveredMetricsAtThreshold": {
+        "samples": 18754,
+        "accuracy": 0.9495041057907646,
+        "precision": 0.9971333735666867,
+        "recall": 0.8768740878333554,
+        "f1": 0.9331450758912814,
+        "macroF1": 0.9462880843621253,
+        "falsePositiveRate": 0.0016938575376660425,
+        "falseNegativeRate": 0.12312591216664455,
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928
+        }
+      }
+    }
+  },
+  "auc": {
+    "productionRoc": 0.9212726645501929,
+    "productionPr": 0.9295941237059305,
+    "candidateRoc": 0.9788137752360989,
+    "candidatePr": 0.9790030078258276
+  },
+  "confidenceIntervals95": {
+    "method": "registrable-domain cluster bootstrap, percentile interval",
+    "iterations": 500,
+    "seed": "0x5f3759df",
+    "intervals95": {
+      "candidateRecall": [
+        0.7365699511634588,
+        0.9215201465201465
+      ],
+      "productionRecall": [
+        0.26811594202898553,
+        0.34372759856630825
+      ],
+      "deltaRecall": [
+        0.43534178999295275,
+        0.6210565476190477
+      ],
+      "candidateFpr": [
+        0.0090869375273045,
+        0.01270401411557124
+      ],
+      "productionFpr": [
+        0.0006124770321112959,
+        0.0018404907975460123
+      ],
+      "deltaFpr": [
+        0.007920619723213508,
+        0.011481156879929887
+      ]
+    }
+  },
+  "changes": {
+    "newlyDetectedPhishingLabels": 4688,
+    "newlyIntroducedFalsePositives": 111,
+    "missedByBoth": 1188,
+    "modelRuleDisagreements": 7350,
+    "ruleOutcomeCounts": {
+      "PHISHING": 52,
+      "UNDER_REVIEW": 1262,
+      "SAFE": 18594
+    },
+    "examples": {
+      "newlyDetected": [
+        {
+          "sourceRecordId": "uci-967-record-83",
+          "registrableDomain": "nmve.xyz",
+          "probability": 0.9871713537029424,
+          "productionProbability": 0.2112,
+          "urlLength": 16,
+          "hostnameLength": 8,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-88",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9831476743067268,
+          "productionProbability": 0.3316,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-186",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9899100393507374,
+          "productionProbability": 0.3758,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-213",
+          "registrableDomain": "visualize-detalhes-online.com",
+          "probability": 0.9999804822613155,
+          "productionProbability": 0.4831,
+          "urlLength": 74,
+          "hostnameLength": 29,
+          "pathDepth": 1
+        },
+        {
+          "sourceRecordId": "uci-967-record-257",
+          "registrableDomain": "onlinequranteaching.com",
+          "probability": 0.9999923296287953,
+          "productionProbability": 0.0283,
+          "urlLength": 71,
+          "hostnameLength": 23,
+          "pathDepth": 2
+        },
+        {
+          "sourceRecordId": "uci-967-record-293",
+          "registrableDomain": "vidzi.tv",
+          "probability": 0.9901208185408386,
+          "productionProbability": 0.4889,
+          "urlLength": 32,
+          "hostnameLength": 24,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-382",
+          "registrableDomain": "tiny.one",
+          "probability": 0.8678455941943978,
+          "productionProbability": 0.0067,
+          "urlLength": 24,
+          "hostnameLength": 8,
+          "pathDepth": 1
+        },
+        {
+          "sourceRecordId": "uci-967-record-461",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9899100393507374,
+          "productionProbability": 0.3758,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-493",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9846686257372034,
+          "productionProbability": 0.3932,
+          "urlLength": 38,
+          "hostnameLength": 29,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-593",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9876471764570723,
+          "productionProbability": 0.37,
+          "urlLength": 35,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-703",
+          "registrableDomain": "hnsmhbkj.com",
+          "probability": 0.9310205237942031,
+          "productionProbability": 0.1437,
+          "urlLength": 24,
+          "hostnameLength": 16,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-748",
+          "registrableDomain": "tgfdj.com",
+          "probability": 0.8195341284290667,
+          "productionProbability": 0.0929,
+          "urlLength": 21,
+          "hostnameLength": 13,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-773",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9868146940282633,
+          "productionProbability": 0.3504,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-915",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9846765418188714,
+          "productionProbability": 0.3256,
+          "urlLength": 33,
+          "hostnameLength": 24,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-918",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9869528133827283,
+          "productionProbability": 0.3534,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1033",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9864378678603769,
+          "productionProbability": 0.3618,
+          "urlLength": 35,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1039",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9928581523583148,
+          "productionProbability": 0.4632,
+          "urlLength": 38,
+          "hostnameLength": 29,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1231",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9887650683989619,
+          "productionProbability": 0.4214,
+          "urlLength": 38,
+          "hostnameLength": 29,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1280",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9921154734089096,
+          "productionProbability": 0.3956,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1554",
+          "registrableDomain": "acessodasuafaturaluiza.com",
+          "probability": 0.979272573200512,
+          "productionProbability": 0.2515,
+          "urlLength": 97,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1571",
+          "registrableDomain": "fladestateins.com",
+          "probability": 0.999995483031516,
+          "productionProbability": 0.1759,
+          "urlLength": 62,
+          "hostnameLength": 17,
+          "pathDepth": 1
+        },
+        {
+          "sourceRecordId": "uci-967-record-1601",
+          "registrableDomain": "icsauth-app04.com",
+          "probability": 0.9999682377600871,
+          "productionProbability": 0.0475,
+          "urlLength": 42,
+          "hostnameLength": 17,
+          "pathDepth": 2
+        },
+        {
+          "sourceRecordId": "uci-967-record-1655",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9912255921325153,
+          "productionProbability": 0.4628,
+          "urlLength": 39,
+          "hostnameLength": 30,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1732",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.9868146940282633,
+          "productionProbability": 0.3504,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1735",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.8958397937421597,
+          "productionProbability": 0.2006,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        }
+      ],
+      "newlyIntroducedFalsePositives": [
+        {
+          "sourceRecordId": "uci-967-record-638",
+          "registrableDomain": "1905farmhouse.com",
+          "probability": 0.7758035173474437,
+          "productionProbability": 0.0997,
+          "urlLength": 30,
+          "hostnameLength": 21,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1575",
+          "registrableDomain": "belgian-beatles-society.com",
+          "probability": 0.8917822048601254,
+          "productionProbability": 0.4015,
+          "urlLength": 40,
+          "hostnameLength": 31,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-7928",
+          "registrableDomain": "the-digital-picture.com",
+          "probability": 0.8188336189423706,
+          "productionProbability": 0.3113,
+          "urlLength": 36,
+          "hostnameLength": 27,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-8399",
+          "registrableDomain": "pineisland-eagle.com",
+          "probability": 0.8832438308407062,
+          "productionProbability": 0.2678,
+          "urlLength": 33,
+          "hostnameLength": 24,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-8551",
+          "registrableDomain": "mein-maerkisches-viertel.de",
+          "probability": 0.8603854500234225,
+          "productionProbability": 0.3766,
+          "urlLength": 40,
+          "hostnameLength": 31,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-10074",
+          "registrableDomain": "jumpingoatcoffeeroasters.com",
+          "probability": 0.9074126382610166,
+          "productionProbability": 0.2968,
+          "urlLength": 41,
+          "hostnameLength": 32,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-10271",
+          "registrableDomain": "securitygeneration.com",
+          "probability": 0.7621642340738541,
+          "productionProbability": 0.1712,
+          "urlLength": 35,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-10724",
+          "registrableDomain": "pinetopperkinsfoundation.org",
+          "probability": 0.8524579401286067,
+          "productionProbability": 0.258,
+          "urlLength": 41,
+          "hostnameLength": 32,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-11131",
+          "registrableDomain": "southernsudan2011.com",
+          "probability": 0.833166695140971,
+          "productionProbability": 0.139,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-11503",
+          "registrableDomain": "sylvieverdi-communication.fr",
+          "probability": 0.872233874550717,
+          "productionProbability": 0.3168,
+          "urlLength": 41,
+          "hostnameLength": 32,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-11656",
+          "registrableDomain": "apple-history.com",
+          "probability": 0.8547981543656958,
+          "productionProbability": 0.1657,
+          "urlLength": 30,
+          "hostnameLength": 21,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-11905",
+          "registrableDomain": "clickorganic.info",
+          "probability": 0.8174061470546172,
+          "productionProbability": 0.1991,
+          "urlLength": 30,
+          "hostnameLength": 21,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-15711",
+          "registrableDomain": "mondial-de-football.com",
+          "probability": 0.7832090588464496,
+          "productionProbability": 0.2887,
+          "urlLength": 36,
+          "hostnameLength": 27,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-15780",
+          "registrableDomain": "spinesurgery-wecareindia.com",
+          "probability": 0.9687939792102805,
+          "productionProbability": 0.4726,
+          "urlLength": 41,
+          "hostnameLength": 32,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-17045",
+          "registrableDomain": "free-translator.com",
+          "probability": 0.8034413804174795,
+          "productionProbability": 0.2195,
+          "urlLength": 32,
+          "hostnameLength": 23,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-19018",
+          "registrableDomain": "discoveryeducation.com",
+          "probability": 0.8230648517995407,
+          "productionProbability": 0.3476,
+          "urlLength": 47,
+          "hostnameLength": 38,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-21098",
+          "registrableDomain": "spanishrefugees-basquechildren.org",
+          "probability": 0.9229405417829557,
+          "productionProbability": 0.4379,
+          "urlLength": 47,
+          "hostnameLength": 38,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-23915",
+          "registrableDomain": "gehirnwaesche.info",
+          "probability": 0.8238483258831699,
+          "productionProbability": 0.2126,
+          "urlLength": 31,
+          "hostnameLength": 22,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-27258",
+          "registrableDomain": "einstein-online.info",
+          "probability": 0.8689736776324406,
+          "productionProbability": 0.3231,
+          "urlLength": 33,
+          "hostnameLength": 24,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-31970",
+          "registrableDomain": "lagglorieuse.info",
+          "probability": 0.8658374250571675,
+          "productionProbability": 0.2235,
+          "urlLength": 30,
+          "hostnameLength": 21,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-32281",
+          "registrableDomain": "sackettfamily.info",
+          "probability": 0.9099774036715605,
+          "productionProbability": 0.2659,
+          "urlLength": 31,
+          "hostnameLength": 22,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-33618",
+          "registrableDomain": "gastgeberverzeichnis-bodensee.com",
+          "probability": 0.8764789296166072,
+          "productionProbability": 0.3788,
+          "urlLength": 46,
+          "hostnameLength": 37,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-36377",
+          "registrableDomain": "droitcongolais.info",
+          "probability": 0.8719823250135951,
+          "productionProbability": 0.245,
+          "urlLength": 32,
+          "hostnameLength": 23,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-36709",
+          "registrableDomain": "journalofadvertisingresearch.com",
+          "probability": 0.7763381615840862,
+          "productionProbability": 0.2411,
+          "urlLength": 45,
+          "hostnameLength": 36,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-38733",
+          "registrableDomain": "sultan-clippingpath.com",
+          "probability": 0.9109473335210301,
+          "productionProbability": 0.3248,
+          "urlLength": 36,
+          "hostnameLength": 27,
+          "pathDepth": 0
+        }
+      ],
+      "missedByBoth": [
+        {
+          "sourceRecordId": "uci-967-record-145",
+          "registrableDomain": "syk1pe9wox.firebaseapp.com",
+          "probability": 0.6972183355636584,
+          "productionProbability": 0.127,
+          "urlLength": 35,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-334",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.16446081341256338,
+          "productionProbability": 0.0596,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-463",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.317980955926114,
+          "productionProbability": 0.076,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-853",
+          "registrableDomain": "hexe.in",
+          "probability": 0.40326011052942734,
+          "productionProbability": 0.0454,
+          "urlLength": 19,
+          "hostnameLength": 11,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-858",
+          "registrableDomain": "next-pail.surge.sh",
+          "probability": 0.1801611815637279,
+          "productionProbability": 0.0678,
+          "urlLength": 27,
+          "hostnameLength": 18,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-966",
+          "registrableDomain": "dfj31.xyz",
+          "probability": 0.7041859401514118,
+          "productionProbability": 0.0627,
+          "urlLength": 18,
+          "hostnameLength": 9,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1329",
+          "registrableDomain": "free.fr",
+          "probability": 0.6410740912109996,
+          "productionProbability": 0.0086,
+          "urlLength": 26,
+          "hostnameLength": 9,
+          "pathDepth": 1
+        },
+        {
+          "sourceRecordId": "uci-967-record-1355",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.6597466959096925,
+          "productionProbability": 0.2039,
+          "urlLength": 38,
+          "hostnameLength": 29,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1891",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.42794505146781964,
+          "productionProbability": 0.0806,
+          "urlLength": 33,
+          "hostnameLength": 24,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-1946",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.22294533905199757,
+          "productionProbability": 0.0778,
+          "urlLength": 29,
+          "hostnameLength": 20,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-2338",
+          "registrableDomain": "sbx1-a8.web.app",
+          "probability": 0.179799202317186,
+          "productionProbability": 0.0491,
+          "urlLength": 24,
+          "hostnameLength": 15,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-2379",
+          "registrableDomain": "weeblysite.com",
+          "probability": 0.06233152024297122,
+          "productionProbability": 0.0359,
+          "urlLength": 31,
+          "hostnameLength": 22,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-2418",
+          "registrableDomain": "omahanewsbulletin.com",
+          "probability": 0.20472836553390042,
+          "productionProbability": 0.0658,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-2550",
+          "registrableDomain": "hdf-8uj.web.app",
+          "probability": 0.1789526663258596,
+          "productionProbability": 0.0545,
+          "urlLength": 24,
+          "hostnameLength": 15,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-2565",
+          "registrableDomain": "onige.cm",
+          "probability": 0.628760802960084,
+          "productionProbability": 0.0016,
+          "urlLength": 25,
+          "hostnameLength": 8,
+          "pathDepth": 2
+        },
+        {
+          "sourceRecordId": "uci-967-record-2992",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.3616301886150949,
+          "productionProbability": 0.0981,
+          "urlLength": 38,
+          "hostnameLength": 29,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-3155",
+          "registrableDomain": "hideme.be",
+          "probability": 0.6264490934815193,
+          "productionProbability": 0.0653,
+          "urlLength": 21,
+          "hostnameLength": 13,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-3187",
+          "registrableDomain": "awam.be",
+          "probability": 0.27284179718988666,
+          "productionProbability": 0.036,
+          "urlLength": 19,
+          "hostnameLength": 11,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-4907",
+          "registrableDomain": "godaddysites.com",
+          "probability": 0.18352389055306062,
+          "productionProbability": 0.0666,
+          "urlLength": 35,
+          "hostnameLength": 26,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-5419",
+          "registrableDomain": "bcactuverhen.firebaseapp.com",
+          "probability": 0.3326168534061594,
+          "productionProbability": 0.0948,
+          "urlLength": 37,
+          "hostnameLength": 28,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-5503",
+          "registrableDomain": "pervi.ru",
+          "probability": 0.6005949411555204,
+          "productionProbability": 0.0615,
+          "urlLength": 20,
+          "hostnameLength": 12,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-6553",
+          "registrableDomain": "sw4siipki.firebaseapp.com",
+          "probability": 0.2789307332815163,
+          "productionProbability": 0.071,
+          "urlLength": 34,
+          "hostnameLength": 25,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-6660",
+          "registrableDomain": "outlook.kz",
+          "probability": 0.6735053265737561,
+          "productionProbability": 0.0723,
+          "urlLength": 22,
+          "hostnameLength": 14,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-6684",
+          "registrableDomain": "myiccu.firebaseapp.com",
+          "probability": 0.13505003407582522,
+          "productionProbability": 0.0483,
+          "urlLength": 31,
+          "hostnameLength": 22,
+          "pathDepth": 0
+        },
+        {
+          "sourceRecordId": "uci-967-record-6728",
+          "registrableDomain": "tdsecurities.firebaseapp.com",
+          "probability": 0.24795870237434914,
+          "productionProbability": 0.1302,
+          "urlLength": 39,
+          "hostnameLength": 28,
+          "pathDepth": 0
+        }
+      ]
+    }
+  }
+}

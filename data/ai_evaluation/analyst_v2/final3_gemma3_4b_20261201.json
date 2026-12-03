@@ -1,0 +1,137 @@
+{
+ "model": "gemma3:4b",
+ "startedAt": "2026-12-01T12:54:22.905Z",
+ "cpus": 22,
+ "answers": [
+  {
+   "id": "happened",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened during this investigation?",
+   "seconds": 186,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "Trust Layer typed a synthetic (fake) value into the password field and did not submit the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer typed a synthetic (fake) value into the email field and did not submit the form. The email value was NOT seen in any outgoing request during the test window.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-026"
+     ]
+    }
+   ],
+   "omitted": 1,
+   "sections": [],
+   "citations": [
+    "IV-025",
+    "IV-026"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 24.6,
+    "generationS": 160.9,
+    "validationMs": 14,
+    "totalMs": 186023
+   },
+   "answer": "Trust Layer typed a synthetic (fake) value into the password field and did not submit the form. [IV-025] (observed)\n\n- Trust Layer typed a synthetic (fake) value into the email field and did not submit the form. The email value was NOT seen in any outgoing request during the test window. [IV-026] (observed)\n\n> 1 statement(s) from the model failed the evidence checks and were left out.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"Trust Layer typed fake data into the password and email fields of a website form, but did not submit the form. The website's script then sent this fake data to the same website (trustlayer-fixture-72bb70c9b10348e3.test) before it could be, \",\"type\": \"OBSERVED\", \"ids\": [\"IV-025\"]},\n{\"text\": \"Trust Layer tested the site and did not activate the 'Sign in' form, so it didn't submit any real information. The investigation found no evidence that the site sends data from these forms to any other website.\",\"type\": \"OBSERVED\", \"ids\": [\"A-2\", \"IV-001\"]},\n{\"text\": \"The Trust Layer assessment determined that there is no evidence to support concerns about this specific website. This means that while they tested the site, they found no reason to believe it was doing anything harmful.\",\"type\": \"OBSERVED\", \"ids\": [\"A-1\"] }\n],\"sections\": [\n\"NONE\"\n]\n}",
+     "promptTokens": 2285,
+     "outputTokens": 247,
+     "promptS": 4,
+     "outputS": 86.4,
+     "loadS": 0
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Trust Layer typed a synthetic (fake) value into the password field and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to trustlayer-fixture-72bb70\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]},{\"text\":\"Trust Layer typed a synthetic (fake) value into the email field and did not submit the form. The email value was NOT seen in any outgoing request during the test window.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-026\"]},{\"text\":\"Trust Layer did not activate the 'Sign in' form and did not submit a form, so what it does on submission is unknown.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-043\"]}],\"sections\":[\"NONE\"]}",
+     "promptTokens": 2574,
+     "outputTokens": 177,
+     "promptS": 20.6,
+     "outputS": 74.5,
+     "loadS": 0.2
+    }
+   ]
+  },
+  {
+   "id": "contradicted",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which hypotheses were contradicted?",
+   "seconds": 190.6,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [],
+   "omitted": 3,
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 28.8,
+    "generationS": 161.4,
+    "validationMs": 2,
+    "totalMs": 190555
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n{\"text\": \"Hypothesis H-001 was contradicted. The test showed that information typed into the Email field did not get sent to another site before the form was submitted. This was confirmed by IV-026.\", \"type\": \"INTERPRETATION\", \"ids\": [\"IV-026\"]},\n{\"text\": \"Hypothesis H-002 was contradicted. The test showed that information typed into the Password field did not get sent to another site before the form was submitted. This was confirmed by IV-025.\", \"type\": \"INTERPRETATION\", \"ids\": [\"IV-025\"]},\n{\"text\": \"Hypothesis H-003 was contradicted. The test showed that the form requesting the password was not configured to submit to another site. This was confirmed by IV-001.\", \"type\": \"INTERPRETATION\", \"ids\": [\"IV-001\"]}\n],\"sections\": [\n\"NONE\"\n]}",
+     "promptTokens": 2252,
+     "outputTokens": 214,
+     "promptS": 1.4,
+     "outputS": 87.1,
+     "loadS": 0
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Hypothesis H-001 was contradicted. The test showed that the synthetic value typed into the Email field did not result in any outgoing requests to another site. This was confirmed by IV-026.\",\"type\":\"INTERPRETATION\",\"ids\":[\"IV-026\"]},{\"text\":\"Hypothesis H-002 was contradicted. The test showed that the synthetic value typed into the Password field did not result in any outgoing requests to another site. This was confirmed by IV-025.\",\"type\":\"INTERPRETATION\",\"ids\":[\"IV-025\"]},{\"text\":\"Hypothesis H-003 was contradicted. The test showed that the form requesting the password was not configured to submit to another site. This was confirmed by IV-001.\",\"type\":\"INTERPRETATION\",\"ids\":[\"IV-001\"]}],\"sections\":[\"NONE\"]}",
+     "promptTokens": 2655,
+     "outputTokens": 184,
+     "promptS": 27.4,
+     "outputS": 74.3,
+     "loadS": 0
+    }
+   ]
+  }
+ ],
+ "warm": {
+  "ok": true,
+  "seconds": 109.8,
+  "memoryMB": 4116
+ }
+}

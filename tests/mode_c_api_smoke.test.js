@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import path from 'node:path';
@@ -146,7 +146,7 @@ test('Mode C API returns a case-linked rendered screenshot artifact', { skip: !e
       browserDiagnostics: schema.liveInspection?.browserDiagnostics,
       httpStatus: schema.liveInspection?.httpStatus, finalUrl: schema.liveInspection?.finalUrl,
       requestHeaders: schema.liveInspection?.requestHeaders,
-      responseHeaders: schema.liveInspection?.httpHeaders, responseBodyExcerpt: schema.liveInspection?.responseBodyExcerpt,
+      responseHeaders: schema.liveInspection?.httpHeaders,
       redirectChain: schema.liveInspection?.redirectChain, egressObservations: schema.liveInspection?.egressObservations,
       screenshotCaptured: schema.liveInspection?.screenshotCaptured, screenshotUrl: schema.screenshotArtifactUrl,
       pageIntent: schema.pageAnalysis?.intent?.primary, accessRestriction: schema.httpAnalysis?.accessRestriction })}`);
@@ -177,11 +177,31 @@ test('Mode C API returns a case-linked rendered screenshot artifact', { skip: !e
     const bytes = Buffer.from(await screenshotResponse.arrayBuffer());
     assert.ok(bytes.length > 1000);
     assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-    assert.equal(schema.liveInspection?.runtimeSessionActive, true, 'isolated browser should remain available after case results are published');
+    // Product decision: an ordinary (non-interactive, non-autonomous) Mode C case does NOT
+    // retain its isolated browser after results are published. Only Manual Mode C keeps a
+    // live session. A retained browser would hold a worker and egress proxy open for up
+    // to 30 minutes after every case.
+    assert.equal(schema.liveInspection?.runtimeSessionActive, false, 'an ordinary Mode C case must not retain its isolated browser after results are published');
+    assert.equal(schema.liveInspection?.runtimeSessionUntil ?? null, null, 'no retention deadline is scheduled for an ordinary Mode C case');
+    // With nothing retained, the job's browser and egress containers must already be removed.
+    const jobId = schema.liveInspection?.correlationId;
+    assert.match(String(jobId), /^job-\d+-[a-z0-9]+$/, 'the case records the isolated job it ran');
+    const dockerContext = process.env.DOCKER_CONTEXT || 'desktop-linux';
+    for (const containerName of [`trustlayer-browser-${jobId}`, `trustlayer-egress-${jobId}`]) {
+      let present = true;
+      for (let attempt = 0; attempt < 20 && present; attempt++) {
+        try {
+          execFileSync('docker', ['--context', dockerContext, 'inspect', '--format={{.Id}}', containerName], { stdio: 'pipe', timeout: 10_000 });
+          await new Promise(resolve => setTimeout(resolve, 250));
+        } catch { present = false; }
+      }
+      assert.equal(present, false, `${containerName} must be removed once the ordinary Mode C case has finished`);
+    }
+    // Stopping a finished case that holds no session is harmless and keeps the result.
     const stopSession = await apiFetch(`${baseUrl}/api/cases/${created.caseId}/cancel-live`, { method: 'POST' });
     assert.equal(stopSession.status, 200);
     const stoppedCase = await (await apiFetch(`${baseUrl}/api/cases/${created.caseId}`)).json();
-    assert.equal(stoppedCase.status, 'COMPLETED', 'stopping the retained browser session must preserve the finished case');
+    assert.equal(stoppedCase.status, 'COMPLETED', 'stopping a finished case must preserve its result');
     assert.equal(stoppedCase.liveInspection?.runtimeSessionActive, false);
   } finally {
     if (cleanupCaseId) {

@@ -8,3 +8,15 @@ secrets/
 # Generated local caches and test artifacts
 .DS_Store
 Thumbs.db
+
+# Local Trust Memory history (per-operator browsing observations)
+data/trust_memory/
+data/investigator_memory/
+data/keys/
+data/investigator_reports/
+data/investigator_maps/
+data/external/
+
+# Real-Chrome extension test screenshots
+data/e2e_extension_guard/
+data/e2e_extension_oracle/

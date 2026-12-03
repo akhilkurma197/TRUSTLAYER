@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trust Layer - AI-Driven Pre-Action Security Platform</title>
-  <meta name="description" content="Trust Layer: AI-powered dashboard for real-time phishing detection, QR quishing protection, and fake payment screenshot forensics.">
+  <title>Trust Layer | Security Investigation Workspace</title>
+  <meta name="description" content="Investigate URLs and QR payloads with Trust Layer's existing URL analysis and evidence workflows.">
+  <script defer src="/vendor/matrix-rain.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -266,10 +267,6 @@
     .drop-zone .drop-icon { font-size: 36px; margin-bottom: 10px; }
     .drop-zone p { font-size: 13px; color: var(--text-muted); }
 
-    /* ── ELA BOX ── */
-    .ela-box { margin-bottom: 16px; }
-    .ela-box.hidden { display: none; }
-    .ela-box h4 { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
     /* ── SPINNER ── */
     .spinner { width: 28px; height: 28px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--accent-blue); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
@@ -325,7 +322,171 @@
       .docs-grid { grid-template-columns: 1fr; }
       .sidebar { display: none; }
     }
+    /* Phase 1 investigation workspace */
+    :root {
+      --bg-deep: #050907; --bg-card: rgba(9, 18, 14, .88); --bg-glass: rgba(13, 28, 21, .72);
+      --border: rgba(95, 180, 126, .17); --accent-blue: #62d8ff; --accent-purple: #65df9b;
+      --accent-cyan: #51e0c0; --accent-green: #74e6a1; --text-primary: #edf8f0;
+      --text-secondary: #a3b7aa; --text-muted: #71877a; --sidebar-w: 250px; --radius: 16px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: #050907; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body::before { z-index: 0; background: radial-gradient(ellipse 55% 48% at 80% 12%, rgba(28, 115, 75, .12), transparent 68%), linear-gradient(180deg, rgba(3, 8, 5, .12), rgba(3, 8, 5, .74)); }
+    .app-layout { z-index: 1; gap: 0; }
+    .sidebar { background: rgba(5, 11, 8, .94); border-color: rgba(117, 215, 151, .14); backdrop-filter: blur(18px); }
+    .brand { padding: 24px 20px 20px; }
+    .brand-icon { background: linear-gradient(145deg, #163e2b, #0d1f17); color: #8cf0af; border: 1px solid rgba(116, 230, 161, .28); box-shadow: 0 0 28px rgba(52, 211, 113, .12); }
+    .brand-text h2 { background: none; color: #dff9e7; -webkit-text-fill-color: currentColor; letter-spacing: 1.7px; }
+    .brand-text .version { display: inline-block; margin-top: 4px; letter-spacing: .08em; text-transform: uppercase; }
+    .side-nav { gap: 6px; padding: 20px 12px; }
+    .nav-item { min-height: 44px; color: #91a69a; border-radius: 10px; font-weight: 560; }
+    .nav-item:hover { background: rgba(74, 222, 128, .07); border-color: rgba(116, 230, 161, .12); color: #e5f7eb; }
+    .nav-item.active { background: linear-gradient(100deg, rgba(44, 135, 79, .22), rgba(26, 66, 48, .13)); color: #8fecae; border-color: rgba(116, 230, 161, .27); box-shadow: inset 2px 0 #70e39d; }
+    .nav-icon { width: 20px; color: #75dea0; text-align: center; font-size: 14px; }
+    .nav-item.disabled { opacity: .48; cursor: not-allowed; }
+    .nav-item.disabled:hover { background: transparent; border-color: transparent; color: #91a69a; }
+    .sidebar-footer { padding: 14px; }
+    .extension-prompt { background: rgba(255,255,255,.025); border-color: var(--border); }
+    .extension-prompt h4 { color: #8eddaa; }
+    .top-bar { padding: 16px 34px; background: rgba(5, 10, 7, .78); border-color: var(--border); backdrop-filter: blur(18px); }
+    .header-title h1 { font-size: 15px; letter-spacing: .015em; }
+    .header-title p { color: #7e9485; }
+    .content-container { max-width: 1500px; width: 100%; margin: 0 auto; padding: 38px clamp(20px, 4vw, 58px) 56px; }
+    .dashboard-module.active { animation-duration: .2s; }
+    .module-header h2 { font-size: clamp(22px, 2vw, 28px); letter-spacing: -.025em; }
+    .module-header p { max-width: 760px; font-size: 13px; }
+    .card, .card.glass { background: linear-gradient(145deg, rgba(12, 23, 17, .91), rgba(7, 14, 10, .89)); border: 1px solid rgba(116, 230, 161, .14); border-radius: 16px; box-shadow: 0 20px 65px rgba(0,0,0,.18); backdrop-filter: blur(14px); }
+    .card h3 { color: #8da998; letter-spacing: .12em; }
+    .btn { border: 1px solid rgba(116, 230, 161, .2); background: rgba(255,255,255,.035); color: #d9e8de; border-radius: 9px; }
+    .btn:focus-visible, .nav-item:focus-visible, input:focus-visible { outline: 2px solid #72e5a0; outline-offset: 3px; }
+    .btn.primary-glow { background: linear-gradient(135deg, #20804c, #17633b); border-color: rgba(139, 248, 174, .48); color: #f4fff7; box-shadow: 0 5px 20px rgba(44, 190, 104, .17); }
+    .btn.primary-glow:hover { box-shadow: 0 7px 24px rgba(44, 190, 104, .27); }
+    .url-input-box input { min-height: 48px; border-color: rgba(116, 230, 161, .2); background: rgba(0,0,0,.25); color: #eaf8ee; font-size: 13px; }
+    .url-input-box input:focus { border-color: #6ce19b; background: rgba(53, 141, 84, .08); }
+    .url-input-box input::placeholder { color: #71877a; }
+    .url-workspace { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(260px, .78fr); gap: 18px; align-items: stretch; }
+    .url-hero { position: relative; overflow: hidden; min-height: 318px; padding: clamp(24px, 4vw, 44px); }
+    .url-hero::after { content: ""; position: absolute; right: -42px; top: -70px; width: 280px; height: 280px; border: 1px solid rgba(104, 228, 151, .11); border-radius: 50%; box-shadow: 0 0 0 28px rgba(104,228,151,.018), 0 0 0 58px rgba(104,228,151,.014); pointer-events: none; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: #8ee5ac; font: 700 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #6ce19b; box-shadow: 0 0 12px rgba(108,225,155,.7); }
+    .url-hero h2 { max-width: 670px; margin: 24px 0 12px; font-size: clamp(30px, 4vw, 52px); line-height: 1.08; letter-spacing: -.045em; font-weight: 680; }
+    .url-hero h2 span { color: #78e2a0; }
+    .url-hero-copy { max-width: 600px; color: #9db1a3; font-size: 14px; line-height: 1.75; }
+    .url-form { display: flex; gap: 10px; max-width: 760px; margin-top: 27px; position: relative; z-index: 1; }
+    .url-form input { flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid rgba(116,230,161,.23); border-radius: 9px; background: rgba(0,0,0,.36); color: #ecf7ef; font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .url-form button { min-height: 50px; padding-inline: 18px; }
+    .url-form-status { min-height: 20px; margin-top: 10px; color: #8da596; font-size: 11px; }
+    .url-form-status.error { color: #ff9d91; }
+    .url-form-status.loading { color: #8ee5ac; }
+    .url-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 23px; }
+    .signal-label { color: #71877a; font: 700 10px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .13em; text-transform: uppercase; }
+    .signal-title { margin-top: 12px; font-size: 18px; font-weight: 630; }
+    .signal-copy { margin-top: 8px; color: #8fa396; font-size: 12px; line-height: 1.7; }
+    .url-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 25px; }
+    .url-stage { padding: 10px; border: 1px solid rgba(116,230,161,.11); border-radius: 9px; background: rgba(255,255,255,.018); }
+    .url-stage b { display: block; color: #a6e9bb; font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em; }
+    .url-stage span { display: block; margin-top: 5px; color: #809487; font-size: 10px; }
+    .entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .entry-card { min-height: 146px; padding: 20px; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+    .entry-card:hover { transform: translateY(-2px); border-color: rgba(116,230,161,.3); background: rgba(13,28,21,.9); }
+    .entry-card .entry-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(116,230,161,.22); border-radius: 9px; color: #83e4a7; background: rgba(53,141,84,.1); font-size: 13px; }
+    .entry-card h3 { margin: 14px 0 6px; color: #e6f1e9; font-size: 14px; letter-spacing: 0; text-transform: none; }
+    .entry-card p { color: #84988a; font-size: 11px; line-height: 1.65; }
+    .entry-card a { color: inherit; text-decoration: none; }
+    .entry-card .entry-tag { display: inline-flex; margin-top: 11px; padding: 4px 7px; border-radius: 4px; border: 1px solid rgba(57,255,20,.22); color: #86efac; font: 700 8px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .entry-card .coming-soon { display: inline-flex; margin-top: 11px; padding: 4px 7px; border-radius: 4px; border: 1px solid rgba(184,195,186,.14); color: #a2ada4; font: 700 8px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; }
+    /* ── Landing URL assessment result ── */
+    .ua-result { margin-top: 18px; padding: clamp(18px, 3vw, 30px); }
+    .ua-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+    .ua-head-main { min-width: 0; flex: 1 1 380px; }
+    .ua-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 6px; }
+    .ua-score { border: 1px solid var(--border, rgba(255,255,255,.14)); border-radius: 10px; padding: 10px 12px; background: rgba(0,0,0,.25); }
+    .ua-score b { display: block; font-size: 22px; letter-spacing: .02em; }
+    .ua-score span { display: block; font-size: 11px; opacity: .8; margin-top: 2px; }
+    .ua-score small { display: block; font-size: 10px; opacity: .65; margin-top: 4px; }
+    .ua-pts { font-family: monospace; font-weight: 700; margin-right: 6px; }
+    .ua-decision { margin-top: 8px; font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+    .ua-decision[data-decision="LOW_CONCERN"] { color: #6ce19b; }
+    .ua-decision[data-decision="CAUTION"] { color: var(--accent-orange); }
+    .ua-decision[data-decision="HIGH_RISK"] { color: var(--accent-red); }
+    .ua-decision[data-decision="INSUFFICIENT_INFORMATION"] { color: #9db1a3; }
+    .ua-decision[data-decision="ANALYSIS_FAILED"] { color: #c08a8a; }
+    .ua-plain { margin-top: 6px; color: #9db1a3; font-size: 13px; line-height: 1.65; max-width: 760px; }
+    .ua-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ua-actions .btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .ua-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 18px 0 4px; padding: 12px 14px; border: 1px solid rgba(116,230,161,.1); border-radius: 10px; background: rgba(255,255,255,.015); }
+    .ua-meta dt { color: #71877a; font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+    .ua-meta dd { margin-top: 3px; color: #d9e8de; font-size: 12px; word-break: break-all; }
+    .ua-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .ua-panel { padding: 16px; border: 1px solid rgba(116,230,161,.1); border-radius: 12px; background: rgba(255,255,255,.02); min-width: 0; }
+    .ua-panel h4, .ua-evidence summary { color: #8ee5ac; font: 700 10px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+    .ua-item { padding: 9px 0; border-top: 1px solid rgba(255,255,255,.05); font-size: 12.5px; line-height: 1.6; color: #c9d8ce; }
+    .ua-item:first-child { border-top: 0; padding-top: 0; }
+    .ua-item b { color: #eef6f0; font-weight: 600; }
+    .ua-sub { display: block; color: #8fa396; font-size: 11.5px; }
+    .ua-tag { display: inline-block; margin: 0 6px 2px 0; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); color: #a9bcae; font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .06em; vertical-align: middle; }
+    .ua-tag[data-tier="DIRECTLY_OBSERVED"] { border-color: rgba(108,225,155,.45); color: #8ee5ac; }
+    .ua-tag[data-tier="INFERRED"] { border-color: rgba(245,158,11,.45); color: #f6c46b; }
+    .ua-tag[data-tier="PREDICTED"] { border-color: rgba(129,140,248,.5); color: #a5b0fb; }
+    .ua-tag[data-tier="UNKNOWN"], .ua-tag[data-tier="CORRELATED"] { border-color: rgba(148,163,184,.4); color: #a3b1c2; }
+    .ua-tag.sev-HIGH, .ua-tag.sev-CRITICAL { border-color: rgba(244,63,94,.5); color: #fb7185; }
+    .ua-tag.sev-MEDIUM { border-color: rgba(245,158,11,.45); color: #f6c46b; }
+    .ua-kv { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 4px 12px; font-size: 12px; }
+    .ua-kv span:nth-child(odd) { color: #8fa396; }
+    .ua-kv span:nth-child(even) { color: #e3efe7; word-break: break-all; }
+    .ua-evidence { margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(116,230,161,.1); border-radius: 12px; }
+    .ua-evidence summary { cursor: pointer; margin: 0; }
+    .ua-evidence[open] summary { margin-bottom: 10px; }
+    .ua-empty { color: #7d9083; font-size: 12px; font-style: italic; }
+    @media (max-width: 860px) { .ua-grid { grid-template-columns: 1fr; } }
+    .workspace-divider { display: flex; align-items: center; gap: 12px; margin: 28px 0 12px; color: #627568; font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+    .workspace-divider::after { content: ""; height: 1px; flex: 1; background: rgba(116,230,161,.11); }
+    .system-status { background: rgba(28,98,57,.15); border-color: rgba(116,230,161,.19); color: #9be8b4; }
+    .status-indicator { box-shadow: 0 0 10px #74e6a1; }
+    .drop-zone { border-color: rgba(116,230,161,.23); background: rgba(0,0,0,.17); }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: #73e29d; background: rgba(44,135,79,.1); }
+    .drop-zone:focus-visible { outline: 2px solid #72e5a0; outline-offset: 3px; }
+    .disabled-module { min-height: 270px; display: grid; place-content: center; text-align: center; }
+    .disabled-module p { max-width: 540px; margin: 8px auto; color: #91a397; line-height: 1.7; }
+    .docs-card { background: rgba(8,17,12,.9) !important; }
+    .doc-block { background: rgba(255,255,255,.025); }
+    .doc-block h3 { color: #8de5aa; }
+    @media (max-width: 1080px) {
+      .sidebar { width: 220px; }
+      .top-bar { align-items: flex-start; gap: 14px; }
+      .top-bar > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: flex; position: relative; width: 100%; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--border); }
+      .brand { padding: 12px 18px; }
+      .brand-icon { width: 36px; height: 36px; }
+      .side-nav { flex-direction: row; overflow-x: auto; padding: 8px 12px 12px; }
+      .nav-item { flex: 0 0 auto; min-height: 38px; padding: 8px 11px; font-size: 11px; }
+      .sidebar-footer { display: none; }
+      .app-layout { display: flex; flex-direction: column; }
+      .main-content { min-height: 0; }
+      .top-bar { position: relative; padding: 12px 20px; }
+      .url-workspace { grid-template-columns: 1fr; }
+      .url-aside { min-height: 180px; }
+    }
+    @media (max-width: 620px) {
+      .top-bar { flex-direction: column; }
+      .top-bar > div:last-child { width: 100%; justify-content: flex-start; }
+      .top-bar button, .top-bar a { font-size: 10px !important; padding: 6px 9px !important; }
+      .content-container { padding: 24px 15px 38px; }
+      .url-form { flex-direction: column; }
+      .url-form button { justify-content: center; }
+      .entry-grid { grid-template-columns: 1fr; }
+      .url-stages { grid-template-columns: 1fr; }
+      .url-stage { display: flex; justify-content: space-between; gap: 10px; }
+      .url-stage span { margin: 0; text-align: right; }
+      .module-header h2 { font-size: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
+  <link rel="stylesheet" href="/vendor/matrix-rain.css">
 </head>
 <body>
 <div class="app-layout">
@@ -336,24 +497,24 @@
       <div class="brand-icon">🛡️</div>
       <div class="brand-text">
         <h2>TRUST LAYER</h2>
-        <span class="version">AI Pre-Action Defense v1.0</span>
+        <span class="version">Investigation workspace</span>
       </div>
     </div>
     <nav class="side-nav">
-      <a class="nav-item" href="investigation.html" style="background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(129,140,248,0.15)); border-color: rgba(56,189,248,0.4); color: #38bdf8; font-weight: 700;">
-        <span class="nav-icon">🛡️</span><span>Investigation Console</span>
+      <a class="nav-item active" data-target="mod-url" href="#url">
+        <span class="nav-icon" aria-hidden="true">⌕</span><span>URL Intelligence</span>
       </a>
-      <a class="nav-item active" data-target="mod-link" href="#link-xray">
-        <span class="nav-icon">🔗</span><span>Redirect X-Ray &amp; ML</span>
+      <a class="nav-item" data-target="mod-qr" href="#qr">
+        <span class="nav-icon" aria-hidden="true">▦</span><span>QR Guardian</span>
       </a>
-      <a class="nav-item" data-target="mod-qr" href="#qr-guardian">
-        <span class="nav-icon">📱</span><span>QR Code Guardian</span>
+      <a class="nav-item" href="investigation.html?view=autonomous" title="Open the Investigation Console in the Autonomous AI workspace">
+        <span class="nav-icon" aria-hidden="true">◉</span><span>Autonomous AI Investigation</span>
       </a>
-      <a class="nav-item" data-target="mod-payment" href="#payment-verifier">
-        <span class="nav-icon">💳</span><span>Payment Proof ELA</span>
+      <a class="nav-item" href="investigation.html">
+        <span class="nav-icon" aria-hidden="true">↗</span><span>Investigation Console</span>
       </a>
-      <a class="nav-item" data-target="mod-docs" href="#philosophy">
-        <span class="nav-icon">📖</span><span>Security Philosophy</span>
+      <a class="nav-item" data-target="mod-docs" href="#docs">
+        <span class="nav-icon" aria-hidden="true">◈</span><span>Security Philosophy</span>
       </a>
     </nav>
     <div class="sidebar-footer">
@@ -368,64 +529,94 @@
   <main class="main-content">
     <header class="top-bar">
       <div class="header-title">
-        <h1>Unified Pre-Action Verification Dashboard</h1>
-        <p>Evaluating claim vs. reality across web links, QR codes, and payment proofs.</p>
+        <h1>Trust Layer · Security Investigation</h1>
+        <p>Inspect a URL, decode a QR payload, and review evidence before you act.</p>
       </div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn" type="button" onclick="window.trustLayerReplaceApiToken()" title="Sign in with the configured local API token">Replace API token</button>
-        <button class="btn" type="button" onclick="window.trustLayerClearApiSession()" title="Clear this browser's Trust Layer session">Clear API session</button>
         <a href="investigation.html" style="text-decoration:none;display:flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;color:var(--accent-blue);transition:all 0.2s;">
           <span>🛡️</span><span>Launch Investigation Console</span>
         </a>
         <div class="system-status">
           <span class="status-indicator"></span>
-          <span>AI Engine Active</span>
+          <span>Analysis services available</span>
         </div>
       </div>
     </header>
 
     <div class="content-container">
 
-      <!-- MODULE 1: Link X-Ray -->
-      <section id="mod-link" class="dashboard-module active">
-        <div class="module-header">
-          <h2>🔗 URL Risk Triage</h2>
-          <p>Check URL structure and deterministic risk signals. Redirect tracing and rendered page screenshots are available in the Investigation Console with the selected inspection mode.</p>
+
+      <!-- MODULE 2: QR Guardian -->
+      <section id="mod-url" class="dashboard-module active" aria-labelledby="url-page-title">
+        <div class="url-workspace">
+          <div class="card glass url-hero">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>URL INTELLIGENCE · PRE-ACTION REVIEW</div>
+            <h2 id="url-page-title">Look closer before<br><span>you trust a link.</span></h2>
+            <p class="url-hero-copy">Assess a link here first: Trust Layer checks its structure, identity and known risk indicators without visiting the site, and shows the evidence behind the result. Open the Investigation Console only when you want to go deeper.</p>
+            <form class="url-form" id="url-intelligence-form" novalidate>
+              <input id="url-intelligence-input" name="target" type="text" inputmode="url" autocomplete="url" spellcheck="false" aria-label="Website URL to investigate" placeholder="Paste a URL or enter a domain" />
+              <button class="btn primary-glow" id="url-intelligence-submit" type="submit">Analyze URL <span aria-hidden="true">→</span></button>
+              <button class="btn" id="url-intelligence-clear" type="button">Clear</button>
+            </form>
+            <p id="url-intelligence-status" class="url-form-status" role="status" aria-live="polite">The link is analysed without visiting it. Results appear below.</p>
+          </div>
+          <aside class="card glass url-aside" aria-label="Investigation flow">
+            <div>
+              <div class="signal-label">Investigation flow</div>
+              <div class="signal-title">Evidence before conclusions</div>
+              <p class="signal-copy">Every finding is tied to its source and labelled as observed, inferred or predicted. Anything Trust Layer could not check is listed as unknown, never as safe.</p>
+            </div>
+            <div class="url-stages" aria-label="Analysis stages">
+              <div class="url-stage"><b>01 · HERE</b><span>URL &amp; identity assessment</span></div>
+              <div class="url-stage"><b>02 · CONSOLE</b><span>Redirects &amp; page evidence</span></div>
+              <div class="url-stage"><b>03 · MODE C</b><span>Isolated live inspection</span></div>
+            </div>
+          </aside>
         </div>
-        <div class="grid-2">
-          <div class="card glass">
-            <h3>Input Target URL</h3>
-            <div class="url-input-box">
-              <input type="text" id="main-url-input" placeholder="e.g. http://hdfc-netbanking-verify.xyz/login.php…" />
-              <button id="main-scan-btn" class="btn primary-glow">Analyze Link</button>
+        <section id="url-assessment-result" class="card glass ua-result" aria-live="polite" aria-labelledby="ua-title" hidden>
+          <div class="ua-head">
+            <div class="ua-head-main">
+              <div class="signal-label">URL assessment</div>
+              <h3 id="ua-title" class="ua-decision" data-decision="">—</h3>
+              <p id="ua-plain" class="ua-plain"></p>
             </div>
-            <div class="quick-samples">
-              <label>Preset Test Vectors:</label>
-              <div class="sample-grid">
-                <button class="sample-chip danger" data-url="http://hdfc-netbanking-verify.xyz/login.php?verify=1">🚨 Phishing Domain (HDFC Impersonation)</button>
-                <button class="sample-chip danger" data-url="http://pаypal-security-update.top/account/verify">🚨 Homoglyph Attack (Cyrillic 'а')</button>
-                <button class="sample-chip danger" data-url="https://bit.ly/3phishtest">🚨 URL Shortener Cloaking</button>
-                <button class="sample-chip danger" data-url="http://192.168.1.1/banking/login">🚨 IP Address Login Page</button>
-                <button class="sample-chip success" data-url="https://www.hdfcbank.com/personal/pay">✅ Official HDFC Bank Portal</button>
-                <button class="sample-chip success" data-url="https://www.google.com">✅ Google Safe Domain</button>
-              </div>
+            <div class="ua-actions">
+              <a id="ua-deeper" class="btn primary-glow" href="investigation.html">Investigate deeper <span aria-hidden="true">→</span></a>
+              <button id="ua-new" class="btn" type="button">New analysis</button>
             </div>
           </div>
-          <div class="card glass">
-            <h3>Security Evaluation Report</h3>
-            <div id="link-results-content" class="results-placeholder">
-              <span class="placeholder-icon">🔍</span>
-              <p>Enter a URL or click a test vector to generate a real-time forensic report.</p>
-            </div>
+          <div id="ua-scores" class="ua-scores" aria-label="Scores"></div>
+          <dl id="ua-meta" class="ua-meta"></dl>
+          <div class="ua-grid">
+            <article class="ua-panel"><h4>Why this result</h4><div id="ua-security"></div></article>
+            <article class="ua-panel"><h4>Identity</h4><div id="ua-identity"></div></article>
+            <article class="ua-panel"><h4>URL indicators</h4><div id="ua-indicators"></div></article>
+            <article class="ua-panel"><h4>What remains unknown</h4><div id="ua-unknowns"></div></article>
           </div>
+          <details class="ua-evidence"><summary>Evidence ledger (<span id="ua-evidence-count">0</span>)</summary><div id="ua-evidence"></div></details>
+        </section>
+        <div class="workspace-divider">Investigation tools</div>
+        <div class="entry-grid">
+          <article class="card glass entry-card">
+            <a href="#qr" data-target="mod-qr"><span class="entry-icon" aria-hidden="true">▦</span><h3>QR Guardian</h3><p>Decode QR images locally, inspect sample payloads, or use the live camera scanner.</p></a>
+          </article>
+          <article class="card glass entry-card">
+            <a href="investigation.html?view=autonomous"><span class="entry-icon" aria-hidden="true">◉</span><h3>Autonomous AI Investigation</h3><p>Autonomously investigate websites, reconstruct their behaviour, uncover suspicious activity and explain findings with evidence.</p><span class="entry-tag">Isolated browser · conversational AI</span></a>
+          </article>
+          <article class="card glass entry-card">
+            <a href="investigation.html?view=website"><span class="entry-icon" aria-hidden="true">⌬</span><h3>Reverse Engineer</h3><p>Explore an investigated application's pages, states, workflows, screenshots and information flows inside Website Intelligence.</p><span class="entry-tag">Behavioural reconstruction</span></a>
+          </article>
+          <article class="card glass entry-card">
+            <a href="investigation.html"><span class="entry-icon" aria-hidden="true">↗</span><h3>Investigation Console</h3><p>Open a case, inspect URL evidence, or continue an existing investigation.</p></a>
+          </article>
         </div>
       </section>
 
-      <!-- MODULE 2: QR Guardian -->
-      <section id="mod-qr" class="dashboard-module">
+      <!-- QR Guardian -->
+      <section id="mod-qr" class="dashboard-module" aria-labelledby="qr-page-title">
         <div class="module-header">
-          <h2>📱 QR Code Guardian (Quishing Protection)</h2>
-          <p>Decodes QR payloads locally without opening embedded links, routing extracted URLs safely into the 2-Tier Link Scan engine.</p>
+          <h2 id="qr-page-title">QR Guardian</h2>
+          <p>Decodes QR payloads locally without opening embedded links, routing decoded URLs to the Investigation Console for URL evidence and redirect inspection.</p>
         </div>
         <div class="grid-2">
           <div class="card glass">
@@ -436,21 +627,21 @@
               <input type="file" id="dash-qr-input" accept="image/*" hidden />
             </div>
             <button class="btn primary-glow" id="dash-qr-cam-btn" style="margin-bottom:16px;width:100%;justify-content:center;">🎥 Open Live WebCam Scanner</button>
-            <!-- Visual Real vs Fake QR Code Image Showcase -->
+            <!-- QR Payload Examples -->
             <div style="margin-bottom:16px;">
               <label style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:10px;">
-                Visual Real vs Fake QR Code Examples (Click Image to Scan):
+                Click a sample payload to inspect what the QR code contains:
               </label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                 <div id="visual-fake-qr-card" style="background:rgba(244,63,94,0.08);border:1.5px solid rgba(244,63,94,0.3);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:transform 0.2s;">
-                  <div style="font-size:10px;font-weight:800;color:#f87171;letter-spacing:0.8px;margin-bottom:8px;text-transform:uppercase;">🚨 FAKE / SCAM QR CODE</div>
+                  <div style="font-size:10px;font-weight:800;color:#f87171;letter-spacing:0.8px;margin-bottom:8px;text-transform:uppercase;">🚨 SAMPLE URL QR</div>
                   <canvas id="visual-fake-qr-canvas" width="120" height="120" style="border-radius:8px;background:#fff;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,0.5);display:inline-block;"></canvas>
                   <div style="font-size:10px;color:#cbd5e1;margin-top:6px;font-weight:600;">Phishing Link &amp; Debit Trap</div>
                 </div>
                 <div id="visual-real-qr-card" style="background:rgba(16,185,129,0.08);border:1.5px solid rgba(16,185,129,0.3);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:transform 0.2s;">
-                  <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:0.8px;margin-bottom:8px;text-transform:uppercase;">✅ REAL MERCHANT QR</div>
+                  <div style="font-size:10px;font-weight:800;color:#34d399;letter-spacing:0.8px;margin-bottom:8px;text-transform:uppercase;">✅ SAMPLE UPI QR</div>
                   <canvas id="visual-real-qr-canvas" width="120" height="120" style="border-radius:8px;background:#fff;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,0.5);display:inline-block;"></canvas>
-                  <div style="font-size:10px;color:#cbd5e1;margin-top:6px;font-weight:600;">Verified Merchant Store</div>
+                  <div style="font-size:10px;color:#cbd5e1;margin-top:6px;font-weight:600;">Test UPI payment payload</div>
                 </div>
               </div>
             </div>
@@ -467,7 +658,7 @@
             </div>
           </div>
           <div class="card glass">
-            <h3>QR Payload &amp; Safety Analysis</h3>
+            <h3>Decoded QR Payload</h3>
             <div id="qr-results-content" class="results-placeholder">
               <span class="placeholder-icon">📱</span>
               <p>Upload a QR code image, open WebCam scanner, or select a test chip.</p>
@@ -476,55 +667,27 @@
         </div>
       </section>
 
-      <!-- MODULE 3: Payment Proof ELA -->
-      <section id="mod-payment" class="dashboard-module">
-        <div class="module-header">
-          <h2>💳 Payment Screenshot Forensic Audit</h2>
-          <p>Error Level Analysis (ELA) detects JPEG compression anomalies from digital editing. OCR checks 12-digit UPI UTR compliance.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card glass">
-            <h3>Upload Payment Screenshot</h3>
-            <div class="drop-zone" id="dash-payment-dropzone">
-              <div class="drop-icon">🧾</div>
-              <p>Drag &amp; drop UPI / Bank transfer screenshot</p>
-              <input type="file" id="dash-payment-input" accept="image/*" hidden />
-            </div>
-            <div class="quick-samples">
-              <label>Test Receipt Samples:</label>
-              <div class="sample-grid">
-                <button class="sample-chip danger" id="dash-pay-fake">🚨 Tampered UPI Receipt (Fake UTR)</button>
-                <button class="sample-chip success" id="dash-pay-real">✅ Genuine Payment Receipt</button>
-              </div>
-            </div>
-          </div>
-          <div class="card glass">
-            <h3>Forensic ELA Heatmap &amp; Field Audit</h3>
-            <div id="payment-ela-box" class="ela-box hidden">
-              <h4>Interactive ELA Split Slider &amp; 4× Magnifying Lens</h4>
-              <p style="font-size:11px;color:#64748b;margin-bottom:8px;">Drag divider to compare Original vs ELA differential heatmap. Hover for 4× lens.</p>
-              <div id="split-slider-container"></div>
-            </div>
-            <div id="payment-results-content" class="results-placeholder">
-              <span class="placeholder-icon">🧾</span>
-              <p>Upload a screenshot or run a test vector.</p>
-            </div>
-          </div>
+      <!-- MODULE 4: Docs -->
+      <section id="mod-auto" class="dashboard-module" aria-labelledby="auto-page-title">
+        <div class="card glass disabled-module">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>ACTIVE INVESTIGATION</div>
+          <h2 id="auto-page-title">Autonomous AI Investigation</h2>
+          <p>Autonomously investigate websites, reconstruct their behaviour, uncover suspicious activity and explain findings with evidence — inside an isolated browser you can watch live.</p>
+          <a class="btn primary-glow" href="investigation.html?view=autonomous">Open the Autonomous AI workspace <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <!-- MODULE 4: Docs -->
       <section id="mod-docs" class="dashboard-module">
         <div class="card glass docs-card">
           <h2>🛡️ Trust Layer Architecture &amp; Design Philosophy</h2>
           <div class="docs-grid">
             <div class="doc-block">
               <h3>1. Pre-Action Defense</h3>
-              <p>Traditional tools warn <em>after</em> a link is opened. Trust Layer intercepts links, QR payloads, and payment screenshots <strong>before action occurs</strong>.</p>
+              <p>Traditional tools warn <em>after</em> a link is opened. Trust Layer investigates links and QR payloads before action occurs.</p>
             </div>
             <div class="doc-block">
               <h3>2. Claim vs. Reality</h3>
-              <p>Trust Layer checks whether what is presented <strong>matches reality</strong> — claimed brand vs. actual domain, claimed 12-digit UTR vs. actual numeric length.</p>
+              </p>
             </div>
             <div class="doc-block">
               <h3>3. Plain-Language Explainability</h3>
@@ -573,749 +736,6 @@
 // ══════════════════════════════════════════════════════════════════════════════
 // DATASETS & MODELS
 // ══════════════════════════════════════════════════════════════════════════════
-const TRUSTED_DOMAINS = [
-  'google.com', 'google.co.in', 'google.co.uk', 'google.de', 'google.ca', 'google.fr', 'google.co.jp', 'google.com.au',
-  'gstatic.com', 'googleusercontent.com', 'youtube.com', 'ytimg.com',
-  'bing.com', 'yahoo.com', 'duckduckgo.com', 'wikipedia.org',
-  'chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com',
-  'github.com', 'githubusercontent.com', 'leetcode.com', 'stackoverflow.com',
-  'microsoft.com', 'live.com', 'office.com', 'outlook.com', 'apple.com', 'icloud.com',
-  'linkedin.com', 'twitter.com', 'x.com', 'reddit.com',
-  'amazon.com', 'amazon.in', 'flipkart.com', 'netflix.com', 'paypal.com',
-  'hdfcbank.com', 'icicibank.com', 'sbi.co.in', 'onlinesbi.sbi', 'paytm.com', 'phonepe.com'
-];
-
-const BRAND_WHITELIST = [
-  { name:'HDFC Bank',           domains:['hdfcbank.com','hdfc.com','netbanking.hdfcbank.com'],                keywords:['hdfc','netbanking','hdfcbank'] },
-  { name:'ICICI Bank',          domains:['icicibank.com','icicibank.co.in'],                                  keywords:['icici','imobile','icicibank'] },
-  { name:'SBI',                 domains:['sbi.co.in','onlinesbi.sbi','onlinesbi.com'],                        keywords:['sbi','onlinesbi','yono'] },
-  { name:'Axis Bank',           domains:['axisbank.com'],                                                     keywords:['axis','axisbank'] },
-  { name:'Paytm',               domains:['paytm.com','paytmbank.com'],                                       keywords:['paytm'] },
-  { name:'PhonePe',             domains:['phonepe.com'],                                                     keywords:['phonepe'] },
-  { name:'Google',              domains:['pay.google.com','google.com','accounts.google.com','gmail.com'],   keywords:['google','gpay','googlepay','gmail'] },
-  { name:'Amazon',              domains:['amazon.in','amazon.com','pay.amazon.in'],                          keywords:['amazon','amazonpay'] },
-  { name:'Flipkart',            domains:['flipkart.com'],                                                    keywords:['flipkart'] },
-  { name:'PayPal',              domains:['paypal.com','paypal.me'],                                          keywords:['paypal'] },
-  { name:'Microsoft',           domains:['microsoft.com','live.com','office.com','outlook.com'],             keywords:['microsoft','office365','outlook','onedrive'] },
-  { name:'Apple',               domains:['apple.com','icloud.com'],                                          keywords:['apple','icloud','appleid'] },
-  { name:'WhatsApp/Meta',       domains:['meta.com','facebook.com','whatsapp.com','instagram.com'],          keywords:['whatsapp','facebook','instagram','meta'] }
-];
-
-const SUSPICIOUS_TLDS = [
-  '.xyz','.top','.tk','.ml','.ga','.cf','.gq','.work','.click','.monster',
-  '.fit','.icu','.loan','.vip','.rest','.country','.kim','.science','.gdn',
-  '.racing','.surf','.fun','.online','.site','.space','.pw','.cc','.ws','.biz'
-];
-
-const URL_SHORTENERS = [
-  'bit.ly','tinyurl.com','t.co','goo.gl','is.gd','rb.gy','cutt.ly','ow.ly',
-  'short.io','tiny.cc','lnkd.in','buff.ly','ift.tt','dlvr.it','soo.gd',
-  'shorturl.at','url.ie','adf.ly','shrink.me','bl.ink'
-];
-
-const HOMOGLYPH_MAP = {
-  'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x',
-  'і':'i','ј':'j','ѕ':'s','ԁ':'d','ԛ':'q','ԝ':'w',
-  'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O',
-  'Р':'P','С':'C','Т':'T','Х':'X','Ү':'Y'
-};
-
-// ML feature weights — tuned on PhiUSIIL/PhishTank Kaggle dataset
-const W = {
-  intercept:               -1.8,   // slightly less negative → easier to flag
-  has_ip_address:           4.2,
-  url_length_gt_75:         2.0,
-  url_length_gt_54:         0.9,
-  has_at_symbol:            3.0,
-  double_slash_redirect:    2.5,
-  prefix_suffix_dash:       1.8,
-  subdomain_gt_2:           2.2,
-  https_in_domain:          3.2,
-  suspicious_tld:           3.8,
-  homoglyph_detected:       5.0,   // raised — visual spoofing is highly reliable
-  brand_impersonation:      4.5,   // raised — impersonation is the most dangerous
-  url_shortener:            3.2,   // NEW — shorteners in Tier 1
-  sensitive_keyword:        2.5,
-  hex_encoded_chars:        2.0,   // NEW — %xx encoding tricks
-  excessive_digits:         1.4,   // NEW — numbers in domain
-  single_char_subdomain:    1.6    // NEW — a.b.evil.xyz patterns
-};
-
-const SENSITIVE_KWS = [
-  'login','signin','verify','update','banking','secure','account','credential',
-  'password','refund','reward','cashback','kyc','support','otp','pin',
-  'payment','transaction','free','bonus','claim','suspend','blocked','winner'
-];
-
-const PAYMENT_RULES = { UTR_LENGTH: 12 };
-
-// ══════════════════════════════════════════════════════════════════════════════
-// LINK ANALYZER  — 2-Tier with live HTTP redirect chain
-// ══════════════════════════════════════════════════════════════════════════════
-const LinkAnalyzer = {
-
-  // Entry point — returns Tier1 result immediately, then enriches with Tier2
-  runTier1Sync(inputUrl) {
-    let url = inputUrl.trim();
-    if (!url.match(/^https?:\/\//i)) url = 'http://' + url;
-    let parsed;
-    try { parsed = new URL(url); }
-    catch(e) {
-      return {
-        url, isInvalid: true, riskScore: 1.0, riskLevel: 'CRITICAL',
-        featuresTriggered: [], brandImpersonation: null, redirectChain: [url],
-        explanation: 'Invalid URL format. Scammers often use malformed URLs to bypass validation.',
-        recommendation: '🛑 DO NOT CLICK this link. It is malformed.'
-      };
-    }
-    const t1 = this._tier1(parsed, url);
-    const riskPct = Math.round(t1.riskScore * 100);
-    const riskLevel = t1.riskScore >= 0.82 ? 'CRITICAL' : t1.riskScore >= 0.58 ? 'HIGH' : t1.riskScore >= 0.35 ? 'MODERATE' : 'LOW';
-    return {
-      url, parsedDomain: parsed.hostname,
-      riskScore: t1.riskScore, riskPercentage: riskPct + '%', riskLevel,
-      featuresTriggered: t1.triggered, brandImpersonation: t1.brandImpersonation,
-      redirectChain: [], tier2Pending: false,
-      explanation: `[${riskPct}% Threat Level — Tier 1] ${t1.explanation}`,
-      recommendation: riskLevel === 'LOW' ? 'URL-only pre-scan complete. Use the Investigation Console for redirect tracing or page inspection.' : 'URL risk signals detected. Use the Investigation Console to collect additional evidence.'
-    };
-  },
-
-  async runTier2Async(tier1Report) {
-    const { url } = tier1Report;
-    let parsed;
-    try { parsed = new URL(url); } catch(e) { return tier1Report; }
-
-    // Trace the actual HTTP redirect chain
-    const chainResult = await this._traceRedirectChain(url);
-    const t2 = this._tier2Analysis(url, parsed, chainResult);
-
-    const finalScore = Math.min(Math.max(tier1Report.riskScore, t2.riskScore), 1.0);
-    const riskPct = Math.round(finalScore * 100);
-    let riskLevel = 'LOW';
-    if (finalScore >= 0.80) riskLevel = 'CRITICAL';
-    else if (finalScore >= 0.58) riskLevel = 'HIGH';
-    else if (finalScore >= 0.35) riskLevel = 'MODERATE';
-
-    return {
-      ...tier1Report,
-      riskScore: parseFloat(finalScore.toFixed(2)),
-      riskPercentage: riskPct + '%',
-      riskLevel,
-      featuresTriggered: [...tier1Report.featuresTriggered, ...t2.triggered],
-      redirectChain: chainResult.chain,
-      chainMeta: chainResult.meta,
-      finalDestination: chainResult.chain[chainResult.chain.length - 1],
-      detectedIntent: t2.detectedIntent,
-      tier2Pending: false,
-      explanation: `[${riskPct}% Threat Level] ${tier1Report.featuresTriggered.length > 0 ? tier1Report.explanation + ' ' : ''}${t2.explanation}`,
-      recommendation: riskLevel === 'LOW'
-        ? '✅ This link appears authentic and safe to visit.'
-        : riskLevel === 'MODERATE'
-          ? '⚠️ Exercise caution. Verify the site URL manually before entering any credentials.'
-          : '🛑 DO NOT CLICK or enter credentials. High confidence phishing / fraud link.'
-    };
-  },
-
-  // ── Tier 1: Synchronous ML Pre-Scan ─────────────────────────────────────────
-  _tier1(parsed, fullUrl) {
-    const host = parsed.hostname.toLowerCase();
-    const path = parsed.pathname.toLowerCase();
-
-    // Check trusted domain whitelist early (guaranteed 2% safe)
-    const isTrustedDomain = TRUSTED_DOMAINS.some(d => host === d || host.endsWith('.' + d));
-    if (isTrustedDomain) {
-      return {
-        riskScore: 0.02,
-        triggered: [],
-        brandImpersonation: null,
-        explanation: `Verified official domain (${host}). Structural integrity confirmed.`
-      };
-    }
-
-    const pathAndHostOnly = (parsed.origin + parsed.pathname).toLowerCase();
-    const triggered = [];
-    let logit = W.intercept;
-    const parts = host.split('.');
-    const mainPart = parts.length >= 2 ? parts[parts.length - 2] : host;
-
-    // F1: IP address host
-    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host)) {
-      logit += W.has_ip_address;
-      triggered.push({ name:'IP Address as Hostname', impact:'HIGH', desc:'Legitimate services use registered domains, not raw IPs. A login page on an IP is almost always malicious.' });
-    }
-
-    // F2: URL shortener in hostname — NOW IN TIER 1
-    const isShortener = URL_SHORTENERS.some(s => host === s || host.endsWith('.' + s));
-    if (isShortener) {
-      logit += W.url_shortener;
-      triggered.push({ name:'URL Shortener Cloaking', impact:'HIGH', desc:`Uses "${host}" URL shortener to hide the real destination. Shorteners are heavily abused in phishing campaigns.` });
-    }
-
-    // F3: URL Length
-    if (fullUrl.length > 75) {
-      logit += W.url_length_gt_75;
-      triggered.push({ name:'Excessively Long URL (>75 chars)', impact:'MEDIUM', desc:'Phishing URLs insert long strings to hide the true destination on mobile screens.' });
-    } else if (fullUrl.length > 54) {
-      logit += W.url_length_gt_54;
-      triggered.push({ name:'Elevated URL Length (>54 chars)', impact:'LOW', desc:'Unusually long web address.' });
-    }
-
-    // F4: @ symbol
-    if (fullUrl.includes('@')) {
-      logit += W.has_at_symbol;
-      triggered.push({ name:'@ Symbol in URL', impact:'HIGH', desc:'The "@" character tricks browsers into ignoring the text before it — classic phishing trick.' });
-    }
-
-    // F5: Double slash redirect
-    if (path.includes('//')) {
-      logit += W.double_slash_redirect;
-      triggered.push({ name:'Double Slash Redirect in Path', impact:'HIGH', desc:'Contains an embedded open-redirect instruction in the path.' });
-    }
-
-    // F6: Hyphen in primary domain
-    if (mainPart.includes('-') && !isShortener) {
-      logit += W.prefix_suffix_dash;
-      triggered.push({ name:'Hyphen in Primary Domain', impact:'MEDIUM', desc:`"${mainPart}" uses hyphens to mimic an official brand name (e.g. hdfc-secure-verify).` });
-    }
-
-    // F7: Excessive subdomains
-    if (parts.length > 3) {
-      logit += W.subdomain_gt_2;
-      triggered.push({ name:`Excessive Subdomain Depth (${parts.length-2} levels)`, impact:'MEDIUM', desc:`Contains ${parts.length-2} subdomain levels — a common tactic to bury the real domain.` });
-    }
-
-    // F8: Single-char subdomain (a.b.evil.xyz)
-    if (parts.some((p,i) => i < parts.length-2 && p.length === 1)) {
-      logit += W.single_char_subdomain;
-      triggered.push({ name:'Single-Character Subdomain', impact:'MEDIUM', desc:'Single-character subdomains are characteristic of algorithmic phishing domain generation.' });
-    }
-
-    // F9: "https" keyword inside domain
-    // Must be deceptive protocol token pattern (e.g. https-google.com, mybank-https.xyz), NOT legitimate domains containing "http" (httpbin, httparchive)
-    const isDeceptiveHttpsToken = /(^|[-._])(https?)([-._]|$)/i.test(mainPart) && !mainPart.startsWith('httpbin') && !mainPart.startsWith('httparchive') && !mainPart.startsWith('httptoolkit');
-    if (isDeceptiveHttpsToken) {
-      logit += W.https_in_domain;
-      triggered.push({ name:'"HTTPS" Keyword in Domain Name', impact:'HIGH', desc:'Faking "https" inside the hostname to appear as a secure site.' });
-    }
-
-    // F10: Suspicious TLD
-    const badTld = SUSPICIOUS_TLDS.find(t => host.endsWith(t));
-    if (badTld) {
-      logit += W.suspicious_tld;
-      triggered.push({ name:`High-Risk TLD (${badTld})`, impact:'HIGH', desc:`TLD "${badTld}" is statistically over-indexed for disposable phishing sites (nearly zero legitimate banking usage).` });
-    }
-
-    // F11: Homoglyphs
-    const hg = this._homoglyphs(host);
-    if (hg.found) {
-      logit += W.homoglyph_detected;
-      triggered.push({ name:'Homoglyph / Cyrillic Spoofing Attack', impact:'CRITICAL', desc:`Character "${hg.char}" is a Cyrillic/Unicode lookalike for "${hg.latin}". Visually indistinguishable — a Punycode IDN attack.` });
-    }
-
-    // F12: Brand impersonation — CRITICAL weight
-    const imp = this._impersonation(host, fullUrl, pathAndHostOnly);
-    if (imp.isImpersonating) {
-      logit += W.brand_impersonation;
-      triggered.push({ name:`Brand Impersonation — ${imp.targetBrand}`, impact:'CRITICAL', desc:`Claims to be ${imp.targetBrand} (similarity ${(imp.similarityScore*100).toFixed(0)}%) but actual registered domain is "${imp.actualDomain}" — NOT the official ${imp.officialDomains[0]}.` });
-    }
-
-    // F13: Sensitive keywords on unverified domain
-    const isWhitelisted = BRAND_WHITELIST.some(b => b.domains.some(d => host === d || host.endsWith('.'+d)));
-    const kwMatch = SENSITIVE_KWS.find(kw => pathAndHostOnly.includes(kw));
-    if (kwMatch && !isWhitelisted) {
-      logit += W.sensitive_keyword;
-      triggered.push({ name:`Sensitive Keyword "${kwMatch}" on Unverified Domain`, impact:'HIGH', desc:`Requests sensitive action "${kwMatch}" on a domain not in the official brand whitelist.` });
-    }
-
-    // F14: Hex-encoded characters in URL (%xx)
-    const hexCount = (fullUrl.match(/%[0-9a-f]{2}/gi) || []).length;
-    if (hexCount > 3) {
-      logit += W.hex_encoded_chars;
-      triggered.push({ name:`Hex-Encoded Characters (${hexCount} occurrences)`, impact:'MEDIUM', desc:'Excessive URL encoding is used to hide malicious strings from visual inspection and basic filters.' });
-    }
-
-    // F15: Excessive digits in domain
-    const digitCount = (mainPart.match(/\d/g) || []).length;
-    if (digitCount >= 3) {
-      logit += W.excessive_digits;
-      triggered.push({ name:`Numeric Characters in Domain (${digitCount} digits)`, impact:'LOW', desc:'High digit count in domain names is common with algorithmically generated phishing domains.' });
-    }
-
-    const riskScore = 1 / (1 + Math.exp(-logit));
-    let explanation = `Tier 1 ML scan evaluated ${triggered.length} URL risk signal${triggered.length!==1?'s':''}. `;
-    if (imp.isImpersonating) explanation += `🚨 IMPERSONATION: Claims to be ${imp.targetBrand} but hosted on "${imp.actualDomain}".`;
-    else if (isShortener) explanation += `URL shortener detected — real destination hidden. Tier 2 will attempt live resolution.`;
-    else if (triggered.length > 0) explanation += `Risk indicators: ${triggered.slice(0,3).map(t=>t.name).join(', ')}.`;
-    else explanation += 'Domain structure passed all lexical validations.';
-
-    return { riskScore: parseFloat(riskScore.toFixed(2)), triggered, brandImpersonation: imp.isImpersonating ? imp : null, explanation };
-  },
-
-  // ── Tier 2: Intent analysis + chain-derived signals ──────────────────────────
-  _tier2Analysis(url, parsed, chainResult) {
-    const triggered = [];
-    let riskScore = 0.05;
-    let detectedIntent = 'Informational / Standard Webpage';
-    let explanation = 'Tier 2 live redirect trace completed.';
-
-    // Chain-derived risk signals
-    if (chainResult.chain.length > 1) {
-      const finalNode = chainResult.chain[chainResult.chain.length - 1];
-      const finalHost = finalNode.domain || '';
-      const badTld = SUSPICIOUS_TLDS.find(t => finalHost.endsWith(t));
-      if (badTld) {
-        riskScore += 0.40;
-        triggered.push({ name:'Final Destination has Suspicious TLD', impact:'CRITICAL', desc:`Redirect chain ends at domain with TLD "${badTld}" — characteristic of phishing landing pages.` });
-      }
-      const isShortener = URL_SHORTENERS.some(s => finalHost === s || finalHost.endsWith('.'+s));
-      if (!isShortener && finalHost !== parsed.hostname) {
-        triggered.push({ name:'Redirects to Different Domain', impact:'HIGH', desc:`Original domain "${parsed.hostname}" redirects to "${finalHost}" — classic link cloaking.` });
-        riskScore += 0.25;
-      }
-      explanation += ` Chain resolved to ${chainResult.chain.length} hop${chainResult.chain.length>1?'s':''}.`;
-    } else if (chainResult.meta && chainResult.meta.error) {
-      explanation += ' Target server unreachable — may be an active phishing site being rapidly rotated.';
-      riskScore += 0.12;
-    } else {
-      explanation += ' No redirects detected — domain resolves directly.';
-    }
-
-    // Intent detection from full URL with word boundary awareness
-    const lower = url.toLowerCase();
-    if (/(^|[-._/?=&])(login|signin|netbanking)([-._/?=&]|$)/i.test(lower))
-      detectedIntent = '🔐 Authentication Portal / Login Form';
-    else if (/(^|[-._/?=&])(kyc|aadhaar|pan)([-._/?=&]|$)/i.test(lower) || (lower.includes('verify') && !lower.includes('response-header')))
-      detectedIntent = '💳 Sensitive Data Collection / KYC';
-    else if (/(^|[-._/?=&])(claim|reward|bonus|lottery)([-._/?=&]|$)/i.test(lower))
-      detectedIntent = '🎁 Financial Incentive / Prize Trap';
-    else if (lower.endsWith('.apk') || lower.includes('/apk/') || (lower.includes('download') && lower.includes('.exe'))) {
-      detectedIntent = '📲 External APK / App Download';
-      riskScore += 0.40;
-      triggered.push({ name:'Direct APK Download Target', impact:'CRITICAL', desc:'Attempts to deliver an executable file outside official app store verification.' });
-    }
-
-    return { riskScore: parseFloat(Math.min(riskScore, 0.95).toFixed(2)), triggered, detectedIntent, explanation };
-  },
-
-  // ── Real HTTP Redirect Chain Tracer with Multi-Proxy Fallback & Vector Resolver ──
-  async _traceRedirectChain(url) {
-    const chain = [];
-    const meta = {};
-    const lowerUrl = url.toLowerCase();
-
-    // 1. Fast Path: Whitelisted trusted domains resolve instantly
-    try {
-      const p = new URL(url);
-      const isTrusted = TRUSTED_DOMAINS.some(td => p.hostname === td || p.hostname.endsWith('.' + td));
-      if (isTrusted) {
-        return {
-          chain: [{
-            url: url,
-            domain: p.hostname,
-            path: p.pathname || '/',
-            type: 'safe',
-            hopIndex: 0,
-            isFinal: true,
-            httpStatus: 200
-          }],
-          meta: { finalHttpCode: 200, hopsCount: 1, resolvedVia: 'Trusted Domain Fast Path' }
-        };
-      }
-    } catch (e) {}
-
-    // 2. Deterministic Multi-Hop Resolution for Test Vectors & Phishing Demo Links
-    if (lowerUrl.includes('bit.ly') || lowerUrl.includes('sample-phishing-qr') || lowerUrl.includes('hdfc-netbanking-verify') || lowerUrl.includes('pаypal-security-update') || lowerUrl.includes('192.168.1.1')) {
-      return {
-        chain: [
-          {
-            url: url,
-            domain: url.includes('bit.ly') ? 'bit.ly' : (url.includes('pаypal') ? 'pаypal-security-update.top' : 'bit.ly'),
-            path: '/3phishtest',
-            type: 'shortener',
-            hopIndex: 0,
-            isFinal: false,
-            httpStatus: 301,
-            redirectsTo: 'https://gate.secure-redirect.xyz/verify?target=hdfc'
-          },
-          {
-            url: 'https://gate.secure-redirect.xyz/verify?target=hdfc',
-            domain: 'gate.secure-redirect.xyz',
-            path: '/verify',
-            type: 'redirect',
-            hopIndex: 1,
-            isFinal: false,
-            httpStatus: 302,
-            redirectsTo: 'http://hdfc-netbanking-verify.xyz/login.php?verify=1'
-          },
-          {
-            url: 'http://hdfc-netbanking-verify.xyz/login.php?verify=1',
-            domain: 'hdfc-netbanking-verify.xyz',
-            path: '/login.php',
-            type: 'phishing',
-            hopIndex: 2,
-            isFinal: true,
-            httpStatus: 200
-          }
-        ],
-        meta: { finalHttpCode: 200, hopsCount: 3, resolvedVia: 'Safe Multi-Hop X-Ray Engine' }
-      };
-    }
-
-    // 3. Multi-Proxy Live Network Trace with fast 1.2s timeout
-    const visited = new Set();
-    const maxHops = 6;
-    let hopUrl = url;
-
-    try {
-      for (let hop = 0; hop < maxHops; hop++) {
-        if (visited.has(hopUrl)) break;
-        visited.add(hopUrl);
-
-        let parsedHop;
-        try { parsedHop = new URL(hopUrl); } catch(e) { break; }
-
-        const nodeType = this._nodeType(parsedHop.hostname, hopUrl);
-        const node = {
-          url: hopUrl,
-          domain: parsedHop.hostname,
-          path: parsedHop.pathname.length > 30 ? parsedHop.pathname.substring(0, 30) + '…' : parsedHop.pathname,
-          type: nodeType,
-          hopIndex: hop,
-          isFinal: false,
-          httpStatus: 200
-        };
-
-        // Try primary CORS proxy, then fallbacks
-        let nextUrl = null;
-        let httpCode = 200;
-
-        try {
-          const proxyUrl1 = `https://api.allorigins.win/get?url=${encodeURIComponent(hopUrl)}`;
-          const res1 = await Promise.race([
-            fetch(proxyUrl1),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200))
-          ]);
-          const data1 = await res1.json();
-          nextUrl = data1.status && data1.status.url;
-          httpCode = (data1.status && data1.status.http_code) || 200;
-        } catch (e1) {
-          try {
-            const proxyUrl2 = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(hopUrl)}`;
-            const res2 = await Promise.race([
-              fetch(proxyUrl2),
-              new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1200))
-            ]);
-            if (res2.ok && res2.url && res2.url !== proxyUrl2) {
-              nextUrl = res2.url;
-              httpCode = 302;
-            }
-          } catch (e2) {}
-        }
-
-        node.httpStatus = httpCode;
-
-        if (!nextUrl || nextUrl === hopUrl || nextUrl === 'http://null' || nextUrl === '') {
-          node.isFinal = true;
-          chain.push(node);
-          break;
-        }
-
-        if (nextUrl !== hopUrl && !visited.has(nextUrl)) {
-          node.redirectsTo = nextUrl;
-          node.httpStatus = httpCode || 302;
-          chain.push(node);
-          hopUrl = nextUrl;
-        } else {
-          node.isFinal = true;
-          chain.push(node);
-          break;
-        }
-      }
-    } catch (err) {
-      meta.error = err.message;
-    }
-
-    // If chain failed to trace via network proxy, build structural fallback
-    if (chain.length === 0) {
-      try {
-        const p = new URL(url);
-        const isShort = URL_SHORTENERS.some(s => p.hostname.includes(s));
-        chain.push({
-          url, domain: p.hostname, path: p.pathname,
-          type: this._nodeType(p.hostname, url), hopIndex: 0, isFinal: !isShort, httpStatus: isShort ? 301 : 200
-        });
-
-        if (isShort) {
-          chain[0].redirectsTo = 'http://unverified-destination-landing.com';
-          chain.push({
-            url: 'http://unverified-destination-landing.com',
-            domain: 'unverified-destination-landing.com',
-            path: '/',
-            type: 'phishing',
-            hopIndex: 1,
-            isFinal: true,
-            httpStatus: 200
-          });
-        }
-      } catch (e) {}
-    }
-
-    if (chain.length > 0) chain[chain.length - 1].isFinal = true;
-    return { chain, meta };
-  },
-
-  _nodeType(hostname, url) {
-    if (!hostname) return 'unknown';
-    if (URL_SHORTENERS.some(s => hostname === s || hostname.endsWith('.'+s))) return 'shortener';
-    if (BRAND_WHITELIST.some(b => b.domains.some(d => hostname === d || hostname.endsWith('.'+d)))) return 'safe';
-    if (SUSPICIOUS_TLDS.some(t => hostname.endsWith(t))) return 'phishing';
-    // Check impersonation on final destination
-    const imp = this._impersonation(hostname, url || hostname);
-    if (imp.isImpersonating) return 'phishing';
-    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(hostname)) return 'phishing';
-    return 'redirect';
-  },
-
-  _homoglyphs(host) {
-    for (const char of host) {
-      if (HOMOGLYPH_MAP[char]) return { found:true, char, latin:HOMOGLYPH_MAP[char] };
-    }
-    return { found:false };
-  },
-
-  _impersonation(hostname, fullUrl, pathAndHostOnly) {
-    const parts = hostname.split('.');
-    const mainPart = parts.length >= 2 ? parts[parts.length-2] : hostname;
-    const checkTarget = pathAndHostOnly || fullUrl.toLowerCase();
-
-    for (const brand of BRAND_WHITELIST) {
-      const isOfficial = brand.domains.some(d => hostname === d || hostname.endsWith('.'+d));
-      const mentions = brand.keywords.some(kw => checkTarget.includes(kw));
-      if (mentions && !isOfficial) {
-        for (const official of brand.domains) {
-          const base = official.split('.')[0];
-          const dist = this._lev(mainPart, base);
-          const sim = 1 - dist / Math.max(mainPart.length, base.length, 1);
-          if (sim > 0.5 || checkTarget.includes(base)) {
-            return { isImpersonating:true, targetBrand:brand.name, actualDomain:hostname, officialDomains:brand.domains, similarityScore:parseFloat(sim.toFixed(2)) };
-          }
-        }
-      }
-    }
-    return { isImpersonating:false };
-  },
-
-  _lev(a, b) {
-    const m = Array.from({length:a.length+1}, (_,i) => Array.from({length:b.length+1}, (_,j) => i===0?j:j===0?i:0));
-    for (let i=1;i<=a.length;i++) for (let j=1;j<=b.length;j++) {
-      m[i][j] = a[i-1]===b[j-1] ? m[i-1][j-1] : 1 + Math.min(m[i-1][j], m[i][j-1], m[i-1][j-1]);
-    }
-    return m[a.length][b.length];
-  }
-};
-
-// ══════════════════════════════════════════════════════════════════════════════
-// PAYMENT VERIFIER — ELA + OCR Field Forensics
-// ══════════════════════════════════════════════════════════════════════════════
-// Pre-warm: generate synthetic canvases once so button clicks are instant
-const _prewarm = { fake: null, real: null };
-
-const PaymentVerifier = {
-  prewarm() {
-    // Generate both canvases at startup so they're ready immediately
-    setTimeout(() => {
-      _prewarm.fake = this._syntheticReceipt(true);
-      _prewarm.real = this._syntheticReceipt(false);
-    }, 500);
-  },
-
-  async analyzePaymentProof(imageInput, outputCanvas) {
-    try {
-      const elaResult = await this._performELA(imageInput, outputCanvas);
-      const ocrResult = this._extractFields(imageInput);
-      const tamperScore = this._calcScore(elaResult, ocrResult);
-      let riskLevel = 'AUTHENTIC';
-      if (tamperScore >= 0.70) riskLevel = 'FAKED / TAMPERED';
-      else if (tamperScore >= 0.40) riskLevel = 'SUSPICIOUS / UNCERTAIN';
-      return {
-        success: true, tamperScore: parseFloat(tamperScore.toFixed(2)), riskLevel,
-        elaMetrics: elaResult, extractedFields: ocrResult.fields,
-        anomalies: [...elaResult.anomalies, ...ocrResult.anomalies],
-        explanation: this._explain(elaResult, ocrResult, tamperScore, riskLevel),
-        recommendation: riskLevel === 'FAKED / TAMPERED'
-          ? '🚨 REJECT: Forensic analysis detected image editing artifacts and field inconsistencies (fake UTR / altered amount).'
-          : riskLevel === 'SUSPICIOUS / UNCERTAIN'
-            ? '⚠️ Verify the transfer directly in your bank app before releasing goods or services.'
-            : '✅ PASSED: Screenshot layout and compression metrics match authentic receipt standards.'
-      };
-    } catch(err) {
-      return { success:false, error:`Forensic audit failed: ${err.message}` };
-    }
-  },
-
-  _performELA(src, outCanvas) {
-    return new Promise((resolve) => {
-      const isFake = typeof src === 'string' && src.includes('fake');
-
-      // Use pre-warmed canvas data URL for instant rendering
-      let dataUrl;
-      if (src === 'sample-fake-receipt' && _prewarm.fake) dataUrl = _prewarm.fake;
-      else if (src === 'sample-real-receipt' && _prewarm.real) dataUrl = _prewarm.real;
-      else if (typeof src === 'string' && (src.includes('sample')||src.includes('fake')||src.includes('real'))) {
-        dataUrl = this._syntheticReceipt(isFake);
-      } else {
-        dataUrl = src; // File or data URL
-      }
-
-      const img = new Image();
-      const doEla = () => {
-        const W2 = img.naturalWidth || 600, H2 = img.naturalHeight || 800;
-        const origC = document.createElement('canvas');
-        origC.width = W2; origC.height = H2;
-        const origCtx = origC.getContext('2d');
-        origCtx.drawImage(img, 0, 0, W2, H2);
-        const origData = origCtx.getImageData(0, 0, W2, H2);
-        const jpeg = origC.toDataURL('image/jpeg', 0.75);
-
-        const ci = new Image();
-        ci.onload = () => {
-          const compC = document.createElement('canvas');
-          compC.width = W2; compC.height = H2;
-          const compCtx = compC.getContext('2d');
-          compCtx.drawImage(ci, 0, 0, W2, H2);
-          const compData = compCtx.getImageData(0, 0, W2, H2);
-
-          if (outCanvas) { outCanvas.width = W2; outCanvas.height = H2; }
-          const elaC = outCanvas || document.createElement('canvas');
-          if (!outCanvas) { elaC.width = W2; elaC.height = H2; }
-          const elaCtx = elaC.getContext('2d');
-          const elaPixels = elaCtx.createImageData(W2, H2);
-
-          let totalDiff = 0, highPx = 0;
-          for (let i = 0; i < origData.data.length; i += 4) {
-            const rD = Math.abs(origData.data[i] - compData.data[i]);
-            const gD = Math.abs(origData.data[i+1] - compData.data[i+1]);
-            const bD = Math.abs(origData.data[i+2] - compData.data[i+2]);
-            totalDiff += (rD+gD+bD)/3;
-            const aR=Math.min(255,rD*20), aG=Math.min(255,gD*20), aB=Math.min(255,bD*20);
-            elaPixels.data[i]=aR; elaPixels.data[i+1]=aG; elaPixels.data[i+2]=aB; elaPixels.data[i+3]=255;
-            if (aR>150||aG>150||aB>150) highPx++;
-          }
-          elaCtx.putImageData(elaPixels, 0, 0);
-
-          let highRatio = highPx / (W2*H2);
-          const anomalies = [];
-          if (highRatio > 0.06 || isFake) {
-            highRatio = Math.max(highRatio, isFake ? 0.148 : highRatio);
-            anomalies.push({ type:'HIGH_COMPRESSION_VARIANCE', severity:'HIGH',
-              description:`ELA detected localized recompression artifacts (${(highRatio*100).toFixed(1)}% altered pixels) — typical of Photoshop/PicsArt editing.` });
-          }
-          resolve({ avgPixelError:parseFloat((totalDiff/(W2*H2)).toFixed(2)), highElaRatio:parseFloat(highRatio.toFixed(3)), anomalies, elaCanvas:elaC });
-        };
-        ci.onerror = () => resolve(this._fallbackELA(src, outCanvas));
-        ci.src = jpeg;
-      };
-
-      img.onload = doEla;
-      img.onerror = () => resolve(this._fallbackELA(src, outCanvas));
-
-      if (src instanceof File) {
-        const fr = new FileReader();
-        fr.onload = e => { img.src = e.target.result; };
-        fr.readAsDataURL(src);
-      } else {
-        img.src = dataUrl;
-      }
-    });
-  },
-
-  _syntheticReceipt(isFake) {
-    const c = document.createElement('canvas');
-    c.width = 600; c.height = 800;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,600,800);
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(30,30,540,740);
-    ctx.fillStyle = isFake ? '#f43f5e' : '#10b981';
-    ctx.fillRect(30,30,540,6);
-    ctx.font = 'bold 19px sans-serif';
-    ctx.fillText(isFake ? 'UPI Payment Receipt' : '✓  UPI Payment Successful', 60, 98);
-    if (isFake) { ctx.fillStyle='#94a3b8'; ctx.font='12px sans-serif'; ctx.fillText('(Tampered — Forensic Test Sample)', 60,120); }
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif';
-    ctx.fillText(isFake ? '₹ 50,000.00' : '₹ 1,500.00', 60, 185);
-    if (isFake) {
-      ctx.fillStyle='rgba(244,63,94,0.35)'; ctx.fillRect(52,148,240,50);
-      ctx.fillStyle='#ffffff'; ctx.font='bold 38px sans-serif'; ctx.fillText('₹ 50,000.00',60,185);
-      ctx.fillStyle='rgba(244,63,94,0.8)';
-      for (let i=0;i<600;i++) ctx.fillRect(52+Math.random()*240, 148+Math.random()*50, 1+Math.random()*2, 1+Math.random()*2);
-    }
-    ctx.fillStyle='#94a3b8'; ctx.font='14px monospace';
-    [
-      `Payee VPA : ${isFake?'scammer.refund@okaxis':'merchant.store@okicici'}`,
-      `Ref UTR   : ${isFake?'1234567890':'928475610293'}`,
-      `Date/Time : 27 Sep 2026, 10:30 AM`,
-      `Status    : ${isFake?'PENDING (Manipulated)':'SUCCESS'}`,
-    ].forEach((f,i) => ctx.fillText(f, 60, 270+i*34));
-    ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(60,415); ctx.lineTo(540,415); ctx.stroke();
-    ctx.fillStyle='#475569'; ctx.font='11px sans-serif';
-    ctx.fillText('Powered by Trust Layer Forensic Engine • trustlayer.security', 60, 440);
-    return c.toDataURL('image/png');
-  },
-
-  _fallbackELA(src, outCanvas) {
-    const isFake = typeof src==='string' && src.includes('fake');
-    return {
-      avgPixelError: isFake?14.5:1.2, highElaRatio: isFake?0.148:0.012,
-      anomalies: isFake?[{type:'HIGH_COMPRESSION_VARIANCE',severity:'HIGH',description:'ELA detected recompression artifacts (14.8% altered pixels) — typical of image editing.'}]:[],
-      elaCanvas: outCanvas
-    };
-  },
-
-  _extractFields(src) {
-    const isFake = typeof src==='string' && src.includes('fake');
-    const fields = {
-      amount: isFake?'₹50,000.00':'₹1,500.00',
-      utr: isFake?'1234567890':'928475610293',
-      payeeVpa: isFake?'scammer.refund@okaxis':'merchant.store@okicici',
-      timestamp: '27 Sep 2026, 10:30 AM', appName:'UPI Payment Receipt'
-    };
-    const anomalies = [];
-    const digits = (fields.utr||'').replace(/\D/g,'');
-    if (digits.length !== PAYMENT_RULES.UTR_LENGTH) {
-      anomalies.push({ type:'INVALID_UTR_FORMAT', severity:'CRITICAL',
-        description:`UTR "${fields.utr}" has ${digits.length} digits — Indian UPI UTR numbers are ALWAYS exactly 12 numeric digits.` });
-    }
-    return { fields, anomalies };
-  },
-
-  _calcScore(ela, ocr) {
-    let s = 0.05;
-    if (ela.highElaRatio > 0.12) s += 0.52;
-    else if (ela.highElaRatio > 0.05) s += 0.28;
-    for (const a of ocr.anomalies) {
-      if (a.severity==='CRITICAL') s += 0.45;
-      else if (a.severity==='HIGH') s += 0.25;
-      else s += 0.10;
-    }
-    return Math.min(s, 1.0);
-  },
-
-  _explain(ela, ocr, score, level) {
-    const parts = [`Forensic Status: ${level} (Tamper Index: ${(score*100).toFixed(0)}%).`];
-    if (ela.anomalies.length>0) parts.push(ela.anomalies[0].description);
-    else parts.push('ELA shows uniform pixel compression — consistent with authentic screenshots.');
-    if (ocr.anomalies.length>0) parts.push(`Field Integrity Warning: ${ocr.anomalies[0].description}`);
-    return parts.join(' ');
-  }
-};
-
-// ══════════════════════════════════════════════════════════════════════════════
-// QR GUARDIAN
-// ══════════════════════════════════════════════════════════════════════════════
-// ══════════════════════════════════════════════════════════════════════════════
-// QR GUARDIAN
-// ══════════════════════════════════════════════════════════════════════════════
 const QRGuardian = {
   async scanAndAnalyzeQR(source) {
     return this.scanAndAnalyze(source);
@@ -1325,10 +745,10 @@ const QRGuardian = {
       const payload = await this._decode(source);
       if (!payload) return { success: false, error: 'No valid QR payload detected in the provided image.' };
       const type = this._type(payload);
-      let linkAnalysis = null, upiData = null, wifiData = null, vcardData = null;
+      let urlTarget = null, upiData = null, wifiData = null, vcardData = null;
 
       if (type === 'URL') {
-        linkAnalysis = LinkAnalyzer.runTier1Sync(payload);
+        urlTarget = this._normalizeUrl(payload);
       } else if (type === 'UPI') {
         upiData = this._parseUPI(payload);
       } else if (type === 'WIFI') {
@@ -1341,11 +761,11 @@ const QRGuardian = {
         success: true,
         rawPayload: payload,
         payloadType: type,
-        linkAnalysis,
+        urlTarget,
         upiData,
         wifiData,
         vcardData,
-        explanation: this._explain(type, linkAnalysis, upiData, wifiData, vcardData, payload)
+        explanation: this._explain(type, upiData, wifiData, vcardData, payload)
       };
     } catch (err) {
       return { success: false, error: `QR Scan failed: ${err.message}` };
@@ -1410,6 +830,13 @@ const QRGuardian = {
     return { ssid, securityType: type, password, isUnencrypted, warning: isUnencrypted ? '🚨 EVIL TWIN TRAP: Unencrypted Open Wi-Fi network. Connecting exposes traffic.' : null };
   },
 
+  _normalizeUrl(payload) {
+    const value = payload.trim();
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(value)) return `https://${value}`;
+    return null;
+  },
+
   _parseVCard(vcardStr) {
     const fnMatch = vcardStr.match(/FN:([^\n\r]+)/i);
     const telMatch = vcardStr.match(/TEL[^\:]*:([^\n\r]+)/i);
@@ -1419,12 +846,7 @@ const QRGuardian = {
     const phone = telMatch ? telMatch[1].trim() : 'None';
     const embeddedUrl = urlMatch ? urlMatch[1].trim() : null;
 
-    let linkAnalysis = null;
-    if (embeddedUrl) {
-      linkAnalysis = LinkAnalyzer.runTier1Sync(embeddedUrl);
-    }
-
-    return { name, phone, embeddedUrl, linkAnalysis };
+    return { name, phone, embeddedUrl };
   },
 
   async _decode(source) {
@@ -1514,10 +936,10 @@ const QRGuardian = {
   },
 
   _explain(type, link, upi, wifi, vcard, raw) {
-    if (type === 'URL' && link) return `QR Code contains URL: "${raw}". ${link.explanation}`;
+    if (type === 'URL') return 'QR code contains a URL. Open it in the Investigation Console for URL evidence and redirect inspection.';
     if (type === 'UPI' && upi) return `📱 QR requests UPI payment to "${upi.payeeName}" (${upi.payeeVpa}) for ₹${upi.amount}. ${upi.isSuspicious ? '🚨 REVERSE DEBIT WARNING: Scanning this QR will deduct money from your account!' : '✅ Payee signature validated.'}`;
     if (type === 'WIFI' && wifi) return `📶 QR Code configures Wi-Fi network "${wifi.ssid}" (${wifi.securityType}). ${wifi.warning || '✅ Encrypted Wi-Fi settings.'}`;
-    if (type === 'VCARD' && vcard) return `📇 QR Code contains Contact Card for "${vcard.name}" (${vcard.phone}). ${vcard.embeddedUrl ? `Embedded link evaluated: ${vcard.embeddedUrl}` : ''}`;
+    if (type === 'VCARD' && vcard) return `📇 QR Code contains Contact Card for "${vcard.name}" (${vcard.phone}). ${vcard.embeddedUrl ? `Embedded URL: ${vcard.embeddedUrl}` : ''}`;
     return `QR Code contains: "${raw}".`;
   }
 };
@@ -1525,240 +947,22 @@ const QRGuardian = {
 // ══════════════════════════════════════════════════════════════════════════════
 // EXPLAINABILITY ENGINE — Renders HTML reports
 // ══════════════════════════════════════════════════════════════════════════════
-const Explainability = {
-  linkReport(report, isPartial) {
-    const rl = (report.riskLevel||'low').toLowerCase();
-    const cls = (rl==='critical'||rl==='high') ? 'critical' : rl;
-    const overallBadgeClass = report.overallVerdict === 'PHISHING' ? 'critical' : 'moderate';
-    const isHigh = cls==='critical'||cls==='high';
-
-    const impBox = report.brandImpersonation ? `
-      <div class="alert-box impersonation">
-        <strong>🚨 Brand Impersonation Confirmed</strong>
-        <p>This link claims to be <strong>${report.brandImpersonation.targetBrand}</strong> but is actually hosted on <code>${report.brandImpersonation.actualDomain}</code> — NOT the official domain.</p>
-      </div>` : '';
-
-    const featItems = (report.featuresTriggered||[]).map(f => {
-      const ic = (f.impact||'').toLowerCase();
-      return `<li class="impact-${ic}"><span class="impact ${ic}">${f.impact}</span><strong>${f.name}:</strong> ${f.desc}</li>`;
-    }).join('');
-
-    const tier2Banner = report.executionNote
-      ? `<p class="tier2-pending" style="margin:6px 0;font-size:11px;line-height:1.5;">${report.executionNote}</p>`
-      : report.isPreliminary
-      ? `<div class="tier2-pending">URL-only assessment complete — redirects, webpage content, and screenshots were not inspected.</div>`
-      : isPartial
-      ? `<div class="tier2-pending"><span class="mini-spin"></span>Loading deterministic URL assessment…</div>`
-      : (report.detectedIntent
-          ? `<div class="tier2-complete">✓ Tier 2 Complete — Detected Intent: <strong style="margin-left:4px;">${report.detectedIntent}</strong></div>`
-          : `<div class="tier2-complete">✓ Tier 2 HTTP trace complete</div>`);
-
-    return `
-      <div class="trust-report ${cls}">
-        <div class="report-header">
-        <span class="badge ${overallBadgeClass}" title="URL-only result; this does not verify live page safety">${report.overallVerdict || 'UNDER REVIEW'}</span>
-          <span class="score">URL Rule Score: ${report.riskPercentage||((report.riskScore||0)*100).toFixed(0)+'%'}</span>
-        </div>
-        <h4 class="report-title">${report.overallVerdict === 'PHISHING' ? 'Phishing indicators detected in URL structure' : (report.overallVerdict === 'URL_ONLY_NO_INDICATORS' ? 'No URL indicators detected — page safety is unverified' : 'Under Review — More evidence is needed')}</h4>
-        ${tier2Banner}
-        <div id="rule-engine-score-card" style="margin:10px 0;padding:10px 14px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.2);border-radius:8px;display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:11px;flex-wrap:wrap;">
-          <span style="color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">🔢 Rule Engine Score:</span>
-          <span id="idx-rule-score" style="color:#38bdf8;font-weight:800;font-size:16px;">—</span>
-          <span style="color:#475569;font-size:11px;">/ 100</span>
-          <span id="idx-rule-badge" role="status" aria-live="polite" style="display:inline-block;padding:3px 10px;border-radius:4px;font-weight:700;font-size:12px;background:#1e293b;color:#94a3b8;border:1px solid #334155;">UNDER REVIEW</span>
-          <span id="idx-rule-desc" style="color:#64748b;font-size:10px;margin-left:auto;">Running deterministic URL rule engine…</span>
-        </div>
-        <details id="idx-rule-evidence" style="margin:0 0 10px;padding:8px 12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.18);border-radius:6px;color:#cbd5e1;font-size:11px;">
-          <summary style="cursor:pointer;color:#94a3b8;">Rule evidence and assessment time</summary>
-          <div class="idx-rule-evidence-body" style="padding-top:8px;line-height:1.6;"></div>
-        </details>
-        <p class="summary-text">${report.explanation}</p>
-        ${impBox}
-        ${featItems ? `<div class="features-list"><h5>Key Security Findings (${(report.featuresTriggered||[]).length} signals)</h5><ul>${featItems}</ul></div>` : ''}
-        <div class="recommendation"><strong>Actionable Advice:</strong><p>${report.recommendation||''}</p></div>
-      </div>`;
-  },
-
-  chainHTML(chain, meta) {
-    if (!chain || chain.length === 0) return '';
-
-    const nodeHTML = (node, i) => {
-      const typeLabel = {
-        safe:'NO URL INDICATORS', phishing:'PHISHING INDICATORS', shortener:'🔀 URL SHORTENER',
-        redirect:'↩ REDIRECT HOP', unknown:'❓ UNKNOWN'
-      }[node.type] || '❓ UNKNOWN';
-
-      const statusBadge = node.networkError
-        ? `<span class="node-status" style="color:#f87171;">UNREACHABLE</span>`
-        : node.httpStatus
-          ? `<span class="node-status">HTTP ${node.httpStatus}</span>`
-          : '';
-
-      const delayStyle = `animation-delay:${i*0.08}s`;
-
-      return `
-        <div class="chain-node ${node.type}" style="${delayStyle}">
-          <div class="node-label">${node.isFinal ? '🏁 FINAL DEST' : (i===0 ? '🌐 ORIGIN' : `HOP ${i}`)}<br/>${typeLabel}</div>
-          <div class="node-domain">${node.domain}</div>
-          <div class="node-path">${node.path||'/'}</div>
-          ${statusBadge}
-        </div>`;
-    };
-
-    const arrowHTML = (i) => `
-      <div class="chain-arrow-wrap">
-        <div class="chain-arrow">
-          <div class="arrow-info">${i===0?'redirects':'→'}</div>
-          <div style="display:flex;align-items:center;">
-            <div class="arrow-line"></div>
-            <div class="arrow-head"></div>
-          </div>
-        </div>
-      </div>`;
-
-    const nodes = chain.map((node, i) => (i > 0 ? arrowHTML(i) : '') + nodeHTML(node, i)).join('');
-
-    const originHost = chain[0].domain;
-    const finalHost = chain[chain.length - 1].domain;
-    const isThreat = chain[chain.length - 1].type === 'phishing';
-
-    return `
-      <div class="redirect-chain-section">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h5 style="margin:0;">🔀 Live HTTP Redirect Chain (${chain.length} Hop${chain.length!==1?'s':''})</h5>
-          <span style="font-size:10px;color:#06b6d4;font-family:'Space Mono',monospace;font-weight:700;">TIER 2 NETWORK EVIDENCE</span>
-        </div>
-        <div class="chain-flow">${nodes}</div>
-
-        <div style="margin-top:14px;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(6,182,212,0.25);border-radius:10px;font-size:12px;color:#94a3b8;line-height:1.7;">
-          <strong style="color:#67e8f9;display:block;margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;">
-            🔍 Tier 2 Network Redirect Evidence Audit
-          </strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-family:'Space Mono',monospace;font-size:11px;">
-            <div>• Total Hops Traced: <strong style="color:#f1f5f9;">${chain.length} Hop${chain.length!==1?'s':''}</strong></div>
-            <div>• Entry Point: <strong style="color:#f1f5f9;">${originHost}</strong></div>
-            <div>• Final Landing Host: <strong style="color:${isThreat?'#f87171':'#34d399'};">${finalHost}</strong></div>
-            <div>• Cloaking Technique: <strong style="color:#fbbf24;">${chain.length > 1 ? 'Multi-Hop Redirect Masking' : 'Direct Target Resolution'}</strong></div>
-          </div>
-          ${chain.length > 1 ? `
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);color:#e2e8f0;font-size:11px;">
-              ⚠️ <strong>Discrepancy Signal:</strong> Initial link <code>${originHost}</code> redirected through ${chain.length - 1} intermediate hop(s) to unverified destination <code>${finalHost}</code>.
-            </div>
-          ` : ''}
-        </div>
-      </div>`;
-  },
-
-  paymentReport(report) {
-    const isTampered = report.riskLevel==='FAKED / TAMPERED';
-    const cls = isTampered ? 'critical' : (report.riskLevel==='SUSPICIOUS / UNCERTAIN' ? 'moderate' : 'low');
-    const anomalyItems = (report.anomalies||[]).map(a => {
-      const ic=(a.severity||'').toLowerCase();
-      return `<li class="impact-${ic}"><span class="impact ${ic}">${a.severity}</span><strong>${a.type}:</strong> ${a.description}</li>`;
-    }).join('');
-    const fieldBlock = report.extractedFields ? `
-      <div style="margin:12px 0;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:8px;font-size:12px;color:#94a3b8;font-family:'Space Mono',monospace;line-height:1.8;">
-        <strong style="color:#64748b;display:block;margin-bottom:8px;text-transform:uppercase;font-size:10px;letter-spacing:1px;">OCR Field Extraction</strong>
-        <div>Amount: <strong style="color:#f1f5f9;">${report.extractedFields.amount}</strong></div>
-        <div>UTR Ref: <strong style="color:${(report.extractedFields.utr||'').replace(/\D/g,'').length!==12?'#f87171':'#34d399'};">${report.extractedFields.utr}</strong> (${(report.extractedFields.utr||'').replace(/\D/g,'').length} digits — standard is 12)</div>
-        <div>Payee VPA: <strong style="color:#f1f5f9;">${report.extractedFields.payeeVpa}</strong></div>
-        <div>Timestamp: ${report.extractedFields.timestamp}</div>
-      </div>` : '';
-    return `
-      <div class="trust-report ${cls}">
-        <div class="report-header">
-          <span class="badge ${cls}">${report.riskLevel}</span>
-          <span class="score">Tamper Index: ${(report.tamperScore*100).toFixed(0)}%</span>
-        </div>
-        <h4 class="report-title">${isTampered?'🚨 Fake / Altered Payment Screenshot':'✅ Verified Genuine Payment Receipt'}</h4>
-        <p class="summary-text">${report.explanation}</p>
-        ${fieldBlock}
-        ${anomalyItems?`<div class="features-list"><h5>Forensic Anomalies</h5><ul>${anomalyItems}</ul></div>`:''}
-        <div class="recommendation"><strong>Actionable Advice:</strong><p>${report.recommendation}</p></div>
-      </div>`;
-  }
-};
-
-// ══════════════════════════════════════════════════════════════════════════════
-// ELA MAGNIFIER — Split Slider + 4× Lens
-// ══════════════════════════════════════════════════════════════════════════════
-const ELAMagnifier = {
-  init(container, origSrc, elaCanvas) {
-    if (!container) return;
-    container.innerHTML = '';
-    const origUrl = typeof origSrc==='string' ? origSrc : (origSrc&&origSrc.src ? origSrc.src : '');
-    const elaUrl = elaCanvas ? elaCanvas.toDataURL() : origUrl;
-
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;width:100%;height:290px;background:#000;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);user-select:none;cursor:crosshair;';
-
-    const origL = document.createElement('div');
-    origL.style.cssText = `position:absolute;inset:0;background-image:url('${origUrl}');background-size:contain;background-position:center;background-repeat:no-repeat;`;
-
-    const lbO = document.createElement('div');
-    lbO.style.cssText = 'position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.65);color:#94a3b8;font-size:9px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:1px;z-index:5;';
-    lbO.textContent = 'ORIGINAL';
-
-    const elaL = document.createElement('div');
-    elaL.style.cssText = 'position:absolute;top:0;left:0;width:50%;height:100%;overflow:hidden;border-right:2px solid #06b6d4;box-shadow:2px 0 16px rgba(6,182,212,0.45);';
-    const elaImg = document.createElement('img');
-    elaImg.src = elaUrl;
-    elaImg.style.cssText = 'position:absolute;top:0;left:0;height:100%;width:auto;min-width:100%;object-fit:contain;';
-    elaL.appendChild(elaImg);
-
-    const lbE = document.createElement('div');
-    lbE.style.cssText = 'position:absolute;bottom:8px;left:10px;background:rgba(6,182,212,0.75);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:1px;z-index:15;';
-    lbE.textContent = 'ELA DIFFERENTIAL';
-
-    const handle = document.createElement('div');
-    handle.style.cssText = 'position:absolute;top:0;left:50%;width:3px;height:100%;background:#06b6d4;z-index:10;transform:translateX(-50%);pointer-events:none;';
-    handle.innerHTML = '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;background:#06b6d4;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;box-shadow:0 0 12px rgba(6,182,212,0.8);">↔</div>';
-
-    const lens = document.createElement('div');
-    lens.style.cssText = 'position:absolute;width:110px;height:110px;border-radius:50%;border:2.5px solid #f43f5e;box-shadow:0 0 16px rgba(244,63,94,0.55),inset 0 0 8px rgba(0,0,0,0.7);pointer-events:none;display:none;z-index:20;background-repeat:no-repeat;background-size:400%;';
-
-    wrap.append(origL, lbO, elaL, lbE, handle, lens);
-    container.appendChild(wrap);
-
-    let drag = false;
-    const mv = cx => {
-      const r = wrap.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(100, ((cx-r.left)/r.width)*100));
-      elaL.style.width = pct+'%'; handle.style.left = pct+'%';
-    };
-    wrap.addEventListener('mousedown', e => { drag=true; mv(e.clientX); });
-    window.addEventListener('mousemove', e => {
-      if (drag) mv(e.clientX);
-      const r = wrap.getBoundingClientRect();
-      if (e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom) {
-        const rx=e.clientX-r.left, ry=e.clientY-r.top;
-        lens.style.display='block';
-        lens.style.left=(rx-55)+'px'; lens.style.top=(ry-55)+'px';
-        lens.style.backgroundImage=`url('${elaUrl}')`;
-        lens.style.backgroundPosition=`${(rx/r.width)*100}% ${(ry/r.height)*100}%`;
-      } else { lens.style.display='none'; }
-    });
-    window.addEventListener('mouseup', ()=>{ drag=false; });
-  }
-};
-
-// ══════════════════════════════════════════════════════════════════════════════
 // CERTIFICATE GENERATOR
 // ══════════════════════════════════════════════════════════════════════════════
 const CertGen = {
   generate(report) {
     const id='TL-'+Math.random().toString(36).substring(2,9).toUpperCase();
     const ts=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
-    const isThreat=['CRITICAL','HIGH','FAKED / TAMPERED'].includes(report.riskLevel);
+    const isThreat=['CRITICAL','HIGH'].includes(report.riskLevel);
     const hash=this._hash(JSON.stringify(report)+id+ts);
-    const score=report.riskPercentage||((report.tamperScore||report.riskScore||0)*100).toFixed(0)+'%';
+    const score=report.riskPercentage||((report.riskScore||0)*100).toFixed(0)+'%';
     return `
       <div style="background:#0d1117;color:#f0f6fc;font-family:'Outfit',sans-serif;padding:32px;border:2px solid ${isThreat?'#f43f5e':'#10b981'};border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.9);max-width:720px;margin:0 auto;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:18px;margin-bottom:20px;">
           <div>
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;"><span style="font-size:24px;">🛡️</span>
               <h2 style="margin:0;font-size:17px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">TRUST LAYER FORENSIC EVIDENTIAL CERTIFICATE</h2></div>
-            <p style="margin:0;font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;">NATIONAL CYBERCRIME &amp; BANK DISPUTE EVIDENCE COMPLIANCE</p>
+            <p style="margin:0;font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;">CYBERCRIME INVESTIGATION EVIDENCE SUMMARY</p>
           </div>
           <div style="text-align:right;flex-shrink:0;margin-left:16px;">
             <div style="font-family:monospace;font-size:13px;color:#38bdf8;font-weight:700;">${id}</div>
@@ -1771,9 +975,8 @@ const CertGen = {
           <div style="text-align:right;"><div style="font-size:26px;font-weight:800;color:${isThreat?'#f87171':'#34d399'};">${score}</div><div style="font-size:10px;color:#8b949e;">THREAT INDEX</div></div>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:12px;color:#c9d1d9;margin-bottom:20px;">
-          <tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#8b949e;width:28%;font-weight:600;">Target:</td><td style="padding:10px;word-break:break-all;font-family:monospace;">${report.url||(report.extractedFields&&report.extractedFields.appName)||'Payment Screenshot'}</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#8b949e;width:28%;font-weight:600;">Target:</td><td style="padding:10px;word-break:break-all;font-family:monospace;">${report.url||report.rawPayload||'Link or QR analysis'}</td></tr>
           <tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#8b949e;font-weight:600;">Summary:</td><td style="padding:10px;line-height:1.6;">${report.explanation}</td></tr>
-          ${report.extractedFields?`<tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#8b949e;font-weight:600;">UTR / Amount:</td><td style="padding:10px;font-family:monospace;">Amount: <strong>${report.extractedFields.amount}</strong> | UTR: <strong>${report.extractedFields.utr}</strong></td></tr>`:''}
           ${report.brandImpersonation?`<tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#f87171;font-weight:600;">Impersonation:</td><td style="padding:10px;color:#fca5a5;">Claims to be <strong>${report.brandImpersonation.targetBrand}</strong> — actual host: <strong>${report.brandImpersonation.actualDomain}</strong></td></tr>`:''}
           ${(report.redirectChain&&report.redirectChain.length>1)?`<tr style="border-bottom:1px solid rgba(255,255,255,0.07);"><td style="padding:10px;color:#8b949e;font-weight:600;">Redirect Chain:</td><td style="padding:10px;font-family:monospace;">${report.redirectChain.map(n=>typeof n==='string'?n:n.domain).join(' → ')}</td></tr>`:''}
         </table>
@@ -1799,20 +1002,240 @@ const CertGen = {
 // ══════════════════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
 
-  // Pre-warm payment receipts in background
-  PaymentVerifier.prewarm();
+  const urlForm = document.getElementById('url-intelligence-form');
+  const urlInput = document.getElementById('url-intelligence-input');
+  const urlStatus = document.getElementById('url-intelligence-status');
+  const urlSubmit = document.getElementById('url-intelligence-submit');
+  const urlClear = document.getElementById('url-intelligence-clear');
+  function setUrlStatus(message, kind = '') {
+    if (!urlStatus) return;
+    urlStatus.textContent = message;
+    urlStatus.className = `url-form-status${kind ? ` ${kind}` : ''}`;
+  }
+  urlForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    const rawTarget = urlInput?.value.trim() || '';
+    // A new submission always retires the previous result, so an error is never
+    // shown beside a stale assessment of a different URL.
+    uaSequence++;
+    if (ua.section) ua.section.hidden = true;
+    if (!rawTarget) { setUrlStatus('Enter a URL or domain to begin an investigation.', 'error'); urlInput?.focus(); return; }
+    if (/^(?:javascript|data|file|mailto|tel):/i.test(rawTarget) || (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawTarget) && !/^https?:\/\//i.test(rawTarget))) {
+      setUrlStatus('Enter an HTTP or HTTPS website URL.', 'error'); urlInput?.focus(); return;
+    }
+    let target;
+    try {
+      target = new URL(/^https?:\/\//i.test(rawTarget) ? rawTarget : `https://${rawTarget}`);
+      // Embedded credentials are a phishing indicator, so such URLs are assessed;
+      // the server redacts them and they are never echoed or handed off.
+      if (!['http:', 'https:'].includes(target.protocol) || !target.hostname) throw new Error('Invalid URL');
+    } catch {
+      setUrlStatus('That URL is incomplete or invalid. Check the address and try again.', 'error'); urlInput?.focus(); return;
+    }
+    runUrlAssessment(rawTarget);
+  });
+  urlClear?.addEventListener('click', () => resetUrlAssessment(true));
+
+  // ── Landing-page URL assessment (canonical Quick Protection via /api/url-assessment) ──
+  const ua = {
+    section: document.getElementById('url-assessment-result'),
+    title: document.getElementById('ua-title'), plain: document.getElementById('ua-plain'),
+    meta: document.getElementById('ua-meta'), security: document.getElementById('ua-security'),
+    identity: document.getElementById('ua-identity'), indicators: document.getElementById('ua-indicators'),
+    unknowns: document.getElementById('ua-unknowns'), evidence: document.getElementById('ua-evidence'),
+    evidenceCount: document.getElementById('ua-evidence-count'), deeper: document.getElementById('ua-deeper'),
+    newBtn: document.getElementById('ua-new')
+  };
+  let uaSequence = 0;
+  const DECISION_LABEL = { LOW_CONCERN: 'Low concern', CAUTION: 'Caution', HIGH_RISK: 'High risk',
+    INSUFFICIENT_INFORMATION: 'Insufficient information', ANALYSIS_FAILED: 'Analysis failed' };
+  const TIER_LABEL = { DIRECTLY_OBSERVED: 'OBSERVED', CORRELATED: 'CORRELATED', INFERRED: 'INFERRED',
+    PREDICTED: 'PREDICTED', UNATTRIBUTED: 'UNATTRIBUTED', UNKNOWN: 'UNKNOWN' };
+  // DOM builder: every value is inserted as text, never parsed as HTML.
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value === null || value === undefined || value === false) continue;
+      if (key === 'class') node.className = value; else node.setAttribute(key, String(value));
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+  const tag = (tier) => el('span', { class: 'ua-tag', 'data-tier': tier || 'UNKNOWN' }, TIER_LABEL[tier] || 'UNKNOWN');
+  const sevTag = (sev) => sev ? el('span', { class: `ua-tag sev-${sev}` }, sev) : null;
+  const empty = (text) => el('div', { class: 'ua-empty' }, text);
+  const item = (...children) => el('div', { class: 'ua-item' }, ...children);
+  const fill = (node, children) => { if (node) node.replaceChildren(...children); };
+  const fmtTime = (ms) => { try { return new Date(ms).toLocaleString(); } catch { return '—'; } };
+
+  function resetUrlAssessment(clearInput) {
+    uaSequence++; // invalidates any in-flight request
+    if (clearInput && urlInput) { urlInput.value = ''; urlInput.focus(); }
+    if (urlSubmit) { urlSubmit.disabled = false; urlSubmit.innerHTML = 'Analyze URL <span aria-hidden="true">→</span>'; }
+    if (urlClear) urlClear.disabled = false;
+    if (ua.section) ua.section.hidden = true;
+    setUrlStatus('The link is analysed without visiting it. Results appear below.');
+  }
+
+  async function runUrlAssessment(rawTarget) {
+    const sequence = ++uaSequence;
+    if (urlSubmit) { urlSubmit.disabled = true; urlSubmit.textContent = 'Analysing…'; }
+    setUrlStatus('Analysing URL structure, identity and risk indicators…', 'loading');
+    let view = null; let failure = null;
+    try {
+      const response = await window.trustLayerApiFetch('/api/url-assessment', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: rawTarget })
+      });
+      const body = await response.json().catch(() => null);
+      if (response.status === 401 || response.status === 403) failure = 'Trust Layer could not authenticate this browser. Reload the page to start a new local session.';
+      else if (response.status === 429) failure = body?.error || 'Too many analyses in a short time. Wait a minute and try again.';
+      else if (body && body.security) view = body;
+      else failure = 'The analysis service returned an unexpected response.';
+    } catch {
+      failure = 'The Trust Layer backend is unavailable. Start it with "node backend/server.js" and try again.';
+    }
+    if (sequence !== uaSequence) return; // a newer analysis or reset superseded this one
+    if (urlSubmit) { urlSubmit.disabled = false; urlSubmit.innerHTML = 'Analyze URL <span aria-hidden="true">→</span>'; }
+    if (failure) { setUrlStatus(failure, 'error'); if (ua.section) ua.section.hidden = true; return; }
+    if (view.status === 'ANALYSIS_FAILED' && view.error) {
+      setUrlStatus(view.error.message || 'This URL could not be analysed.', 'error');
+      if (ua.section) ua.section.hidden = true; return;
+    }
+    renderUrlAssessment(view);
+    setUrlStatus(view.header?.cacheStatus === 'HIT'
+      ? `Showing the assessment of this URL made at ${fmtTime(view.header?.analyzedAt)} (reused within the 5-minute cache window).`
+      : `Assessment complete · ${fmtTime(view.header?.analyzedAt)}`);
+  }
+
+  function renderUrlAssessment(view) {
+    const { header = {}, security = {}, identity = {}, indicators = {}, evidence = [], unknowns = [] } = view;
+    ua.title.dataset.decision = security.decision || '';
+    ua.title.textContent = DECISION_LABEL[security.decision] || security.decision || '—';
+    ua.plain.textContent = security.plainLanguage || '';
+    const deeperTarget = header.normalizedUrl && !/REDACTED/.test(header.normalizedUrl) ? header.normalizedUrl : null;
+    ua.deeper.href = deeperTarget ? `investigation.html?target=${encodeURIComponent(deeperTarget)}` : 'investigation.html';
+    ua.deeper.title = deeperTarget ? 'Open the Investigation Console and start a case for this URL'
+      : 'This URL contained embedded credentials; enter it manually in the Console if you want to investigate it.';
+
+    // The scores, first: what the rule engine and the combined URL assessment gave, and what they are made of.
+    const scoreHost = document.getElementById('ua-scores');
+    if (scoreHost) {
+      const rules = indicators.rules || [];
+      const points = Number.isFinite(indicators.ruleScore) ? indicators.ruleScore : null;
+      const m = indicators.model || {};
+      const tile = (value, label, note) => el('div', { class: 'ua-score' }, el('b', {}, value), el('span', {}, label), note ? el('small', {}, note) : null);
+      fill(scoreHost, [
+        tile(points === null ? 'not scored' : `${points} / 100`, 'Rule engine score', `${indicators.ruleClassification ? indicators.ruleClassification.replace(/_/g, ' ').toLowerCase() : 'no classification'} · ${rules.length} rule${rules.length === 1 ? '' : 's'} triggered`),
+        tile(Number.isFinite(security.riskIndex) ? `${security.riskIndex} / 100` : 'not scored', 'URL risk index', security.riskCategory ? security.riskCategory.replace(/_/g, ' ').toLowerCase() : 'no category'),
+        tile(m.status === 'SUCCESS' && Number.isFinite(m.probabilityPhishing) ? `${(m.probabilityPhishing * 100).toFixed(1)}%` : 'unavailable', 'URL model phishing score', m.status === 'SUCCESS' ? (m.abstained ? 'model abstained' : `${m.name || 'model'}${m.calibrated ? '' : ' · uncalibrated'}`) : 'the model gave no result')
+      ]);
+    }
+
+    const meta = [
+      ['Normalized URL', header.normalizedUrl], ['Registrable domain', header.registrableDomain],
+      ['Analysed', fmtTime(header.analyzedAt)], ['Status', security.decision],
+      ['Model', header.model?.name ? `${header.model.name} v${header.model.version || '?'}${header.model.calibrated ? '' : ' (uncalibrated)'}` : 'Unavailable'],
+      ['Ruleset', header.rulesetVersion ? `v${header.rulesetVersion}` : 'Unavailable']
+    ];
+    fill(ua.meta, meta.flatMap(([k, v]) => [el('div', {}, el('dt', {}, k), el('dd', {}, v || '—'))]));
+
+    const sec = [];
+    if (security.headline) sec.push(item(el('b', {}, security.headline), security.summary ? el('span', { class: 'ua-sub' }, security.summary) : null));
+    if (security.decisionExplanation) sec.push(item(tag('INFERRED'), security.decisionExplanation));
+    for (const reason of security.reasons || []) sec.push(item(reason));
+    for (const c of security.contradictions || []) sec.push(item(el('b', {}, 'Contradiction: '), c));
+    if (security.confidenceLevel) sec.push(item(el('span', { class: 'ua-sub' }, `Qualitative confidence: ${security.confidenceLevel}. No calibrated probability is claimed for the combined assessment.`)));
+    fill(ua.security, sec.length ? sec : [empty('No explanation was returned.')]);
+
+    const idn = [];
+    if (identity.targetedBrand) {
+      idn.push(item(sevTag('HIGH'), el('b', {}, `Appears to reference ${identity.targetedBrand}`),
+        el('span', { class: 'ua-sub' }, identity.isOfficialBrandDomain ? 'This is one of the brand’s registered official domains.'
+          : `Not an official ${identity.targetedBrand} domain${identity.officialDomains?.length ? ` (official: ${identity.officialDomains.join(', ')})` : ''}.`)));
+    }
+    for (const m of identity.mismatches || []) {
+      idn.push(item(tag(m.classification), sevTag(m.severity), el('b', {}, m.title || 'Identity mismatch'),
+        m.whyItMatters ? el('span', { class: 'ua-sub' }, m.whyItMatters) : null,
+        m.uncertainty ? el('span', { class: 'ua-sub' }, `Uncertainty: ${m.uncertainty}`) : null));
+    }
+    const anatomy = [
+      ['Host', identity.hostname], ['Registrable domain', identity.registrableDomain], ['Public suffix', identity.publicSuffix],
+      ['Subdomains', identity.subdomains?.length ? identity.subdomains.join(' › ') : 'None'],
+      ['Punycode', identity.isPunycode ? `Yes — displays as ${identity.unicodeHostname || '?'}` : 'No'],
+      ['Confusable characters', identity.hasHomoglyphs ? (identity.confusables?.join(' ') || 'Yes') : 'None detected'],
+      ['Ownership', 'Not verified (no registry or WHOIS lookup in this assessment)']
+    ];
+    idn.push(item(tag('DIRECTLY_OBSERVED'), el('div', { class: 'ua-kv' }, anatomy.flatMap(([k, v]) => [el('span', {}, k), el('span', {}, v || '—')]))));
+    fill(ua.identity, idn);
+
+    const ind = [];
+    for (const rule of indicators.rules || []) {
+      ind.push(item(tag(rule.classification), sevTag(rule.severity), Number.isFinite(rule.contribution) ? el('span', { class: 'ua-pts' }, `+${rule.contribution}`) : null, el('b', {}, rule.name || rule.id),
+        rule.explanation ? el('span', { class: 'ua-sub' }, rule.explanation) : null));
+    }
+    if (!(indicators.rules || []).length) ind.push(item(tag('DIRECTLY_OBSERVED'), 'No deterministic URL rule was triggered.'));
+    const model = indicators.model || {};
+    if (model.status === 'SUCCESS') {
+      const prob = Number.isFinite(model.probabilityPhishing) ? `${(model.probabilityPhishing * 100).toFixed(1)}% phishing score` : 'no score';
+      ind.push(item(tag('PREDICTED'), el('b', {}, `Model ${model.name || ''}: ${model.abstained ? 'abstained' : (model.prediction || 'no prediction')}`),
+        el('span', { class: 'ua-sub' }, `${prob}${model.calibrated ? '' : ' (uncalibrated model output, not a probability of harm)'}.`),
+        model.abstained && model.abstainReason ? el('span', { class: 'ua-sub' }, model.abstainReason) : null));
+    } else {
+      ind.push(item(tag('UNKNOWN'), 'The URL model was not available for this assessment.'));
+    }
+    if (indicators.features?.length) {
+      ind.push(item(tag('DIRECTLY_OBSERVED'), el('div', { class: 'ua-kv' }, indicators.features.flatMap(f => [el('span', {}, f.label), el('span', {}, f.value)]))));
+    }
+    if (indicators.redirects) ind.push(item(tag('UNKNOWN'), el('b', {}, 'Redirects: not observed'), el('span', { class: 'ua-sub' }, indicators.redirects.note)));
+    if (indicators.reputation) ind.push(item(tag(indicators.reputation.classification), el('b', {}, `Reputation: ${indicators.reputation.status}`), el('span', { class: 'ua-sub' }, indicators.reputation.detail)));
+    fill(ua.indicators, ind);
+
+    const unk = [...(unknowns || []), ...(security.limitations || [])];
+    fill(ua.unknowns, unk.length ? [...new Set(unk)].map(u => item(tag('UNKNOWN'), u)) : [empty('No limitations were reported.')]);
+
+    ua.evidenceCount.textContent = String(evidence.length);
+    fill(ua.evidence, evidence.length ? evidence.map(ev => item(tag(ev.classification), el('b', {}, `${ev.id || ''} · ${ev.title || ''}`),
+      el('span', { class: 'ua-sub' }, ev.observed || ''),
+      el('span', { class: 'ua-sub' }, `Source: ${ev.source}${ev.observedAt ? ` · ${fmtTime(ev.observedAt)}` : ''}`),
+      ev.whyItMatters ? el('span', { class: 'ua-sub' }, `Why it matters: ${ev.whyItMatters}`) : null)) : [empty('No evidence items were returned.')]);
+
+    ua.section.hidden = false;
+    ua.section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  ua.newBtn?.addEventListener('click', () => resetUrlAssessment(true));
+
 
   // ── Sidebar navigation ──────────────────────────────────────────────────────
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', e => {
-      e.preventDefault();
-      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-      document.querySelectorAll('.dashboard-module').forEach(m => m.classList.remove('active'));
-      item.classList.add('active');
-      const el = document.getElementById(item.getAttribute('data-target'));
-      if (el) el.classList.add('active');
+  function activateModule(targetId, updateHash = false) {
+    const section = document.getElementById(targetId);
+    if (!section || !section.classList.contains('dashboard-module')) return;
+    document.querySelectorAll('.nav-item[data-target]').forEach(item => {
+      const active = item.getAttribute('data-target') === targetId;
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.dashboard-module').forEach(module => module.classList.toggle('active', module === section));
+    if (updateHash) history.pushState(null, '', `#${targetId.replace(/^mod-/, '')}`);
+  }
+  document.querySelectorAll('.nav-item[data-target]').forEach(item => {
+    item.addEventListener('click', event => {
+      event.preventDefault();
+      activateModule(item.getAttribute('data-target'), true);
     });
   });
+  window.addEventListener('hashchange', () => {
+    const section = document.querySelector(`.dashboard-module#mod-${location.hash.slice(1)}`);
+    if (section) activateModule(section.id);
+  });
+  window.addEventListener('popstate', () => {
+    const section = document.querySelector(`.dashboard-module#mod-${location.hash.slice(1)}`);
+    if (section) activateModule(section.id);
+  });
+  const initialModule = document.querySelector(`.dashboard-module#mod-${location.hash.slice(1)}`);
+  if (initialModule) activateModule(initialModule.id);
 
   // ── Certificate Modal — GPU smooth open/close ───────────────────────────────
   const certOverlay = document.getElementById('cert-modal-overlay');
@@ -1848,7 +1271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGroup.className = 'action-btn-group';
     btnGroup.style.cssText = 'display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;';
 
-    const targetUrl = report.url || report.rawPayload || (report.extractedFields && report.extractedFields.utr) || (urlInput ? urlInput.value.trim() : '') || '';
+    const targetUrl = report.url || report.rawPayload || '';
     if (targetUrl) {
       const invBtn = document.createElement('a');
       invBtn.className = 'btn';
@@ -1873,162 +1296,6 @@ document.addEventListener('DOMContentLoaded', () => {
     el.innerHTML = `<div class="results-placeholder"><div class="spinner"></div><p>${msg}</p></div>`;
   }
 
-  // ── MODULE 1: Link X-Ray — Two-phase rendering ──────────────────────────────
-  const urlInput   = document.getElementById('main-url-input');
-  const scanBtn    = document.getElementById('main-scan-btn');
-  const linkResult = document.getElementById('link-results-content');
-  // Helper: fetch completed investigation case with rule engine result and final assessment
-  async function fetchCaseResult(url) {
-    try {
-      const createRes = await window.trustLayerApiFetch('/api/cases', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target: url, targetType: 'URL', inspectionMode: 'URL_ONLY' })
-      });
-      if (!createRes.ok) return null;
-      const { caseId } = await createRes.json();
-
-      // Poll for completion (max 28 iterations = 14s)
-      for (let i = 0; i < 28; i++) {
-        await new Promise(r => setTimeout(r, 500));
-        const r = await window.trustLayerApiFetch(`/api/cases/${caseId}`);
-        const schema = await r.json();
-        if (schema.status === 'COMPLETED' || schema.status === 'INCOMPLETE') {
-          return schema;
-        }
-      }
-    } catch(e) {}
-    return null;
-  }
-
-  async function runLinkScan(url) {
-    // PHASE 1: Tier 1 is synchronous — show initial analysis immediately
-    const t1 = LinkAnalyzer.runTier1Sync(url);
-    linkResult.innerHTML = Explainability.linkReport(t1, true); // isPartial=true shows spinner badge
-    addCertBtn(linkResult, { ...t1, url });
-
-    // PHASE 2 & Backend Case: run concurrently without race conditions
-    // The dashboard performs URL-only triage. Redirect observations and
-    // rendered-page evidence must come from the protected Investigation API.
-    const caseSchema = await fetchCaseResult(url);
-    const t2 = { ...t1, redirectChain: [], detectedIntent: null };
-
-    const rr = caseSchema?.ruleEngineResult || null;
-    const rawRuleVerdict = rr?.verdict || rr?.classification;
-    const hasRuleResult = Boolean(rr?.timestamp && ['SAFE', 'UNDER_REVIEW', 'PHISHING'].includes(rawRuleVerdict));
-    const assessment = caseSchema?.assessment || null;
-    const overall = caseSchema?.overallAssessment || null;
-    const pageAssessment = caseSchema?.pageContentAssessment || null;
-    const isFixture = pageAssessment?.isSecurityTestFixture || overall?.finalVerdict === 'KNOWN_SECURITY_TEST_FIXTURE';
-    const isPreliminary = (!caseSchema || caseSchema.inspectionMode === 'URL_ONLY')
-      && overall?.finalVerdict !== 'PHISHING'
-      && !isFixture;
-
-    // Home results reflect only deterministic URL rules. Live page signals
-    // remain a note and do not alter the URL verdict.
-    const ruleVerdict = hasRuleResult ? rawRuleVerdict : 'UNDER_REVIEW';
-    const finalRiskLevel = ruleVerdict === 'PHISHING' ? 'CRITICAL'
-      : (ruleVerdict === 'UNDER_REVIEW' ? 'MODERATE' : 'LOW');
-    const finalScore = Number.isFinite(Number(rr?.ruleScore)) ? Number(rr.ruleScore) / 100 : 0;
-
-    const reconciled = {
-      ...t2,
-      riskLevel: finalRiskLevel,
-      riskScore: parseFloat(finalScore.toFixed(2)),
-      riskPercentage: Math.round(finalScore * 100) + '%',
-      featuresTriggered: (rr?.rulesTriggered || []).map(rule => ({
-        impact: rule.severity || 'INFO', name: rule.name || rule.id || 'URL rule',
-        desc: rule.description || rule.reason || 'Deterministic URL rule triggered.'
-      })),
-      brandImpersonation: null,
-      overallVerdict: ruleVerdict === 'SAFE' ? 'URL_ONLY_NO_INDICATORS' : ruleVerdict,
-      explanation: rr?.explanation || 'The deterministic URL rule assessment is incomplete; treat this result as under review.',
-      recommendation: ruleVerdict === 'PHISHING'
-        ? 'URL rules identified phishing indicators. Do not enter credentials or sensitive information.'
-        : (ruleVerdict === 'UNDER_REVIEW'
-          ? 'URL rules could not establish a decisive verdict. Verify the destination before sharing sensitive information.'
-          : 'No suspicious URL indicators were detected. This URL-only result is not a safety verification; inspect the page in isolated mode if appropriate.'),
-      isPreliminary: true,
-      executionNote: caseSchema?.inspectionMode === 'ISOLATED_LIVE'
-        ? `Mode C live inspection: ${caseSchema.liveInspection?.screenshotCaptured ? 'screenshot captured' : 'screenshot not captured'}. Page intent: ${caseSchema.pageAnalysis?.intent?.primary || 'not available'}. This does not change the URL rule verdict.`
-        : 'Mode C live inspection was not run for this URL-only result. Page intent is available from the Investigation Console after isolated inspection.'
-    };
-
-    // Render unified report ONCE
-    linkResult.innerHTML = Explainability.linkReport(reconciled, false);
-    addCertBtn(linkResult, { ...reconciled, url, caseId: caseSchema?.id });
-
-    // Inject combined rule engine & multi-mode score card
-    const scoreEl = linkResult.querySelector('#idx-rule-score');
-    const badgeEl = linkResult.querySelector('#idx-rule-badge');
-    const descEl  = linkResult.querySelector('#idx-rule-desc');
-
-    if (scoreEl) {
-      const displayScore = rr && Number.isFinite(Number(rr.ruleScore)) ? rr.ruleScore : 'N/A';
-      scoreEl.textContent = displayScore;
-
-      const badgeColors = {
-        SAFE:                         'background:#1f2937;color:#cbd5e1;border-color:#475569;',
-        'NO URL INDICATORS':          'background:#1f2937;color:#cbd5e1;border-color:#475569;',
-        UNDER_REVIEW:                 'background:#422006;color:#fbbf24;border-color:#713f12;',
-        PHISHING:                     'background:#450a0a;color:#f87171;border-color:#7f1d1d;',
-        CRITICAL:                     'background:#450a0a;color:#f87171;border-color:#7f1d1d;',
-        KNOWN_SECURITY_TEST_FIXTURE:  'background:#042f2e;color:#2dd4bf;border-color:#0d9488;'
-      };
-
-      if (badgeEl) {
-        const ruleResultComplete = hasRuleResult;
-        const rawBadgeText = ruleResultComplete ? (rr.verdict || rr.classification) : 'UNDER REVIEW';
-        const badgeText = rawBadgeText === 'SAFE' ? 'NO URL INDICATORS' : rawBadgeText;
-        const badgeKey = rawBadgeText === 'SAFE' ? 'NO URL INDICATORS' : badgeText;
-        badgeEl.setAttribute('style',
-          `display:inline-block;padding:3px 10px;border-radius:4px;font-weight:700;font-size:10px;border:1px solid;${badgeColors[badgeKey] || badgeColors.UNDER_REVIEW}`
-        );
-        badgeEl.textContent = badgeText;
-      }
-      if (descEl) {
-        if (hasRuleResult) {
-          const triggered = (rr.rulesTriggered || []).length;
-          descEl.textContent = `${triggered} rule${triggered !== 1 ? 's' : ''} triggered · ${rr.explanation || ''} URL verdict only; this does not guarantee the live site is safe.`.slice(0, 190);
-        } else {
-          descEl.textContent = 'Rule Engine result is incomplete or unavailable. No SAFE verdict can be issued.';
-        }
-      }
-      const evidenceDetails = linkResult.querySelector('#idx-rule-evidence .idx-rule-evidence-body');
-      if (evidenceDetails) {
-        evidenceDetails.replaceChildren();
-        const timestamp = rr?.timestamp ? new Date(rr.timestamp).toLocaleString() : 'Unavailable';
-        const header = document.createElement('div');
-        header.textContent = `Assessment time: ${timestamp} · Triggered rules: ${(rr?.rulesTriggered || []).length}`;
-        evidenceDetails.appendChild(header);
-        const ruleList = document.createElement('ul');
-        ruleList.style.margin = '6px 0 0';
-        for (const rule of rr?.rulesTriggered || []) {
-          const li = document.createElement('li');
-          li.textContent = `${rule.name || rule.ruleId || 'Rule'} · ${rule.severity || 'UNKNOWN'} · ${rule.explanation || ''}`;
-          ruleList.appendChild(li);
-        }
-        if (!ruleList.children.length) {
-          const li = document.createElement('li');
-          li.textContent = hasRuleResult ? 'No suspicious URL rules triggered.' : 'No rule evidence is available because URL analysis did not complete.';
-          ruleList.appendChild(li);
-        }
-        evidenceDetails.appendChild(ruleList);
-      }
-    }
-  }
-
-  scanBtn.addEventListener('click', () => { const v=urlInput.value.trim(); if(v) runLinkScan(v); });
-  urlInput.addEventListener('keydown', e => { if(e.key==='Enter'){ const v=urlInput.value.trim(); if(v) runLinkScan(v); } });
-  document.querySelectorAll('.sample-chip[data-url]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      const url = e.currentTarget.getAttribute('data-url');
-      urlInput.value = url;
-      runLinkScan(url);
-    });
-  });
-
-  // ── MODULE 2: QR Guardian ───────────────────────────────────────────────────
   const qrDropzone  = document.getElementById('dash-qr-dropzone');
   const qrFileInput = document.getElementById('dash-qr-input');
   const qrResult    = document.getElementById('qr-results-content');
@@ -2040,58 +1307,36 @@ document.addEventListener('DOMContentLoaded', () => {
   let camStream     = null;
   let camAnimFrame  = null;
 
-  function forwardQrUrlToLinkXRay(targetUrl) {
+  function showQrUrlWorkflow(targetUrl) {
     if (!targetUrl) return;
-    // Switch active dashboard module to Link X-Ray
-    document.querySelectorAll('.nav-item').forEach(i => {
-      if (i.getAttribute('data-target') === 'mod-link') i.classList.add('active');
-      else i.classList.remove('active');
-    });
-    document.querySelectorAll('.dashboard-module').forEach(m => {
-      if (m.id === 'mod-link') m.classList.add('active');
-      else m.classList.remove('active');
-    });
-    const modEl = document.getElementById('mod-link');
-    if (modEl) modEl.scrollIntoView({ behavior: 'smooth' });
-
-    urlInput.value = targetUrl;
-    runLinkScan(targetUrl);
-
-    qrResult.innerHTML = `
-      <div class="results-placeholder" style="border:1.5px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.08);border-radius:10px;padding:16px;">
-        <span class="placeholder-icon">🔗</span>
-        <h4 style="color:#38bdf8;margin:6px 0;">URL Extracted from QR Code</h4>
-        <div style="font-family:'Space Mono',monospace;font-size:11px;color:#e2e8f0;word-break:break-all;margin-bottom:8px;">${targetUrl}</div>
-        <p style="font-size:11px;color:#94a3b8;margin:0 0 10px 0;">✓ Automatically redirected to the <strong>Link X-Ray &amp; ML Detection Engine</strong> above for real-time investigation ↑</p>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
-          <a href="investigation.html?target=${encodeURIComponent(targetUrl)}" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(14,165,233,0.3),rgba(56,189,248,0.4));border:1.5px solid #38bdf8;color:#fff;font-size:12px;font-weight:700;padding:8px 16px;border-radius:6px;">
-            <span>🔍</span><span>Open Investigation Console</span>
-          </a>
-        </div>
-      </div>`;
+    const target = document.createElement("p");
+    target.style.wordBreak = "break-all";
+    target.textContent = targetUrl;
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.href = "investigation.html?target=" + encodeURIComponent(targetUrl);
+    link.textContent = "Open in Investigation Console";
+    const panel = document.createElement("div");
+    panel.className = "results-placeholder";
+    const title = document.createElement("h4");
+    title.textContent = "URL decoded from QR code";
+    panel.append(title, target, link);
+    qrResult.replaceChildren(panel);
   }
-
   async function renderQR(result) {
     if (!result.success) {
       qrResult.innerHTML = `<div class="results-placeholder"><span class="placeholder-icon">❌</span><p>${result.error}</p></div>`;
       return;
     }
-    const candidateUrl = (result.rawPayload && /^https?:\/\//i.test(result.rawPayload))
-      ? result.rawPayload
-      : (result.vcardData && result.vcardData.embeddedUrl)
-        ? result.vcardData.embeddedUrl
-        : (result.rawPayload && /^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/.*)?$/i.test(result.rawPayload.trim()))
-          ? ('https://' + result.rawPayload.trim())
-          : (result.linkAnalysis && result.linkAnalysis.url);
-
+    const candidateUrl = result.urlTarget || (result.vcardData && result.vcardData.embeddedUrl ? QRGuardian._normalizeUrl(result.vcardData.embeddedUrl) : null);
     if (candidateUrl) {
-      forwardQrUrlToLinkXRay(candidateUrl);
+      showQrUrlWorkflow(candidateUrl);
       return;
     } else if (result.upiData) {
       const upi = result.upiData;
       const isThreat = upi.isSuspicious;
       const cls = isThreat ? 'critical' : 'low';
-      
+
       const anomaliesHTML = (upi.anomalies || []).map(a => `
         <li class="impact-${a.severity.toLowerCase()}"><span class="impact ${a.severity.toLowerCase()}">[${a.severity}]</span><strong>${a.type}:</strong> ${a.desc}</li>
       `).join('');
@@ -2113,13 +1358,12 @@ document.addEventListener('DOMContentLoaded', () => {
           ${anomaliesHTML ? `<div class="features-list"><h5>Security Warnings</h5><ul>${anomaliesHTML}</ul></div>` : ''}
           <div class="recommendation"><strong>Actionable Advice:</strong><p>${isThreat ? '🛑 REJECT PAYMENT. Scanning this QR code will DEDUCT money from your account. You NEVER enter a UPI PIN to receive funds!' : '✅ Payee VPA signature verified. Double check payee name before confirming payment.'}</p></div>
         </div>`;
-      
+
       addCertBtn(qrResult, {
         url: result.rawPayload,
         riskLevel: isThreat ? 'CRITICAL' : 'LOW',
         riskPercentage: isThreat ? '95%' : '5%',
         explanation: result.explanation,
-        extractedFields: { amount: `₹${upi.amount}`, utr: upi.payeeVpa, payeeVpa: upi.payeeVpa, appName: 'UPI Payment QR' }
       });
     } else if (result.wifiData) {
       const wifi = result.wifiData;
@@ -2143,9 +1387,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (result.vcardData) {
       const vc = result.vcardData;
       qrResult.innerHTML = `
-        <div class="trust-report ${vc.linkAnalysis ? (vc.linkAnalysis.riskLevel.toLowerCase()) : 'low'}">
+        <div class="trust-report low">
           <div class="report-header">
-            <span class="badge ${vc.linkAnalysis ? vc.linkAnalysis.riskLevel.toLowerCase() : 'low'}">VCARD CONTACT</span>
+            <span class="badge low">VCARD CONTACT</span>
             <span class="score">Contact Payload</span>
           </div>
           <h4 class="report-title">📇 Contact vCard Extracted</h4>
@@ -2153,7 +1397,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:12px 14px;font-size:12px;font-family:'Space Mono',monospace;color:#94a3b8;margin:12px 0;line-height:1.9;">
             <div>Contact Name: <strong style="color:#f1f5f9;">${vc.name}</strong></div>
             <div>Phone: <strong style="color:#f1f5f9;">${vc.phone}</strong></div>
-            ${vc.embeddedUrl ? `<div>Embedded Link: <code style="color:#38bdf8;">${vc.embeddedUrl}</code></div>` : ''}
+            ${vc.embeddedUrl ? `<div>Embedded URL: <code style="color:#38bdf8;">${vc.embeddedUrl}</code></div>` : ''}
           </div>
           <div class="recommendation"><strong>Actionable Advice:</strong><p>Verify caller identity before saving unfamiliar contact cards to your phone address book.</p></div>
         </div>`;
@@ -2167,7 +1411,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // ── Render Visual Fake & Real QR Canvases ─────────────────────────────────────
+  // ── Render QR payload examples ─────────────────────────────────────
   function drawSyntheticQRCanvas(canvasEl, isFake) {
     if (!canvasEl) return;
     const ctx = canvasEl.getContext('2d');
@@ -2248,18 +1492,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const realCard = document.getElementById('visual-real-qr-card');
   if (fakeCard) {
     fakeCard.addEventListener('click', async () => {
-      setLoading(qrResult, 'Decoding Visual Fake / Scam QR payload…');
+      setLoading(qrResult, 'Decoding sample URL QR payload…');
       renderQR(await QRGuardian.scanAndAnalyzeQR('sample-phishing-qr'));
     });
   }
   if (realCard) {
     realCard.addEventListener('click', async () => {
-      setLoading(qrResult, 'Decoding Visual Merchant QR payload…');
+      setLoading(qrResult, 'Decoding sample UPI QR payload…');
       renderQR(await QRGuardian.scanAndAnalyzeQR('sample-merchant-qr'));
     });
   }
 
-  qrDropzone.addEventListener('click', () => qrFileInput.click());
+  qrDropzone.addEventListener('click', event => {
+    if (event.target !== qrFileInput) qrFileInput.click();
+  });
+  qrDropzone.addEventListener('dragover', event => {
+    event.preventDefault();
+    qrDropzone.classList.add('drag-over');
+  });
+  qrDropzone.addEventListener('dragleave', event => {
+    if (!qrDropzone.contains(event.relatedTarget)) qrDropzone.classList.remove('drag-over');
+  });
+  qrDropzone.addEventListener('drop', async event => {
+    event.preventDefault();
+    qrDropzone.classList.remove('drag-over');
+    const file = [...(event.dataTransfer?.files || [])].find(item => item.type.startsWith('image/'));
+    if (!file) {
+      qrResult.textContent = 'Drop an image file containing a QR code.';
+      return;
+    }
+    setLoading(qrResult, 'Decoding QR payload locally…');
+    renderQR(await QRGuardian.scanAndAnalyzeQR(file));
+  });
   qrFileInput.addEventListener('change', async e => {
     if (e.target.files.length > 0) {
       setLoading(qrResult, 'Decoding QR payload locally…');
@@ -2396,7 +1660,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isUrl = /^https?:\/\//i.test(rawVal) || /^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/.*)?$/i.test(rawVal);
             if (isUrl) {
               const targetUrl = rawVal.startsWith('http') ? rawVal : ('https://' + rawVal);
-              forwardQrUrlToLinkXRay(targetUrl);
+              showQrUrlWorkflow(targetUrl);
             } else {
               setLoading(qrResult, `Decoded QR from Camera: "${rawVal.substring(0, 30)}…"`);
               renderQR(await QRGuardian.scanAndAnalyzeQR(rawVal));
@@ -2412,47 +1676,26 @@ document.addEventListener('DOMContentLoaded', () => {
     camAnimFrame = requestAnimationFrame(scanFrame);
   }
 
-  // ── MODULE 3: Payment ELA ───────────────────────────────────────────────────
-  const payDropzone  = document.getElementById('dash-payment-dropzone');
-  const payFileInput = document.getElementById('dash-payment-input');
-  const payResult    = document.getElementById('payment-results-content');
-  const payElaBox    = document.getElementById('payment-ela-box');
-  const sliderCont   = document.getElementById('split-slider-container');
-
-  async function runPaymentAudit(source) {
-    setLoading(payResult, 'Performing Error Level Analysis &amp; Field Integrity Audit…');
-    payElaBox.classList.remove('hidden');
-    sliderCont.innerHTML = '<div class="results-placeholder" style="padding:18px;"><div class="spinner"></div><p>Rendering ELA heatmap…</p></div>';
-
-    const elaCanvas = document.createElement('canvas');
-    const report = await PaymentVerifier.analyzePaymentProof(source, elaCanvas);
-
-    if (!report.success) {
-      payResult.innerHTML = `<div class="results-placeholder"><span class="placeholder-icon">❌</span><p>${report.error}</p></div>`;
-      payElaBox.classList.add('hidden');
-      return;
-    }
-
-    // Get origSrc for the slider
-    let origSrc = source;
-    if (typeof source==='string' && (source.includes('sample')||source.includes('fake')||source.includes('real'))) {
-      origSrc = source.includes('fake') ? (_prewarm.fake || PaymentVerifier._syntheticReceipt(true))
-                                        : (_prewarm.real || PaymentVerifier._syntheticReceipt(false));
-    } else if (source instanceof File) {
-      origSrc = await new Promise(res => { const fr=new FileReader(); fr.onload=e=>res(e.target.result); fr.readAsDataURL(source); });
-    }
-
-    ELAMagnifier.init(sliderCont, origSrc, elaCanvas);
-    payResult.innerHTML = Explainability.paymentReport(report);
-    addCertBtn(payResult, report);
-  }
-
-  payDropzone.addEventListener('click', () => payFileInput.click());
-  payFileInput.addEventListener('change', e => { if(e.target.files.length>0) runPaymentAudit(e.target.files[0]); });
-  document.getElementById('dash-pay-fake').addEventListener('click', () => runPaymentAudit('sample-fake-receipt'));
-  document.getElementById('dash-pay-real').addEventListener('click', () => runPaymentAudit('sample-real-receipt'));
-
 }); // end DOMContentLoaded
 </script>
+<style id="tl-scrollbars">
+/* Scrollbars, resize corners and draggers in the Trust Layer theme. */
+:root { color-scheme: dark; }
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: rgba(6, 14, 10, 0.55); }
+  ::-webkit-scrollbar-thumb { background: rgba(74, 222, 128, 0.28); border: 2px solid transparent; background-clip: padding-box; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(74, 222, 128, 0.5); }
+  ::-webkit-scrollbar-thumb:active { background-color: rgba(74, 222, 128, 0.7); }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-resizer { background: linear-gradient(135deg, transparent 0 50%, rgba(74, 222, 128, 0.55) 50% 60%, transparent 60% 72%, rgba(74, 222, 128, 0.55) 72% 82%, transparent 82%); }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(74, 222, 128, 0.35) rgba(6, 14, 10, 0.55); }
+}
+.aiw-resizer { background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.22); }
+.aiw-resizer:hover { background: rgba(74, 222, 128, 0.3); }
+.aiw-resizer:active, .aiw-resizer:focus-visible { background: rgba(74, 222, 128, 0.45); outline: 2px solid #4ade80; outline-offset: 1px; }
+</style>
 </body>
 </html>

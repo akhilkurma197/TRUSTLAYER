@@ -206,10 +206,11 @@ export class SSRFGuard {
   /**
    * Validate URL and resolve hostname IPs before connection.
    * @param {string} urlStr  — The URL string to validate
-   * @param {{ skipDns?: boolean }} options
+   * @param {{ skipDns?: boolean, signal?: AbortSignal|null }} options
    * @returns {Promise<{ allowed: boolean, blockedReason: string|null, resolvedIps: string[], canonicalUrl: string }>}
    */
   static async validateAndResolve(urlStr, options = {}) {
+    if (options.signal?.aborted) return { allowed: false, blockedReason: 'Destination validation cancelled.', resolvedIps: [], canonicalUrl: String(urlStr || '') };
     // -- TEST-ONLY BYPASS (never set in production code paths) --
     if (options._testBypassSsrf === true) {
       let cu = urlStr; try { cu = new URL(urlStr).href; } catch {}
@@ -296,10 +297,20 @@ export class SSRFGuard {
     let resolvedIps = [];
     try {
       // Resolve both A (IPv4) and AAAA (IPv6)
+      const resolver = options.signal ? new dns.Resolver() : null;
+      const cancelResolver = () => resolver?.cancel();
+      if (options.signal?.aborted) cancelResolver();
+      else options.signal?.addEventListener('abort', cancelResolver, { once: true });
       const [v4Results, v6Results] = await Promise.race([
-        Promise.allSettled([dns.resolve4(hostname), dns.resolve6(hostname)]),
+        Promise.allSettled([
+          (resolver ? resolver.resolve4(hostname) : dns.resolve4(hostname)),
+          (resolver ? resolver.resolve6(hostname) : dns.resolve6(hostname))
+        ]),
         new Promise((_, reject) => setTimeout(() => reject(new Error('system DNS timed out')), 1500))
       ]);
+      options.signal?.removeEventListener('abort', cancelResolver);
+
+      if (options.signal?.aborted) return { allowed: false, blockedReason: 'Destination validation cancelled.', resolvedIps: [], canonicalUrl };
 
       if (v4Results.status === 'fulfilled') resolvedIps.push(...v4Results.value);
       if (v6Results.status === 'fulfilled') resolvedIps.push(...v6Results.value);
@@ -317,6 +328,7 @@ export class SSRFGuard {
         }
       }
     } catch {
+      if (options.signal?.aborted) return { allowed: false, blockedReason: 'Destination validation cancelled.', resolvedIps: [], canonicalUrl };
       if (process.env.TRUSTLAYER_DISABLE_DOH_FALLBACK === '1') {
         return {
           allowed: false,
@@ -329,17 +341,25 @@ export class SSRFGuard {
       // DNS-over-HTTPS as a bounded fallback, then validate all returned IPs.
       const queryType = async (type) => {
         const queryUrl = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=${type}`;
-        const response = await fetch(queryUrl, {
-          headers: { Accept: 'application/dns-json' },
-          signal: AbortSignal.timeout(2500)
-        });
-        if (!response.ok) return [];
-        const payload = await response.json();
-        return (payload.Answer || [])
-          .filter(record => (type === 'A' && record.type === 1) || (type === 'AAAA' && record.type === 28))
-          .map(record => record.data);
+        const controller = new AbortController();
+        const abortForParent = () => controller.abort(options.signal?.reason);
+        if (options.signal?.aborted) abortForParent();
+        else options.signal?.addEventListener('abort', abortForParent, { once: true });
+        const timeout = setTimeout(() => controller.abort(new Error('DNS-over-HTTPS timeout')), 2500);
+        try {
+          const response = await fetch(queryUrl, { headers: { Accept: 'application/dns-json' }, signal: controller.signal });
+          if (!response.ok) return [];
+          const payload = await response.json();
+          return (payload.Answer || [])
+            .filter(record => (type === 'A' && record.type === 1) || (type === 'AAAA' && record.type === 28))
+            .map(record => record.data);
+        } finally {
+          clearTimeout(timeout);
+          options.signal?.removeEventListener('abort', abortForParent);
+        }
       };
       const dohAnswers = await Promise.allSettled([queryType('A'), queryType('AAAA')]);
+      if (options.signal?.aborted) return { allowed: false, blockedReason: 'Destination validation cancelled.', resolvedIps: [], canonicalUrl };
       for (const answer of dohAnswers) {
         if (answer.status === 'fulfilled') resolvedIps.push(...answer.value);
       }

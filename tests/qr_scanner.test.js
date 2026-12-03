@@ -23,6 +23,12 @@ describe('QR Scanner & Intent Routing Suite', () => {
     assert.ok(res.target.includes('google.com'));
   });
 
+  it('routes decoded QR URLs as targets without asserting a safety verdict', async () => {
+    const result = await QRGuardian.scanAndAnalyzeQR('https://example.test/redirect');
+    assert.equal(result.success, true);
+    assert.equal(result.urlTarget, 'https://example.test/redirect');
+  });
+
   it('correctly identifies UPI payment traps with reverse debit notes', () => {
     const res = QREngine.analyzePayload('upi://pay?pa=scammer.refund@okaxis&pn=Refund%20Dept&am=25000&tn=Claim%20Cashback');
     assert.equal(res.type, 'UPI');
@@ -48,7 +54,7 @@ describe('QR Scanner & Intent Routing Suite', () => {
     const phish = await QRGuardian.scanAndAnalyzeQR('sample-phishing-qr');
     assert.equal(phish.success, true);
     assert.equal(phish.payloadType, 'URL');
-    assert.ok(phish.linkAnalysis);
+    assert.equal(phish.urlTarget, 'http://hdfc-netbanking-verify.xyz/login.php?user=claim');
 
     const upi = await QRGuardian.scanAndAnalyzeQR('sample-upi-qr');
     assert.equal(upi.success, true);

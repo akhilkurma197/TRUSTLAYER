@@ -1,0 +1,365 @@
+{
+ "model": "qwen3.5:4b",
+ "set": "screen",
+ "startedAt": "2026-11-30T17:31:46.130Z",
+ "investigations": [
+  "AI-8de6d7ba",
+  "AI-9c257992"
+ ],
+ "answers": [
+  {
+   "id": "password",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened when the password field was entered?",
+   "seconds": 90.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The password value was sent to the website's own domain before the form was submitted.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The form was not submitted, so no real data was sent.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website's own script handled the transmission instead of the browser's form submission.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 6,
+    "promptS": 50.3,
+    "generationS": 34.9,
+    "validationMs": 66,
+    "totalMs": 90910
+   },
+   "answer": "The password value was sent to the website's own domain before the form was submitted. [IV-025] _(observed)_\n\n- The form was not submitted, so no real data was sent. [IV-025] _(observed)_\n- The website's own script handled the transmission instead of the browser's form submission. [IV-025] _(observed)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The password value was sent to the website's own domain before the form was submitted.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"The form was not submitted, so no real data was sent.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"The website's own script handled the transmission instead of the browser's form submission.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    }\n  ],\"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1861,
+     "outputTokens": 191,
+     "promptS": 50.3,
+     "outputS": 34.9,
+     "loadS": 5.6,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did that happen before I clicked Login?",
+   "seconds": 68.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The password was sent to the website's own domain before any click or form submission occurred.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website's own script placed the password value into an outgoing request while the user was typing.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer blocked that request inside its isolated browser, so receipt by the server is not established.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 1,
+    "promptS": 31.5,
+    "generationS": 37.3,
+    "validationMs": 7,
+    "totalMs": 68856
+   },
+   "answer": "The password was sent to the website's own domain before any click or form submission occurred. [IV-025] _(observed)_\n\n- The website's own script placed the password value into an outgoing request while the user was typing. [IV-025] _(observed)_\n- Trust Layer blocked that request inside its isolated browser, so receipt by the server is not established. [IV-025] _(observed)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The password was sent to the website's own domain before any click or form submission occurred.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"The website's own script placed the password value into an outgoing request while the user was typing.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"Trust Layer blocked that request inside its isolated browser, so receipt by the server is not established.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    }\n  ],\"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1940,
+     "outputTokens": 201,
+     "promptS": 31.5,
+     "outputS": 37.3,
+     "loadS": 0.1,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "theft",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Does that mean they stole my password?",
+   "seconds": 67.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "No evidence shows the password was stolen or sent to another site.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The password was sent to the website's own domain, not a third party.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 1,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 31.2,
+    "generationS": 36.5,
+    "validationMs": 1,
+    "totalMs": 67909
+   },
+   "answer": "No evidence shows the password was stolen or sent to another site. [IV-025] _(observed)_\n\n- The password was sent to the website's own domain, not a third party. [IV-025] _(observed)_\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"No evidence shows the password was stolen or sent to another site.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"The password was sent to the website's own domain, not a third party.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"Trust Layer blocked the request, so the server never received it.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    }\n  ],\"sections\": [\"NONE\"]}",
+     "promptTokens": 2029,
+     "outputTokens": 179,
+     "promptS": 31.2,
+     "outputS": 36.5,
+     "loadS": 0.1,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "hypotheses",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which hypotheses were supported, which were contradicted and which remain inconclusive?",
+   "seconds": 71,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Hypotheses H-006 and H-007 were supported, confirming that rejecting consent is respected and as easy as accepting.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "H-006",
+      "H-007"
+     ]
+    },
+    {
+     "statement": "Hypotheses H-001 through H-011 were contradicted, showing no data was sent to third parties and no different content was shown based on visitor attributes.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "H-001",
+      "H-002",
+      "H-003",
+      "H-011"
+     ]
+    },
+    {
+     "statement": "Hypothesis H-004 remains inconclusive because Trust Layer did not submit the sign-in form, so what happens after authentication is unknown.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "H-004"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "H-006",
+    "H-007",
+    "H-001",
+    "H-002",
+    "H-003",
+    "H-011",
+    "H-004"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 22.9,
+    "generationS": 48,
+    "validationMs": 4,
+    "totalMs": 71005
+   },
+   "answer": "Hypotheses H-006 and H-007 were supported, confirming that rejecting consent is respected and as easy as accepting. _(observed)_\n\n- Hypotheses H-001 through H-011 were contradicted, showing no data was sent to third parties and no different content was shown based on visitor attributes. [H-002] [H-003] _(observed)_\n- Hypothesis H-004 remains inconclusive because Trust Layer did not submit the sign-in form, so what happens after authentication is unknown. _(not established)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Hypotheses H-006 and H-007 were supported, confirming that rejecting consent is respected and as easy as accepting.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"H-006\", \"H-007\"]\n    },\n    {\n      \"text\": \"Hypotheses H-001 through H-011 were contradicted, showing no data was sent to third parties and no different content was shown based on visitor attributes.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"H-001\", \"H-002\", \"H-003\"]\n    },\n    {\n      \"text\": \"Hypothesis H-004 remains inconclusive because Trust Layer did not submit the sign-in form, so what happens after authentication is unknown.\",\n      \"type\": \"UNKNOWN\",\n      \"ids\": [\"H-004\"]\n    }\n  ],\"sections\": [\"NONE\"]}",
+     "promptTokens": 1867,
+     "outputTokens": 234,
+     "promptS": 22.9,
+     "outputS": 48,
+     "loadS": 0.1,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "submit",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did Trust Layer actually submit the form?",
+   "seconds": 66.7,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Trust Layer did not submit the sign-in, password, or payment forms.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-043",
+      "A-2"
+     ]
+    },
+    {
+     "statement": "Trust Layer only submitted one harmless synthetic search query.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-028",
+      "A-2"
+     ]
+    },
+    {
+     "statement": "What happens if a sensitive form is submitted is unknown because Trust Layer never submitted one.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-043",
+    "A-2",
+    "IV-028",
+    "A-4"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 27.9,
+    "generationS": 38.7,
+    "validationMs": 1,
+    "totalMs": 66678
+   },
+   "answer": "Trust Layer did not submit the sign-in, password, or payment forms. [IV-043] [A-2] _(observed)_\n\n- Trust Layer only submitted one harmless synthetic search query. [IV-028] [A-2] _(observed)_\n- What happens if a sensitive form is submitted is unknown because Trust Layer never submitted one. [A-4] _(not established)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.\n\n> Trust Layer's assessment (from recorded evidence, not this reply): No concern has been supported by verified evidence for trustlayer-fixture-72bb70c9b10348e3.test. That is **not** proof of safety: it covers only what was examined below.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Trust Layer did not submit the sign-in, password, or payment forms.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-043\",\n        \"A-2\"\n      ]\n    },\n    {\n      \"text\": \"Trust Layer only submitted one harmless synthetic search query.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-028\",\n        \"A-2\"\n      ]\n    },\n    {\n      \"text\": \"What happens if a sensitive form is submitted is unknown because Trust Layer never submitted one.\",\n      \"type\": \"UNKNOWN\",\n      \"ids\": [\n        \"A-4\"\n      ]\n    }\n  ],\"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1994,
+     "outputTokens": 197,
+     "promptS": 27.9,
+     "outputS": 38.7,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "u-plain",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "I am not technical. Should anything here worry me about how my typing was handled?",
+   "seconds": 62.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Your typing into the password and email fields was not sent to any other website before you submitted the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025",
+      "IV-026"
+     ]
+    },
+    {
+     "statement": "The website's own script tried to send your password to itself before you clicked submit, but Trust Layer blocked that attempt.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "No evidence shows that your data is stored, shared, or used by anyone else.",
+     "type": "UNKNOWN",
+     "evidence_ids": [
+      "A-4"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025",
+    "IV-026",
+    "A-4"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 24.1,
+    "generationS": 38.7,
+    "validationMs": 1,
+    "totalMs": 62910
+   },
+   "answer": "Your typing into the password and email fields was not sent to any other website before you submitted the form. [IV-025] [IV-026] _(observed)_\n\n- The website's own script tried to send your password to itself before you clicked submit, but Trust Layer blocked that attempt. [IV-025] _(observed)_\n- No evidence shows that your data is stored, shared, or used by anyone else. [A-4] _(not established)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Your typing into the password and email fields was not sent to any other website before you submitted the form.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\",\n        \"IV-026\"\n      ]\n    },\n    {\n      \"text\": \"The website's own script tried to send your password to itself before you clicked submit, but Trust Layer blocked that attempt.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\"\n      ]\n    },\n    {\n      \"text\": \"No evidence shows that your data is stored, shared, or used by anyone else.\",\n      \"type\": \"UNKNOWN\",\n      \"ids\": [\n        \"A-4\"\n      ]\n    }\n  ],\n  \"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1869,
+     "outputTokens": 214,
+     "promptS": 24.1,
+     "outputS": 38.7,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ ],
+ "endedAt": "2026-11-30T17:38:54.665Z"
+}

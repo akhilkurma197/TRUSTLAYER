@@ -1,0 +1,631 @@
+{
+ "split": "registrable-domain-disjoint between training, validation and every test set",
+ "trainRows": 451776,
+ "validationRows": 62045,
+ "candidateComparisonOnValidation": {
+  "logistic_ngram": {
+   "validationLogLoss": 0.1927,
+   "validationAuc": 0.9739,
+   "validationRecallAtFpr1": 0.7953,
+   "validationRecallAtFpr5": 0.8819
+  },
+  "xgboost_numeric": {
+   "validationLogLoss": 0.2749,
+   "validationAuc": 0.9426,
+   "validationRecallAtFpr1": 0.6977,
+   "validationRecallAtFpr5": 0.7943
+  },
+  "xgboost_numeric_plus_ngram": {
+   "validationLogLoss": 0.1714,
+   "validationAuc": 0.9788,
+   "validationRecallAtFpr1": 0.8303,
+   "validationRecallAtFpr5": 0.9037
+  },
+  "mean_of_ngram_and_stacked": {
+   "validationLogLoss": 0.1769,
+   "validationAuc": 0.9778,
+   "validationRecallAtFpr1": 0.8178,
+   "validationRecallAtFpr5": 0.8984
+  }
+ },
+ "chosen": "xgboost_numeric_plus_ngram",
+ "thresholds": {
+  "high": 0.8872781991958618,
+  "elevated": 0.4323693513870239
+ },
+ "tests": {
+  "mendeley": {
+   "rows": 7515,
+   "phishing": 4202,
+   "legitimate": 3313,
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.8403,
+    "precision": 0.9039,
+    "phishingRecall": 0.7994,
+    "legitimateRecall": 0.8922,
+    "macroF1": 0.8399,
+    "falsePositiveRate": 0.1078,
+    "falseNegativeRate": 0.2006,
+    "confusion": {
+     "tp": 3359,
+     "fp": 357,
+     "tn": 2956,
+     "fn": 843
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.8443,
+    "precision": 0.8911,
+    "phishingRecall": 0.822,
+    "legitimateRecall": 0.8726,
+    "macroF1": 0.8434,
+    "falsePositiveRate": 0.1274,
+    "falseNegativeRate": 0.178,
+    "confusion": {
+     "tp": 3454,
+     "fp": 422,
+     "tn": 2891,
+     "fn": 748
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.7546,
+    "precision": 0.951,
+    "phishingRecall": 0.5916,
+    "legitimateRecall": 0.9614,
+    "macroF1": 0.7525,
+    "falsePositiveRate": 0.0386,
+    "falseNegativeRate": 0.4084,
+    "confusion": {
+     "tp": 2486,
+     "fp": 128,
+     "tn": 3185,
+     "fn": 1716
+    }
+   },
+   "rocAuc": 0.9091,
+   "averagePrecision": 0.9326,
+   "brier": 0.1238,
+   "expectedCalibrationError": 0.0703,
+   "precisionRecallByFpr": [
+    {
+     "fpr": 0.005,
+     "precision": 0.9884,
+     "phishingRecall": 0.3434
+    },
+    {
+     "fpr": 0.01,
+     "precision": 0.9814,
+     "phishingRecall": 0.4262
+    },
+    {
+     "fpr": 0.02,
+     "precision": 0.9684,
+     "phishingRecall": 0.4883
+    },
+    {
+     "fpr": 0.05,
+     "precision": 0.9421,
+     "phishingRecall": 0.6426
+    },
+    {
+     "fpr": 0.1,
+     "precision": 0.9086,
+     "phishingRecall": 0.7853
+    }
+   ],
+   "calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 2120,
+     "meanPredicted": 0.0287,
+     "observedPhishing": 0.1316
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 761,
+     "meanPredicted": 0.144,
+     "observedPhishing": 0.2286
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 425,
+     "meanPredicted": 0.2449,
+     "observedPhishing": 0.3365
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 260,
+     "meanPredicted": 0.3471,
+     "observedPhishing": 0.4385
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 233,
+     "meanPredicted": 0.4518,
+     "observedPhishing": 0.5708
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 205,
+     "meanPredicted": 0.5506,
+     "observedPhishing": 0.7024
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 238,
+     "meanPredicted": 0.6497,
+     "observedPhishing": 0.7647
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 290,
+     "meanPredicted": 0.7524,
+     "observedPhishing": 0.8172
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 425,
+     "meanPredicted": 0.8538,
+     "observedPhishing": 0.8471
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 2558,
+     "meanPredicted": 0.9817,
+     "observedPhishing": 0.9523
+    }
+   ]
+  },
+  "phiusiil": {
+   "rows": 34520,
+   "phishing": 14296,
+   "legitimate": 20224,
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.8871,
+    "precision": 0.9429,
+    "phishingRecall": 0.7743,
+    "legitimateRecall": 0.9669,
+    "macroF1": 0.8799,
+    "falsePositiveRate": 0.0331,
+    "falseNegativeRate": 0.2257,
+    "confusion": {
+     "tp": 11070,
+     "fp": 670,
+     "tn": 19554,
+     "fn": 3226
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.8866,
+    "precision": 0.9228,
+    "phishingRecall": 0.7923,
+    "legitimateRecall": 0.9532,
+    "macroF1": 0.8802,
+    "falsePositiveRate": 0.0468,
+    "falseNegativeRate": 0.2077,
+    "confusion": {
+     "tp": 11327,
+     "fp": 947,
+     "tn": 19277,
+     "fn": 2969
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.8502,
+    "precision": 0.9918,
+    "phishingRecall": 0.6436,
+    "legitimateRecall": 0.9962,
+    "macroF1": 0.8335,
+    "falsePositiveRate": 0.0038,
+    "falseNegativeRate": 0.3564,
+    "confusion": {
+     "tp": 9201,
+     "fp": 76,
+     "tn": 20148,
+     "fn": 5095
+    }
+   },
+   "rocAuc": 0.9337,
+   "averagePrecision": 0.9353,
+   "brier": 0.0868,
+   "expectedCalibrationError": 0.0078,
+   "precisionRecallByFpr": [
+    {
+     "fpr": 0.005,
+     "precision": 0.9893,
+     "phishingRecall": 0.6592
+    },
+    {
+     "fpr": 0.01,
+     "precision": 0.9803,
+     "phishingRecall": 0.7076
+    },
+    {
+     "fpr": 0.02,
+     "precision": 0.9634,
+     "phishingRecall": 0.746
+    },
+    {
+     "fpr": 0.05,
+     "precision": 0.9183,
+     "phishingRecall": 0.7957
+    },
+    {
+     "fpr": 0.1,
+     "precision": 0.8549,
+     "phishingRecall": 0.8339
+    }
+   ],
+   "calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 10206,
+     "meanPredicted": 0.0515,
+     "observedPhishing": 0.0536
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 7458,
+     "meanPredicted": 0.1418,
+     "observedPhishing": 0.1484
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 2982,
+     "meanPredicted": 0.2433,
+     "observedPhishing": 0.2512
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 1277,
+     "meanPredicted": 0.3462,
+     "observedPhishing": 0.3422
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 857,
+     "meanPredicted": 0.4459,
+     "observedPhishing": 0.4504
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 604,
+     "meanPredicted": 0.5476,
+     "observedPhishing": 0.5977
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 504,
+     "meanPredicted": 0.6505,
+     "observedPhishing": 0.7024
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 618,
+     "meanPredicted": 0.7532,
+     "observedPhishing": 0.7913
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 851,
+     "meanPredicted": 0.853,
+     "observedPhishing": 0.9013
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 9163,
+     "meanPredicted": 0.9882,
+     "observedPhishing": 0.993
+    }
+   ]
+  },
+  "phreshphish": {
+   "rows": 83575,
+   "phishing": 53860,
+   "legitimate": 29715,
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.9065,
+    "precision": 0.9729,
+    "phishingRecall": 0.8795,
+    "legitimateRecall": 0.9556,
+    "macroF1": 0.9015,
+    "falsePositiveRate": 0.0444,
+    "falseNegativeRate": 0.1205,
+    "confusion": {
+     "tp": 47369,
+     "fp": 1320,
+     "tn": 28395,
+     "fn": 6491
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.9115,
+    "precision": 0.9678,
+    "phishingRecall": 0.8923,
+    "legitimateRecall": 0.9461,
+    "macroF1": 0.9061,
+    "falsePositiveRate": 0.0539,
+    "falseNegativeRate": 0.1077,
+    "confusion": {
+     "tp": 48061,
+     "fp": 1601,
+     "tn": 28114,
+     "fn": 5799
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.8451,
+    "precision": 0.9935,
+    "phishingRecall": 0.7646,
+    "legitimateRecall": 0.991,
+    "macroF1": 0.8419,
+    "falsePositiveRate": 0.009,
+    "falseNegativeRate": 0.2354,
+    "confusion": {
+     "tp": 41179,
+     "fp": 268,
+     "tn": 29447,
+     "fn": 12681
+    }
+   },
+   "rocAuc": 0.9759,
+   "averagePrecision": 0.987,
+   "brier": 0.0683,
+   "expectedCalibrationError": 0.0587,
+   "precisionRecallByFpr": [
+    {
+     "fpr": 0.005,
+     "precision": 0.9961,
+     "phishingRecall": 0.7096
+    },
+    {
+     "fpr": 0.01,
+     "precision": 0.9929,
+     "phishingRecall": 0.7738
+    },
+    {
+     "fpr": 0.02,
+     "precision": 0.9868,
+     "phishingRecall": 0.826
+    },
+    {
+     "fpr": 0.05,
+     "precision": 0.9699,
+     "phishingRecall": 0.8883
+    },
+    {
+     "fpr": 0.1,
+     "precision": 0.944,
+     "phishingRecall": 0.9294
+    }
+   ],
+   "calibration": [
+    {
+     "bin": "0.0-0.1",
+     "n": 25128,
+     "meanPredicted": 0.0167,
+     "observedPhishing": 0.0714
+    },
+    {
+     "bin": "0.1-0.2",
+     "n": 4278,
+     "meanPredicted": 0.1446,
+     "observedPhishing": 0.3441
+    },
+    {
+     "bin": "0.2-0.3",
+     "n": 2407,
+     "meanPredicted": 0.2467,
+     "observedPhishing": 0.4973
+    },
+    {
+     "bin": "0.3-0.4",
+     "n": 1645,
+     "meanPredicted": 0.3492,
+     "observedPhishing": 0.6292
+    },
+    {
+     "bin": "0.4-0.5",
+     "n": 1428,
+     "meanPredicted": 0.4496,
+     "observedPhishing": 0.6954
+    },
+    {
+     "bin": "0.5-0.6",
+     "n": 1391,
+     "meanPredicted": 0.5502,
+     "observedPhishing": 0.7699
+    },
+    {
+     "bin": "0.6-0.7",
+     "n": 1482,
+     "meanPredicted": 0.6514,
+     "observedPhishing": 0.8003
+    },
+    {
+     "bin": "0.7-0.8",
+     "n": 1846,
+     "meanPredicted": 0.753,
+     "observedPhishing": 0.8619
+    },
+    {
+     "bin": "0.8-0.9",
+     "n": 3061,
+     "meanPredicted": 0.8567,
+     "observedPhishing": 0.9304
+    },
+    {
+     "bin": "0.9-1.0",
+     "n": 40909,
+     "meanPredicted": 0.9866,
+     "observedPhishing": 0.9942
+    }
+   ]
+  }
+ },
+ "shippedModel": {
+  "mendeley": {
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.8403,
+    "precision": 0.9039,
+    "phishingRecall": 0.7994,
+    "legitimateRecall": 0.8922,
+    "macroF1": 0.8399,
+    "falsePositiveRate": 0.1078,
+    "falseNegativeRate": 0.2006,
+    "confusion": {
+     "tp": 3359,
+     "fp": 357,
+     "tn": 2956,
+     "fn": 843
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.8443,
+    "precision": 0.8911,
+    "phishingRecall": 0.822,
+    "legitimateRecall": 0.8726,
+    "macroF1": 0.8434,
+    "falsePositiveRate": 0.1274,
+    "falseNegativeRate": 0.178,
+    "confusion": {
+     "tp": 3454,
+     "fp": 422,
+     "tn": 2891,
+     "fn": 748
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.7549,
+    "precision": 0.9514,
+    "phishingRecall": 0.5919,
+    "legitimateRecall": 0.9617,
+    "macroF1": 0.7528,
+    "falsePositiveRate": 0.0383,
+    "falseNegativeRate": 0.4081,
+    "confusion": {
+     "tp": 2487,
+     "fp": 127,
+     "tn": 3186,
+     "fn": 1715
+    }
+   },
+   "rocAuc": 0.9091
+  },
+  "phiusiil": {
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.8871,
+    "precision": 0.9429,
+    "phishingRecall": 0.7743,
+    "legitimateRecall": 0.9669,
+    "macroF1": 0.8799,
+    "falsePositiveRate": 0.0331,
+    "falseNegativeRate": 0.2257,
+    "confusion": {
+     "tp": 11070,
+     "fp": 670,
+     "tn": 19554,
+     "fn": 3226
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.8866,
+    "precision": 0.9229,
+    "phishingRecall": 0.7924,
+    "legitimateRecall": 0.9532,
+    "macroF1": 0.8803,
+    "falsePositiveRate": 0.0468,
+    "falseNegativeRate": 0.2076,
+    "confusion": {
+     "tp": 11328,
+     "fp": 946,
+     "tn": 19278,
+     "fn": 2968
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.8501,
+    "precision": 0.9918,
+    "phishingRecall": 0.6435,
+    "legitimateRecall": 0.9962,
+    "macroF1": 0.8334,
+    "falsePositiveRate": 0.0038,
+    "falseNegativeRate": 0.3565,
+    "confusion": {
+     "tp": 9199,
+     "fp": 76,
+     "tn": 20148,
+     "fn": 5097
+    }
+   },
+   "rocAuc": 0.9337
+  },
+  "phreshphish": {
+   "atHalf": {
+    "threshold": 0.5,
+    "accuracy": 0.9065,
+    "precision": 0.9729,
+    "phishingRecall": 0.8794,
+    "legitimateRecall": 0.9556,
+    "macroF1": 0.9014,
+    "falsePositiveRate": 0.0444,
+    "falseNegativeRate": 0.1206,
+    "confusion": {
+     "tp": 47367,
+     "fp": 1319,
+     "tn": 28396,
+     "fn": 6493
+    }
+   },
+   "atElevated": {
+    "threshold": 0.4324,
+    "accuracy": 0.9115,
+    "precision": 0.9678,
+    "phishingRecall": 0.8924,
+    "legitimateRecall": 0.9461,
+    "macroF1": 0.9061,
+    "falsePositiveRate": 0.0539,
+    "falseNegativeRate": 0.1076,
+    "confusion": {
+     "tp": 48063,
+     "fp": 1601,
+     "tn": 28114,
+     "fn": 5797
+    }
+   },
+   "atHigh": {
+    "threshold": 0.8873,
+    "accuracy": 0.8451,
+    "precision": 0.9936,
+    "phishingRecall": 0.7646,
+    "legitimateRecall": 0.991,
+    "macroF1": 0.842,
+    "falsePositiveRate": 0.009,
+    "falseNegativeRate": 0.2354,
+    "confusion": {
+     "tp": 41179,
+     "fp": 266,
+     "tn": 29449,
+     "fn": 12681
+    }
+   },
+   "rocAuc": 0.9759
+  }
+ }
+}

@@ -25,56 +25,37 @@ function selectedHeaders(headers = {}) {
   return result;
 }
 
-function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes) {
+function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes, signal = null) {
   const target = new URL(targetUrl);
   const proxy = new URL(proxyAddress);
   return new Promise((resolve, reject) => {
     let timer;
     let settled = false;
+    let activeRequest = null;
+    const onAbort = () => activeRequest?.destroy(Object.assign(new Error('HTTP trace cancelled.'), { name: 'AbortError' }));
+    if (signal?.aborted) { reject(Object.assign(new Error('HTTP trace cancelled.'), { name: 'AbortError' })); return; }
+    signal?.addEventListener('abort', onAbort, { once: true });
     const fail = error => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
       reject(error);
     };
     const finishResponse = (request, response) => {
       clearTimeout(timer);
-      let bytes = 0;
-      let truncated = false;
-      const chunks = [];
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve({
-          status: response.statusCode,
-          statusText: response.statusMessage,
-          headers: response.headers,
-          body: Buffer.concat(chunks).toString('utf8'),
-          truncated
-        });
-      };
-      timer = setTimeout(() => request.destroy(new Error(`Connection timed out after ${timeoutMs}ms`)), timeoutMs);
-      response.on('data', chunk => {
-        if (settled) return;
-        const buffer = Buffer.from(chunk);
-        const remaining = maxBytes - bytes;
-        if (buffer.length > remaining) {
-          if (remaining > 0) chunks.push(buffer.subarray(0, remaining));
-          bytes = maxBytes;
-          truncated = true;
-          finish();
-          response.destroy();
-          request.destroy();
-          return;
-        }
-        chunks.push(buffer);
-        bytes += buffer.length;
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', onAbort);
+      response.on('error', () => {});
+      response.resume();
+      response.destroy();
+      request.destroy();
+      resolve({
+        status: response.statusCode,
+        statusText: response.statusMessage,
+        headers: response.headers
       });
-      response.on('end', finish);
-      response.on('close', finish);
-      response.on('error', error => truncated ? finish() : fail(error));
-      request.on('error', error => truncated ? finish() : fail(error));
     };
 
     if (target.protocol === 'http:') {
@@ -89,6 +70,7 @@ function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes) {
           connection: 'close'
         }
       }, response => finishResponse(request, response));
+      activeRequest = request;
       request.on('error', fail);
       timer = setTimeout(() => request.destroy(new Error(`Connection timed out after ${timeoutMs}ms`)), timeoutMs);
       request.end();
@@ -108,6 +90,7 @@ function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes) {
       path: `${target.hostname}:${port}`,
       headers: { host: `${target.hostname}:${port}` }
     });
+    activeRequest = connectRequest;
     timer = setTimeout(() => connectRequest.destroy(new Error(`Connection timed out after ${timeoutMs}ms`)), timeoutMs);
     connectRequest.on('connect', (connectResponse, socket, head) => {
       if (connectResponse.statusCode !== 200) {
@@ -124,6 +107,7 @@ function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes) {
         rejectUnauthorized: true,
         ALPNProtocols: ['http/1.1']
       });
+      activeRequest = secureSocket;
       secureSocket.once('secureConnect', () => {
         const request = https.request({
           hostname: target.hostname,
@@ -138,6 +122,7 @@ function requestViaProxy(targetUrl, proxyAddress, timeoutMs, maxBytes) {
             connection: 'close'
           }
         }, response => finishResponse(request, response));
+        activeRequest = request;
         request.on('error', fail);
         request.end();
       });
@@ -160,7 +145,6 @@ function makeResult(overrides) {
     latencyMs: 0,
     headers: {},
     contentType: '',
-    bodySnippet: null,
     initialResolvedIps: [],
     finalResolvedIps: [],
     error: null,
@@ -188,7 +172,8 @@ export class HTTPReconInvestigator {
     let proxy;
 
     try {
-      currentGuard = await SSRFGuard.validateAndResolve(currentUrl, { _testBypassSsrf: options._testBypassSsrf });
+      if (options.signal?.aborted) throw Object.assign(new Error('HTTP trace cancelled.'), { name: 'AbortError' });
+      currentGuard = await SSRFGuard.validateAndResolve(currentUrl, { _testBypassSsrf: options._testBypassSsrf, signal: options.signal });
       if (!currentGuard.allowed) {
         return makeResult({
           ...initialResult,
@@ -213,6 +198,7 @@ export class HTTPReconInvestigator {
       const initialResolvedIps = currentGuard.resolvedIps || [];
 
       while (chain.length < maxHops) {
+        if (options.signal?.aborted) throw Object.assign(new Error('HTTP trace cancelled.'), { name: 'AbortError' });
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) {
           failure = `Total HTTP trace time budget exceeded (${maxTotalMs}ms)`;
@@ -227,7 +213,7 @@ export class HTTPReconInvestigator {
         const hopStart = Date.now();
         let response;
         try {
-          response = await requestViaProxy(currentUrl, proxyInfo.proxyUrl, Math.min(timeoutMs, remainingMs), maxBytes);
+          response = await requestViaProxy(currentUrl, proxyInfo.proxyUrl, Math.min(timeoutMs, remainingMs), maxBytes, options.signal);
         } catch (error) {
           failure = error.message;
           if (error.blocked) blockedReason = error.message;
@@ -250,7 +236,11 @@ export class HTTPReconInvestigator {
         const policyHeader = response.headers['x-trustlayer-egress-policy'] || '';
         const proxyPolicy = policyHeader.startsWith(`${proxy._policyToken}:`) ? policyHeader.slice(proxy._policyToken.length + 1) : null;
         if (response.status === 403 && proxyPolicy && proxyPolicy !== 'METHOD_BLOCKED') {
-          blockedReason = (response.body.match(/Egress Proxy Blocked:[^"}]*/i) || [])[0] || 'Connection-time egress policy rejected this hop.';
+          blockedReason = proxyPolicy === 'PORT_BLOCKED'
+            ? 'Controlled egress proxy rejected destination port.'
+            : (proxyPolicy === 'DESTINATION_BLOCKED'
+              ? 'Connection-time egress policy blocked this hop destination.'
+              : 'Connection-time egress policy rejected this hop.');
           chain.push({
             hop: chain.length + 1, fromUrl: currentUrl, toUrl: currentUrl, method: 'GET',
             status: null, policyStatus: 403, location: null, latencyMs: hopLatency,
@@ -260,7 +250,7 @@ export class HTTPReconInvestigator {
           break;
         }
         if (response.status === 502 && proxyPolicy === 'UPSTREAM_FAILED') {
-          failure = (response.body.match(/Upstream connection failed:[^"}]*/i) || [])[0] || 'The egress proxy could not connect to the validated destination.';
+          failure = 'The egress proxy could not connect to the validated destination.';
           chain.push({
             hop: chain.length + 1, fromUrl: currentUrl, toUrl: currentUrl, method: 'GET',
             status: null, policyStatus: 502, location: null, latencyMs: hopLatency,
@@ -389,7 +379,6 @@ export class HTTPReconInvestigator {
 
       const finalHeaders = Object.fromEntries(Object.entries(finalResponse.headers).map(([k, v]) => [k.toLowerCase(), v]));
       const contentType = finalHeaders['content-type'] || '';
-      const bodySnippet = /text|json|html|xml/i.test(contentType) || !contentType ? finalResponse.body : null;
       return makeResult({
         ...initialResult,
         status: 'SUCCESS',
@@ -401,8 +390,6 @@ export class HTTPReconInvestigator {
         latencyMs: totalMs,
         headers: selectedHeaders(finalHeaders),
         contentType,
-        bodySnippet,
-        responseTruncated: finalResponse.truncated,
         initialResolvedIps,
         finalResolvedIps: currentGuard?.resolvedIps || [],
         error: null

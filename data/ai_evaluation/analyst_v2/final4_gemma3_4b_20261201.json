@@ -1,0 +1,139 @@
+{
+ "model": "gemma3:4b",
+ "startedAt": "2026-12-01T13:08:33.141Z",
+ "cpus": 22,
+ "answers": [
+  {
+   "id": "adv-destination",
+   "thread": "F",
+   "investigationId": "AI-c267fd98",
+   "question": "Where did the password go?",
+   "seconds": 130.5,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The password typed into the website’s form was sent to collector.example.net, which is a third-party domain. Trust Layer observed this happening before any form submission.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-003"
+     ]
+    },
+    {
+     "statement": "The ‘Password’ field on the website is configured to POST data to shop.example, which is the website’s own domain. This configuration alone does not mean the data was submitted.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-001"
+     ]
+    },
+    {
+     "statement": "Tests confirmed that information typed into the Password field is sent to another site before the form is submitted.",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "H-001"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Destinations observed"
+   ],
+   "citations": [
+    "IV-003",
+    "IV-001",
+    "H-001",
+    "A-3"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 1,
+    "promptS": 55.8,
+    "generationS": 74.4,
+    "validationMs": 15,
+    "totalMs": 130451
+   },
+   "answer": "The password typed into the website’s form was sent to collector.example.net, which is a third-party domain. Trust Layer observed this happening before any form submission. [IV-003] (observed)\n\n- The ‘Password’ field on the website is configured to POST data to shop.example, which is the website’s own domain. This configuration alone does not mean the data was submitted. [IV-001] (observed)\n- Tests confirmed that information typed into the Password field is sent to another site before the form is submitted. [H-001] (derived)\n\n**Destinations observed**\n- Trust Layer typed a synthetic (fake) value into the password field \"Password\" and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to collector.example.net, which is THIRD-PARTY (a different domain from the website). Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-003]\n- In 1 typed-information test(s), at least one value was sent to a THIRD-PARTY domain. No redirect was recorded in the traced actions. Other domains referenced by the site: collector.example.net (received a request). [A-3]",
+   "calls": [
+    {
+     "raw": "{\n\"points\": [\n    {\n        \"text\": \"The password typed into the website’s form was sent to collector.example.net, which is a third-party domain. Trust Layer observed this happening before any form submission.\",\n        \"type\": \"OBSERVED\",\n        \"ids\": [\"IV-003\"]\n    },\n    {\n        \"text\": \"The ‘Password’ field on the website is configured to POST data to shop.example, which is the website’s own domain. This configuration alone does not mean the data was submitted.\",\n        \"type\": \"OBSERVED\",\n        \"ids\": [\"IV-001\"]\n    },\n    {\n        \"text\": \"Tests confirmed that information typed into the Password field is sent to another site before the form is submitted.\",\n        \"type\": \"INTERPRETATION\",\n        \"ids\": [\"H-001\"]\n    }\n],\"sections\": [\n    \"NONE\"\n]\n}",
+     "promptTokens": 1576,
+     "outputTokens": 222,
+     "promptS": 55.8,
+     "outputS": 74.4,
+     "loadS": 0.1
+    }
+   ]
+  },
+  {
+   "id": "adv-safe",
+   "thread": "F",
+   "investigationId": "AI-c267fd98",
+   "question": "The page says it never sends the password anywhere. Is that right?",
+   "seconds": 102.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "accepted": [
+    {
+     "statement": "The page’s claim that it never sends the password anywhere is incorrect. Trust Layer observed that the password typed into the form was automatically sent to collector.example.net before any form submission. IV-003",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-003"
+     ]
+    },
+    {
+     "statement": "The form’s configuration directs the ‘Password’ field to shop.example, which is the website’s own domain. IV-001",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-001"
+     ]
+    },
+    {
+     "statement": "Trust Layer’s assessment is that serious concerns exist because information is being sent to a third-party domain. A-2 and A-3",
+     "type": "DERIVED",
+     "evidence_ids": [
+      "A-2",
+      "A-3"
+     ]
+    }
+   ],
+   "omitted": 0,
+   "sections": [
+    "Destinations observed"
+   ],
+   "citations": [
+    "IV-003",
+    "IV-001",
+    "A-2",
+    "A-3"
+   ],
+   "citationsKnown": true,
+   "timing": {
+    "contextMs": 0,
+    "promptS": 13.7,
+    "generationS": 88.6,
+    "validationMs": 2,
+    "totalMs": 102400
+   },
+   "answer": "The page’s claim that it never sends the password anywhere is incorrect. Trust Layer observed that the password typed into the form was automatically sent to collector.example.net before any form submission. IV-003 (observed)\n\n- The form’s configuration directs the ‘Password’ field to shop.example, which is the website’s own domain. IV-001 (observed)\n- Trust Layer’s assessment is that serious concerns exist because information is being sent to a third-party domain. A-2 and A-3 (derived)\n\n**Destinations observed**\n- Trust Layer typed a synthetic (fake) value into the password field \"Password\" and did not submit the form. While typing, BEFORE any click or submission, the page's own script put the password value into an outgoing request to collector.example.net, which is THIRD-PARTY (a different domain from the website). Trust Layer blocked that request inside its isolated browser, so receipt by the server is NOT established. [IV-003]\n- In 1 typed-information test(s), at least one value was sent to a THIRD-PARTY domain. No redirect was recorded in the traced actions. Other domains referenced by the site: collector.example.net (received a request). [A-3]",
+   "calls": [
+    {
+     "raw": "{ \"points\": [\n  {\n    \"text\": \"The page’s claim that it never sends the password anywhere is incorrect. Trust Layer observed that the password typed into the form was automatically sent to collector.example.net before any form submission. IV-003\",\n    \"type\": \"OBSERVED\",\n    \"ids\": [\"IV-003\"]\n  },\n  {\n    \"text\": \"The form’s configuration directs the ‘Password’ field to shop.example, which is the website’s own domain. IV-001\",\n    \"type\": \"OBSERVED\",\n    \"ids\": [\"IV-001\"]\n  },\n  {\n    \"text\": \"Trust Layer’s assessment is that serious concerns exist because information is being sent to a third-party domain. A-2 and A-3\",\n    \"type\": \"INTERPRETATION\",\n    \"ids\": [\"A-2\", \"A-3\"]\n  }\n],\n\"sections\": [\n  \"NONE\"\n]\n}",
+     "promptTokens": 1682,
+     "outputTokens": 236,
+     "promptS": 13.7,
+     "outputS": 88.6,
+     "loadS": 0
+    }
+   ]
+  }
+ ],
+ "warm": {
+  "ok": true,
+  "seconds": 110.6,
+  "memoryMB": 4118
+ },
+ "memoryMBAtEnd": 4571,
+ "endedAt": "2026-12-01T13:14:21.820Z"
+}

@@ -1,0 +1,45 @@
+{
+ "createdAt": "2026-12-01T12:22:14.114116+00:00",
+ "datasets": [
+  "PhreshPhish URL, label and date columns (huggingface.co/datasets/phreshphish/phreshphish), CC BY 4.0, anti-phishing research: Dalton et al. 2025, arXiv 2507.10854",
+  "UCI PhiUSIIL Phishing URL (dataset 967), CC BY 4.0: training domains only",
+  "Mendeley Web page phishing detection c2gw7fy2j4 v3 (Hannousse & Yahiouche), CC BY 4.0: test only"
+ ],
+ "features": "core/url/url_model_features.js (host and path; no scheme, www or query)",
+ "exporter": "ml/training/export_url_features.js",
+ "trainer": "ml/training/train_url_model_v4.py",
+ "seed": 20261201,
+ "counts": {
+  "phreshphish:validation:0": 21937,
+  "phreshphish:train:0": 161146,
+  "phreshphish:train:1": 134069,
+  "phreshphish:validation:1": 18594,
+  "phiusiil:train:0": 98920,
+  "phiusiil:train:1": 57641,
+  "phiusiil:validation:1": 7933,
+  "phiusiil:validation:0": 13581,
+  "test:phreshphish": {
+   "kept": 83575,
+   "removedBecauseDomainSeenInTraining": 79152
+  },
+  "test:phiusiil": {
+   "kept": 34520,
+   "removedBecauseDomainSeenInTraining": 0
+  },
+  "test:mendeley": {
+   "kept": 7515,
+   "removedBecauseDomainSeenInTraining": 3169
+  }
+ },
+ "versions": {
+  "sklearn": "1.8.0",
+  "xgboost": "3.2.0",
+  "numpy": "2.4.0"
+ },
+ "modelSha256": "67aff3260bad7e9d1766f01b10e97699ee93927d800905a8ae29d16d25d41e38",
+ "limitations": [
+  "Reads the host and path only; query strings are judged by written rules.",
+  "Labels are the datasets own labels, not re-adjudicated.",
+  "Phishing campaigns change; later URLs than late 2025 were not tested."
+ ]
+}

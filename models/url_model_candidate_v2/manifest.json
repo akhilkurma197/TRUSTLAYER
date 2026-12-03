@@ -1,0 +1,13 @@
+{
+  "artifactVersion": "url-model-candidate-v2.0.0",
+  "createdAt": "2026-11-07T07:29:00.713Z",
+  "files": {
+    "candidate_model.json": "b5a1bb27c811c6e6876b485e658ddd2d36e8bd532be09cba2360b49841809f00",
+    "feature_schema.json": "1103f77a700e0cf09e2e2a0aa116c0b47083f768b5744abaaf9ed13c1f193a1a",
+    "training_config.json": "df0c88ef773d7dd3802130417a541aea74ab0ffb1254610b338ab6275ff3c206",
+    "provenance.json": "768ca2d3dab172629b24d4774173e4831cf27ec8ec677095e5f9a54873ec8d47",
+    "evaluation.json": "320c3119ed9b363b325c528ac5513784dbe19f325cf60c8cf191521bedc67c6c"
+  },
+  "featureSchemaSha256": "1103f77a700e0cf09e2e2a0aa116c0b47083f768b5744abaaf9ed13c1f193a1a",
+  "modelFile": "candidate_model.json"
+}

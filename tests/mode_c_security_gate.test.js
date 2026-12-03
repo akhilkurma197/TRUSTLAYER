@@ -97,11 +97,12 @@ describe('Mode C Security Gate — Container Prerequisite & Insecure Fallback Pr
   it('reports 401 and 403 worker responses as blocked inspections', () => {
     const workerCode = fs.readFileSync(path.join(rootDir, 'worker', 'browser_worker.js'), 'utf8');
     const controllerCode = fs.readFileSync(path.join(rootDir, 'core', 'investigators', 'live_job_controller.js'), 'utf8');
-    assert.match(workerCode, /classifyWorkerResultStatus\(httpStatus, renderedData\.domNodes\)/);
+    assert.match(workerCode, /classifyWorkerResultStatus\(httpStatus, renderedData\.domNodes, renderStatus\)/);
     assert.equal(classifyWorkerResultStatus(401, 12), 'BLOCKED');
     assert.equal(classifyWorkerResultStatus(403, 12), 'BLOCKED');
     assert.equal(classifyWorkerResultStatus(200, 12), 'SUCCESS');
     assert.equal(classifyWorkerResultStatus(503, 12), 'HTTP_ERROR');
+    assert.equal(classifyWorkerResultStatus(200, 12, 'RENDER_PARTIAL'), 'PARTIAL');
     assert.match(workerCode, /HTTP_SERVER_ERROR/);
     assert.match(controllerCode, /readyStatus === 'BLOCKED' \? JOB_STATUS\.BLOCKED/);
     assert.match(controllerCode, /readyStatus === 'HTTP_ERROR' \? JOB_STATUS\.HTTP_ERROR/);

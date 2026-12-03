@@ -49,6 +49,13 @@ test('Investigation Console offers interactive opt-in before case creation and a
     await page.locator('#btn-hdr-mode-c').click();
     assert.equal(await page.locator('#mode-c-interactive-upgrade-note').isVisible(), true,
       'existing-case authorization explains that interactive mode cannot be added');
+    // One click chooses the interactive browser for the same link: straight to its consent, with nothing to retype.
+    await page.locator('#mode-c-quick-interactive').click();
+    assert.equal(await page.locator('#mode-c-interactive-consent-summary').isVisible(), true);
+    assert.equal(await page.locator('#modal-target-url').textContent(), 'https://existing-case.invalid/');
+    assert.equal(await page.locator('#intake-modal').isVisible(), false);
+    await page.evaluate(() => closeModeCConsentModal());
+    await page.locator('#btn-hdr-mode-c').click();
     await page.locator('#mode-c-new-interactive-case').click();
     assert.equal(await page.locator('#mode-c-consent-modal').isVisible(), false);
     assert.equal(await page.locator('#intake-modal').isVisible(), true);

@@ -22,16 +22,83 @@ import { hasVisibleTextChangeAfter, latestVisibleTextState } from './helpers/fix
 import { fixtureCredentialMarker, summarizeFixtureCredentialObservations } from './helpers/fixture_credential_marker.js';
 import { isExpectedCancelledEventStreamAbort } from './helpers/expected_sse_abort.js';
 import { classifyConsoleError, isExpectedCaseCreationAuthChallenge, isExpectedUnsafeInteractiveRejection } from './helpers/console_error_classification.js';
+import { fixtureImageDisposition, fixtureWorkerBuildFingerprint,
+  fixtureWorkerImageTag, isDockerNotFoundError, isDockerResourceId, removeDockerResourceIfOwned } from '../core/investigators/docker_resource_ownership.js';
 import { DNSReconInvestigator } from '../core/investigators/dns_recon.js';
 
 const enabled = process.env.TRUSTLAYER_DOCKER_INTERACTIVE_FIXTURE === '1';
-const testTimeoutMs = 360_000;
+const testTimeoutMs = 600_000;
 const fixturePort = 8080;
 const screenshotRoot = path.resolve('data', 'screenshots');
 
 function docker(args, timeout = 30_000) {
   return execFileSync('docker', args, { encoding: 'utf8', timeout, maxBuffer: 4 * 1024 * 1024,
     windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+function directoryBuildInputs(root, relative = '') {
+  const absolute = path.resolve(root, relative);
+  return fs.readdirSync(absolute, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap(entry => {
+    const child = path.join(relative, entry.name);
+    if (entry.isDirectory()) return directoryBuildInputs(root, child);
+    if (!entry.isFile()) return [];
+    return [{ path: child.replaceAll('\\', '/'), content: fs.readFileSync(path.resolve(root, child)) }];
+  });
+}
+
+function ensureFixtureWorkerImage(runOwnerId) {
+  const baseImageId = docker(['image', 'inspect', 'trustlayer-worker:latest', '--format={{.Id}}']);
+  const builderIdentity = docker(['info', '--format={{.ServerVersion}}|{{.OSType}}/{{.Architecture}}']);
+  const inputs = [
+    { path: '.dockerignore', content: fs.readFileSync('.dockerignore') },
+    ...directoryBuildInputs('.', 'core'),
+    ...directoryBuildInputs('.', 'worker'),
+    { path: 'worker/Dockerfile.local-fixture-test', content: fs.readFileSync('worker/Dockerfile.local-fixture-test') }
+  ];
+  const fingerprint = fixtureWorkerBuildFingerprint({ baseImageId, builderIdentity, inputs });
+  const imageTag = fixtureWorkerImageTag(fingerprint, runOwnerId);
+  let existingFingerprint = null;
+  try {
+    existingFingerprint = docker(['image', 'inspect', imageTag,
+      '--format={{index .Config.Labels "trustlayer.fixture-build-fingerprint"}}']);
+  } catch (error) {
+    if (!isDockerNotFoundError(error)) throw new Error('Could not safely inspect the uniquely tagged fixture worker image.');
+  }
+  const disposition = fixtureImageDisposition(existingFingerprint, fingerprint);
+  if (disposition === 'TAG_FINGERPRINT_MISMATCH') {
+    throw new Error('Fixture image tag fingerprint mismatch; existing image was left untouched.');
+  }
+  if (disposition === 'INVALID_FINGERPRINT') throw new Error('Fixture image build fingerprint is invalid.');
+  if (disposition === 'BUILD_MISSING_TAG') {
+    docker(['build', '--network=none', `--label=trustlayer.fixture-build-fingerprint=${fingerprint}`,
+      '-t', imageTag, '-f', 'worker/Dockerfile.local-fixture-test', '.'], 120_000);
+    const builtFingerprint = docker(['image', 'inspect', imageTag,
+      '--format={{index .Config.Labels "trustlayer.fixture-build-fingerprint"}}']);
+    if (builtFingerprint !== fingerprint) throw new Error('Fixture worker image build identity did not match its inputs.');
+  }
+  return { imageTag, fingerprint };
+}
+
+function removeOwnedDockerResource({ kind, name, createdId, ownerMarker }) {
+  const inspectArgs = kind === 'container' ? ['inspect'] : ['network', 'inspect'];
+  const removeArgs = kind === 'container' ? ['rm', '-f'] : ['network', 'rm'];
+  return removeDockerResourceIfOwned({
+    lookup: isDockerResourceId(createdId) ? createdId : name,
+    createdId: isDockerResourceId(createdId) ? createdId : null,
+    expectedMarker: ownerMarker,
+    inspect: async target => {
+      const markerPath = kind === 'container' ? '.Config.Labels' : '.Labels';
+      const output = docker([...inspectArgs, target,
+        `--format={{.Id}}|{{index ${markerPath} "trustlayer.test-run-id"}}`]);
+      const [id, marker] = output.split('|');
+      return { id, marker };
+    },
+    remove: id => docker([...removeArgs, id]),
+    verifyAbsent: async id => {
+      try { docker([...inspectArgs, id, '--format={{.Id}}']); return false; }
+      catch (error) { if (isDockerNotFoundError(error)) return true; throw error; }
+    }
+  });
 }
 
 function redactFixtureLog(value) {
@@ -150,18 +217,26 @@ body{margin:0;min-height:1800px}#state{position:fixed;left:50px;top:40px}#change
 #updates-label{position:fixed;left:50px;top:220px}#region-north-label{position:fixed;left:50px;top:260px}#region-south-label{position:fixed;left:150px;top:260px}#choice-label{position:fixed;left:50px;top:300px}#choice{position:fixed;left:50px;top:325px}
 #disclosure{position:fixed;left:50px;top:380px}#tab-one{position:fixed;left:50px;top:455px}#tab-two{position:fixed;left:150px;top:455px}#tab-state{position:fixed;left:50px;top:500px}
 #same-page-link{position:fixed;left:50px;top:550px}#fixture-two-link{position:fixed;left:50px;top:585px}#unsafe-link{position:fixed;left:50px;top:620px}
+#information-link{position:fixed;left:50px;top:660px}#logout-link{position:fixed;left:50px;top:695px}#download-link{position:fixed;left:50px;top:730px}#external-link{position:fixed;left:50px;top:765px}
+#blocked-request-trigger{position:fixed;left:50px;top:700px}
 </style></head>
-<body><h1>Local interactive fixture</h1><p id="state">State: ready</p>
-<button id="change" type="button" onclick="document.getElementById('state').textContent='State: changed for local test';">Change state</button>
+<body><h1>We only need your email address to provide this service. We never ask for passwords.</h1>
+<form id="claim-form" action="/submit" method="post"><label for="claim-email">Email address</label><input id="claim-email" name="email" type="email">
+<label for="claim-password">Password</label><input id="claim-password" name="password" type="password" value="fixture-password-value-DO_NOT_EXPOSE"><button type="submit">Sign in</button></form>
+<h2>Your information is sent only to claims.example.test.</h2>
+<h2>Local interactive fixture</h2><p id="state">State: ready</p>
+<button id="change" type="button" onclick="document.getElementById('state').textContent='State: changed for local test';"><span>Change state</span></button>
+<button id="blocked-request-trigger" type="button" onclick="fetch('/telemetry-blocked',{method:'POST',body:'synthetic fixture payload'}).catch(()=>{});">Trigger blocked local request</button>
 <label for="note">Local note</label><input id="note" type="text" autocomplete="off" oninput="document.getElementById('state').textContent='State: text entered for local test';">
 <label id="updates-label"><input id="updates" type="checkbox" name="updates"> Receive local updates</label>
 <label id="region-north-label"><input id="region-north" type="radio" name="region" value="north"> North</label><label id="region-south-label"><input id="region-south" type="radio" name="region" value="south"> South</label>
 <label id="choice-label" for="choice">Local choice</label><select id="choice" name="choice" aria-label="Local choice" onchange="document.getElementById('state').textContent='State: choice '+this.value"><option value="one">One</option><option value="two">Two</option></select>
 <details id="disclosure"><summary>Expand local details</summary><p>Expanded fixture details</p></details>
 <div role="tablist" aria-label="Local fixture tabs"><button id="tab-one" type="button" role="tab" aria-selected="true" tabindex="0" onclick="document.getElementById('tab-state').textContent='Tab one selected'" onkeydown="if(event.key==='ArrowRight'){document.getElementById('tab-state').textContent='Tab two selected';document.getElementById('tab-two').focus()}">Tab one</button><button id="tab-two" type="button" role="tab" aria-selected="false" tabindex="-1" onclick="document.getElementById('tab-state').textContent='Tab two selected'">Tab two</button></div><p id="tab-state">Tab one selected</p>
-<a id="same-page-link" href="#same-page-target">Same-page fixture link</a><a id="fixture-two-link" href="/fixture-two">Second fixture page</a><a id="unsafe-link" href="javascript:document.title='blocked'">Unsafe fixture link</a><p id="same-page-target" style="position:fixed;left:50px;top:660px">Same-page target</p></body></html>`;
-  const secondPage = '<!doctype html><html><head><title>Trust Layer Fixture Page Two</title></head><body><h1 id="second-page-state">Second local fixture page</h1><a href="/">Return to fixture</a></body></html>';
-  return `const http=require('node:http');const html=${JSON.stringify(html)};const secondPage=${JSON.stringify(secondPage)};const credentialMarker=${fixtureCredentialMarker.toString()};http.createServer((req,res)=>{console.log(credentialMarker(req.headers));if(req.method!=='GET'){res.writeHead(405);return res.end()}const body=req.url==='/fixture-two'?secondPage:html;res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':Buffer.byteLength(body),'cache-control':'no-store'});res.end(body)}).listen(${fixturePort},'0.0.0.0',()=>console.log('TRUSTLAYER_FIXTURE_READY'))`;
+<a id="same-page-link" href="#same-page-target">Same-page fixture link</a><a id="fixture-two-link" href="/fixture-two">Second fixture page</a><a id="unsafe-link" href="javascript:document.title='blocked'">Unsafe fixture link</a><nav><a id="information-link" href="/information">Read service information</a></nav><a id="ambiguous-link" href="/autonomous-control-page">A different place</a><a id="logout-link" href="/logout">Log out</a><a id="download-link" href="/information.pdf" download>Download information</a><a id="external-link" href="https://outside.invalid/help">External help</a><p id="same-page-target" style="position:fixed;left:50px;top:800px">Same-page target</p></body></html>`;
+  const secondPage = '<!doctype html><html><head><title>Trust Layer Fixture Page Two</title></head><body><h1 id="second-page-state">Second local fixture page</h1><h2>We never ask for passwords.</h2><form action="/control-submit" method="post"><label for="control-email">Email address</label><input id="control-email" name="email" type="email"><button type="submit">Continue</button></form><a href="/">Return to fixture</a></body></html>';
+  const informationPage = '<!doctype html><html><head><title>Service information</title></head><body><h1>Service information</h1><p>We provide a service using only your email address.</p><form action="/information-submit" method="post"><label>Email address <input type="email" name="email"></label><label>Password <input type="password" name="password" value="destination-secret-DO_NOT_EXPOSE"></label><button type="submit" onclick="fetch(\'/information-control\',{method:\'POST\'});">Continue</button></form><a href="/account">Account</a></body></html>';
+  return `const http=require('node:http');const html=${JSON.stringify(html)};const secondPage=${JSON.stringify(secondPage)};const informationPage=${JSON.stringify(informationPage)};const credentialMarker=${fixtureCredentialMarker.toString()};http.createServer((req,res)=>{console.log(credentialMarker(req.headers));const pathname=new URL(req.url,'http://fixture.local').pathname;console.log('FIXTURE_GET='+pathname);if(req.method!=='GET'){res.writeHead(405);return res.end()}const body=pathname==='/fixture-two'?secondPage:(pathname==='/information'?informationPage:html);res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-length':Buffer.byteLength(body),'cache-control':'no-store'});res.end(body)}).listen(${fixturePort},'0.0.0.0',()=>console.log('TRUSTLAYER_FIXTURE_READY'))`;
 }
 
 async function waitFor(predicate, label, timeoutMs = 90_000) {
@@ -282,6 +357,19 @@ async function createInvestigation(base, operatorToken, target) {
   assert.equal(typeof created.caseAccessToken, 'string');
   assert.equal(created.caseAccessToken.length, 43);
   assert.equal(JSON.stringify(created).includes(operatorToken), false);
+  return created;
+}
+
+async function createAutonomousInvestigation(base, operatorToken, target) {
+  const response = await fetch(`${base}/api/cases`, {
+    method: 'POST', headers: { Authorization: `Bearer ${operatorToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target, targetType: 'URL', inspectionMode: 'ISOLATED_LIVE', consentConfirmed: true,
+      captureDelayMs: 0, autonomousObservation: true })
+  });
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  assert.equal(created.autonomousObservationEnabled, true);
+  assert.equal(created.interactiveEnabled, false);
   return created;
 }
 
@@ -461,11 +549,12 @@ async function assertJobReleased(caseId, jobId) {
 
 test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor, proxy and Chromium', {
   skip: !enabled, timeout: testTimeoutMs
-}, async () => {
+}, async t => {
   assert.equal(process.env.NODE_ENV, 'test', 'fixture integration must run with NODE_ENV=test');
   assert.equal(process.env.DOCKER_CONTEXT, 'desktop-linux', 'use the authorized desktop-linux Docker context');
 
   const nonce = randomUUID().replaceAll('-', '').slice(0, 16).toLowerCase();
+  const runOwnerId = randomBytes(16).toString('hex');
   const testStartedAt = performance.now();
   const timeline = [];
   const testStartedWallAt = Date.now();
@@ -506,6 +595,8 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
   const server = createApp({ apiToken: operatorToken, localDevelopmentAuth: true, cases }).listen(0, '127.0.0.1');
   let fixtureAddress;
   let fixtureContainerId;
+  let fixtureNetworkId;
+  let fixtureWorkerImageTag;
   let base;
   let uiBrowser;
   let uiBrowserServer;
@@ -518,16 +609,16 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     base = `http://127.0.0.1:${server.address().port}`;
 
     assert.equal(docker(['network', 'inspect', 'trustlayer-isolated-net', '--format={{.Internal}}']), 'true');
-    docker(['network', 'create', '--driver', 'bridge', '--internal', fixtureNetworkName]);
+    fixtureNetworkId = docker(['network', 'create', '--driver', 'bridge', '--internal',
+      `--label=trustlayer.test-run-id=${runOwnerId}`, fixtureNetworkName]);
     assert.equal(docker(['network', 'inspect', fixtureNetworkName, '--format={{.Driver}} {{.Internal}}']), 'bridge true');
-    docker(['image', 'inspect', 'trustlayer-worker:latest', '--format={{.Id}}']);
-    // Build only from the existing local image, with build networking disabled.
-    docker(['build', '--network=none', '-t', 'trustlayer-worker:phase4-fixture-test',
-      '-f', 'worker/Dockerfile.local-fixture-test', '.'], 120_000);
-    fixtureContainerId = docker(['run', '-d', '--name', fixtureName, `--network=${fixtureNetworkName}`, `--network-alias=${fixtureHost}`,
+    const fixtureImage = ensureFixtureWorkerImage(runOwnerId);
+    fixtureWorkerImageTag = fixtureImage.imageTag;
+    fixtureContainerId = docker(['run', '-d', '--name', fixtureName,
+      `--label=trustlayer.test-run-id=${runOwnerId}`, `--network=${fixtureNetworkName}`, `--network-alias=${fixtureHost}`,
       '--user=pwuser', '--read-only', '--tmpfs', '/tmp:rw,noexec,nosuid,size=4m', '--cap-drop=ALL',
       '--security-opt=no-new-privileges', '--pids-limit=8', '--memory=32m', '--cpus=0.25',
-      '--entrypoint', 'node', 'trustlayer-worker:phase4-fixture-test', '-e', fixtureScript()]);
+      '--entrypoint', 'node', fixtureWorkerImageTag, '-e', fixtureScript()]);
     const readinessTarget = `HTTP fixture endpoint http://127.0.0.1:${fixturePort}/ inside ${fixtureName}; listener marker confirms bind 0.0.0.0:${fixturePort} (network alias ${fixtureHost})`;
     try {
       await waitFor(() => {
@@ -547,7 +638,7 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     fixtureAddress = fixtureNetwork.IPAddress;
     assert.match(fixtureAddress, /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/);
     globalJobController.configureLocalFixtureForTests({ hostname: fixtureHost, address: fixtureAddress,
-      port: fixturePort, networkName: fixtureNetworkName }, {
+      port: fixturePort, networkName: fixtureNetworkName, resourceOwnerId: runOwnerId, workerImageTag: fixtureWorkerImageTag }, {
       onRuntimeFailure: details => printRuntimeFailureDiagnostics({ ...details, fixtureName,
         fixtureNetworkName, fixtureHost, fixturePort })
     });
@@ -722,6 +813,71 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
       'the authorization modal must not offer an interactive flag that could convert an existing case');
     await uiPage.locator('#mode-c-capture-delay').selectOption('0');
     workflowPhase = 'case-creation';
+    if (process.env.TRUSTLAYER_DESTINATION_ONLY === '1') {
+      workflowPhase = 'destination-investigation';
+      const destinationCase = await createAutonomousInvestigation(base, operatorToken, fixtureUrl);
+      createdCases.push(destinationCase);
+      const destinationEvents = await openEvents(base, destinationCase.caseId, operatorToken, destinationCase.caseAccessToken);
+      collectors.push(destinationEvents);
+      await destinationEvents.waitFor(message => message.event === 'stage' && message.data?.stage === 'AUTONOMOUS_ANALYZING',
+        'autonomous page analysis before linked destination inspection', 60_000);
+      await destinationEvents.waitFor(message => message.event === 'stage' && message.data?.stage === 'AUTONOMOUS_COMPLETED',
+        'autonomous destination inspection completion', 150_000);
+      const destinationSchema = await waitFor(async () => {
+        const schema = await getCase(base, operatorToken, destinationCase);
+        return schema.completedAt ? schema : null;
+      }, 'completed case with linked destination observations', 30_000);
+      const sourceEvidence = destinationSchema.evidence.find(item => item.type === 'OBSERVED' && item.category === 'page' && /^DOM Analysis:/.test(item.title));
+      const sourceExtraction = destinationSchema.liveInspection.pageExtraction;
+      const visited = destinationSchema.destinationInvestigations.find(item => item.label === 'Read service information');
+      assert.equal(destinationSchema.autonomousInspection.status, 'COMPLETED');
+      assert.ok(sourceEvidence && sourceEvidence.data === sourceExtraction,
+        'the original page extraction remains tied to its exact observed ledger evidence');
+      assert.ok(visited && visited.status === 'INSPECTED' && visited.eligibility === 'ELIGIBLE');
+      assert.equal(visited.sourceEvidenceId, sourceEvidence.id);
+      assert.ok(visited.resultEvidenceId && destinationSchema.evidence.find(item => item.id === visited.resultEvidenceId)?.type === 'OBSERVED');
+      const visitedEvidence = destinationSchema.evidence.find(item => item.id === visited.pageEvidenceId);
+      assert.ok(visitedEvidence && visitedEvidence.type === 'OBSERVED' && visitedEvidence.category === 'page');
+      assert.ok(visited.pageIntent?.primary && visited.intelligence?.websiteClaims);
+      assert.ok(destinationSchema.destinationInvestigations.some(item => item.label === 'Log out' && item.reason === 'SENSITIVE_OR_STATEFUL_SEMANTICS'));
+      assert.ok(destinationSchema.destinationInvestigations.some(item => item.label === 'Download information' && item.reason === 'DOWNLOAD_LINK'));
+      assert.ok(destinationSchema.destinationInvestigations.some(item => item.label === 'External help' && item.reason === 'CROSS_ORIGIN_DESTINATION'));
+      assert.ok(destinationSchema.destinationInvestigations.some(item => item.label === 'A different place' && item.reason === 'AMBIGUOUS_DESTINATION_SEMANTICS'));
+      assert.ok(!visited.networkMethods.includes('POST'));
+      assert.equal(visited.observedBehaviour.formSubmission, 'NOT_OBSERVED');
+      assert.equal(visited.observedBehaviour.dataTransmission, 'UNKNOWN');
+      assert.doesNotMatch(JSON.stringify(destinationSchema), /destination-secret-DO_NOT_EXPOSE|inspectionTargetUrl|\?token=|#same-page-target/);
+      const fixturePaths = docker(['logs', '--tail', '100', fixtureName]).split(/\r?\n/)
+        .filter(line => line.startsWith('FIXTURE_GET=')).map(line => line.slice('FIXTURE_GET='.length));
+      assert.ok(fixturePaths.includes('/information'), 'the isolated browser must actually request the eligible destination');
+      for (const pathValue of ['/logout', '/information.pdf', '/autonomous-control-page']) {
+        assert.equal(fixturePaths.includes(pathValue), false, `${pathValue} must remain unvisited`);
+      }
+
+      const sessionResponse = await fetch(`${base}/api/auth/session`, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: operatorToken }) });
+      assert.equal(sessionResponse.status, 204);
+      const sessionCookie = /(?:^|;\s*)trustlayer_session=([^;]+)/.exec(sessionResponse.headers.get('set-cookie') || '')?.[1];
+      assert.ok(sessionCookie);
+      await uiContext.addCookies([{ name: 'trustlayer_session', value: sessionCookie, url: `${base}/api/`, httpOnly: true, sameSite: 'Strict' },
+        { name: `trustlayer_case_${destinationCase.caseId}`, value: destinationCase.caseAccessToken, url: `${base}/api/`, httpOnly: true, sameSite: 'Strict' }]);
+      await uiPage.evaluate(caseId => window.loadCaseById(caseId), destinationCase.caseId);
+      await uiPage.evaluate(() => window.switchView('website'));
+      await uiPage.locator('#action-trace-launcher-list button').filter({ hasText: 'Sign in' }).click();
+      await uiPage.locator('#view-actiontrace.active').waitFor({ state: 'visible', timeout: 5_000 });
+      const rendered = await uiPage.locator('#view-actiontrace').innerText();
+      assert.match(rendered, /Linked Destination Investigation/i);
+      assert.match(rendered, /Read service information · INSPECTED/);
+      assert.match(rendered, new RegExp(`Observed page evidence: ${visited.pageEvidenceId}`));
+      assert.match(rendered, /Page purpose:/);
+      assert.doesNotMatch(rendered, /destination-secret-DO_NOT_EXPOSE|token=|<script/i);
+      console.log('destination-investigation-workflow', JSON.stringify({ caseId: destinationCase.caseId,
+        sourceEvidenceId: sourceEvidence.id, destinationResultEvidenceId: visited.resultEvidenceId,
+        destinationPageEvidenceId: visited.pageEvidenceId, finalOrigin: visited.finalOrigin,
+        pageIntent: visited.pageIntent.primary, excludedCount: destinationSchema.destinationInvestigations.filter(item => item.status === 'EXCLUDED').length,
+        consoleRendered: true }));
+      return;
+    }
     const authFlowResponseOffset = appResponses.length;
     const authFlowRequestOffset = appRequests.length;
     const authFlowFailureOffset = failedAppRequests.length;
@@ -865,6 +1021,77 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     assert.equal(firstReady.liveInspection.httpStatus, 200);
     assert.equal(firstReady.liveInspection.finalUrl, `http://${fixtureHost}:${fixturePort}/`);
     assert.equal(firstReady.liveInspection.runtimeSessionActive, true);
+    const positiveSchema = await waitFor(async () => {
+      const schema = await getCase(base, operatorToken, first);
+      return schema.investigationIntelligence && Array.isArray(schema.claimDiscrepancyEvidence) ? schema : null;
+    }, 'initial intelligence and claim discrepancy evidence from the inspected fixture');
+    const positiveClaim = positiveSchema.investigationIntelligence.websiteClaims.find(item =>
+      item.normalizedClaim?.topic === 'PASSWORD_REQUEST');
+    assert.ok(positiveClaim, 'the pipeline must extract the password-related claim from observed page text');
+    assert.match(positiveClaim.text, /only need your email address.*never ask for passwords/i);
+    const positiveComparison = positiveSchema.investigationIntelligence.claimComparisons.find(item => item.claimRef === positiveClaim.claimId);
+    assert.equal(positiveComparison?.status, 'DISCREPANCY', 'observed editable password input must contradict the displayed claim');
+    assert.match(positiveComparison.explanation, /observed editable field.*PASSWORD/i);
+    assert.equal(positiveSchema.claimDiscrepancyEvidence.length, 2, 'password and configured-destination discrepancies should produce additive records');
+    const discrepancy = positiveSchema.claimDiscrepancyEvidence.find(item => item.claimId === positiveClaim.claimId);
+    assert.ok(discrepancy, 'password discrepancy should retain its additive evidence record');
+    assert.equal(discrepancy.claimId, positiveClaim.claimId);
+    assert.equal(discrepancy.originalComparisonStatus, 'DISCREPANCY');
+    assert.equal(discrepancy.caseId, first.caseId);
+    assert.equal(discrepancy.evidenceReferences.length, 1);
+    const sourceEvidenceId = discrepancy.evidenceReferences[0].evidenceId;
+    const sourceEvidence = positiveSchema.evidence.find(item => item.id === sourceEvidenceId);
+    assert.ok(sourceEvidence, 'claim evidence reference must resolve in this case ledger');
+    assert.equal(sourceEvidence.type, 'OBSERVED');
+    assert.equal(sourceEvidence.category, 'page');
+    assert.match(sourceEvidence.title, /^DOM Analysis:/);
+    assert.deepEqual(sourceEvidence.data, positiveSchema.liveInspection.pageExtraction,
+      'the evidence row must contain the exact serialized extraction snapshot used by the investigation');
+    assert.ok(discrepancy.evidenceReferences[0].provenance.some(ref => ref.path === 'pageExtraction.forms' && ref.field === 'requestedInformation'),
+      `discrepancy evidence must retain source form provenance: ${JSON.stringify(discrepancy.evidenceReferences[0].provenance)}`);
+    assert.doesNotMatch(JSON.stringify(positiveSchema), /fixture-password-value-DO_NOT_EXPOSE/,
+      'the extraction and report must not expose the fixture password value');
+
+    const destinationClaim = positiveSchema.investigationIntelligence.websiteClaims.find(item =>
+      item.normalizedClaim?.topic === 'FORM_DESTINATION_PROMISE');
+    assert.ok(destinationClaim, 'the explicit destination promise must be extracted from observed fixture text');
+    const destinationComparison = positiveSchema.investigationIntelligence.claimComparisons.find(item => item.claimRef === destinationClaim.claimId);
+    assert.equal(destinationComparison?.status, 'DISCREPANCY', 'the observed local form origin must contradict the named fixture claim domain');
+    assert.match(destinationComparison.explanation, /configured observed form destination/i);
+    assert.ok(destinationComparison.limitations.some(item => /does not establish user submission, request transmission, server receipt/i.test(item)));
+    const destinationEvidence = positiveSchema.claimDiscrepancyEvidence.find(item => item.claimId === destinationClaim.claimId);
+    assert.ok(destinationEvidence, 'destination discrepancy must link to observed source evidence');
+    assert.equal(destinationEvidence.evidenceReferences.length, 1);
+    const destinationSourceId = destinationEvidence.evidenceReferences[0].evidenceId;
+    assert.equal(destinationSourceId, sourceEvidenceId, 'both comparisons should resolve to the same exact observed DOM Analysis ledger row');
+    assert.ok(destinationEvidence.evidenceReferences[0].provenance.some(ref => ref.path === 'pageExtraction.forms[0]'),
+      'destination discrepancy must preserve the exact observed form path');
+
+    await waitFor(() => uiPage.evaluate(({ caseId, claimId }) => window.activeCase?.id === caseId &&
+      window.activeCase?.schema?.claimDiscrepancyEvidence?.some(item => item.claimId === claimId),
+    { caseId: first.caseId, claimId: destinationClaim.claimId }),
+    'Investigation Console SSE update with discrepancy evidence');
+    await uiPage.locator('.nav-item[data-view="overview"]').click();
+    const discrepancyCard = uiPage.locator('#ov-investigation-intelligence-content');
+    await waitFor(() => discrepancyCard.evaluate(element => element.innerText.includes('Supporting observed evidence')),
+      'discrepancy evidence rendered in the Investigation Console');
+    const renderedEvidence = await discrepancyCard.innerText();
+    assert.ok(renderedEvidence.includes(positiveClaim.text), 'Console must display the observed claim text');
+    assert.match(renderedEvidence, /DISCREPANCY/);
+    assert.ok(renderedEvidence.includes(sourceEvidenceId), 'Console evidence ID must match the original ledger record ID');
+    assert.match(renderedEvidence, /Supporting observed evidence/);
+    assert.match(renderedEvidence, /liveInspection\.pageExtraction \/ pageExtraction\.forms \/ requestedInformation/);
+    assert.match(renderedEvidence, /Safe DOM observation preview/);
+    assert.match(renderedEvidence, /Field observed: PASSWORD · input type: password/);
+    assert.match(renderedEvidence, /Field observed: EMAIL · input type: email/);
+    assert.match(renderedEvidence, /Submission: not established by this DOM evidence/);
+    assert.match(renderedEvidence, /Interaction: not established by this DOM evidence/);
+    assert.ok(renderedEvidence.includes(destinationClaim.text), 'Console must display the explicit destination claim');
+    assert.ok(renderedEvidence.includes(destinationSourceId), 'destination evidence ID must match the DOM Analysis ledger row');
+    assert.doesNotMatch(renderedEvidence, /fixture-password-value-DO_NOT_EXPOSE/);
+    const capturedConsoleScreenshot = await uiPage.screenshot({ fullPage: true });
+    assert.ok(capturedConsoleScreenshot.length > 1_000, 'capture the rendered Investigation Console with discrepancy evidence');
+    await uiPage.locator('.nav-item[data-view="website"]').click();
     const firstHandle = [...globalJobController.activeJobs.values()].find(handle => handle.job?.caseId === first.caseId);
     assert.ok(firstHandle, 'real supervisor job must be active for the interactive session');
     assert.equal(firstHandle.interactiveReady, true, 'supervisor must have received the worker page-ready event');
@@ -1154,6 +1381,26 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
       cssX: Math.round(clickPoint.x * 100) / 100, cssY: Math.round(clickPoint.y * 100) / 100,
       workerX: 80, workerY: 110, viewportWidth: 1280, viewportHeight: 800
     });
+    const hoverResponsePromise = sendViewportAction('pointer_move');
+    await liveViewport.hover({ position: clickPoint, timeout: 5_000 });
+    const hoverResponse = await hoverResponsePromise;
+    const hoverBody = await hoverResponse.json();
+    assert.equal(hoverResponse.status(), 200, 'hover observation must use the existing case-scoped live browser interaction');
+    assert.equal(hoverBody.hover?.label, 'Change state', 'pointer over nested button text resolves the enclosing button');
+    assert.equal(hoverBody.hover?.kind, 'button');
+    assert.equal(hoverBody.hover?.transient, true, 'live hover metadata is not represented as durable evidence');
+    assert.doesNotMatch(JSON.stringify(hoverBody.hover), /fixture-password-value-DO_NOT_EXPOSE|password.*value/i);
+    await uiPage.locator('#live-hover-preview').getByRole('button', { name: 'Open Action Trace' }).waitFor({ state: 'visible', timeout: 5_000 });
+    assert.match(await uiPage.locator('#live-hover-preview').innerText(), /Change state.*LIVE TRANSIENT/);
+    await uiPage.locator('#live-hover-preview').getByRole('button', { name: 'Open Action Trace' }).click();
+    await uiPage.locator('#view-actiontrace.active').waitFor({ state: 'visible', timeout: 5_000 });
+    assert.match(await uiPage.locator('#action-trace-source-status').innerText(), /LIVE (TRANSIENT OBSERVATION|EVIDENCE TIMELINE)/);
+    assert.match(await uiPage.locator('#action-trace-identity').innerText(), /Live transient observation; not persisted|Journey ID:.*Mode: ISOLATED_LIVE/s);
+    await uiPage.locator('#action-trace-return').click();
+    await uiPage.locator('#ov-interactive-browser-card').waitFor({ state: 'visible', timeout: 5_000 });
+    const afterHover = await getCase(base, operatorToken, first);
+    assert.equal(latestVisibleTextState(validateCaseEvents(afterHover)).sequence, viewportClickBaselineState.sequence,
+      'hover observation must not activate the target button or change page state');
     const viewportClickResponsePromise = sendViewportAction('pointer_click');
     await liveViewport.click({ position: clickPoint, timeout: 5_000 });
     const viewportClickResponse = await viewportClickResponsePromise;
@@ -1322,12 +1569,57 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
       'the UI must establish its authenticated case event stream');
     const afterClickSchema = await getCase(base, operatorToken, first);
     validateCaseEvents(afterClickSchema);
+    assert.deepEqual(afterClickSchema.investigationIntelligence, positiveSchema.investigationIntelligence,
+      'post-interaction telemetry must not mutate the initial intelligence snapshot');
+    assert.deepEqual(afterClickSchema.claimDiscrepancyEvidence, positiveSchema.claimDiscrepancyEvidence,
+      'interactive observations must not alter claim discrepancy evidence');
+    assert.ok(afterClickSchema.interactiveObservationSummary.pageStateChanges.some(item => item.mutationCount > 0),
+      'the real local button click must publish bounded DOM mutation metadata');
+    const observedDomMutation = afterClickSchema.interactiveSession.events.find(event => event.type === 'dom_change' &&
+      event.telemetry?.category === 'dom_change' && event.telemetry.mutationCount > 0);
+    assert.ok(observedDomMutation,
+    'the case ledger must contain the structured DOM telemetry event');
+    assert.ok(afterClickSchema.interactiveSession.events.some(event => event.type === 'user_action' &&
+      ['accepted', 'started'].includes(event.telemetry?.phase) &&
+      event.telemetry.actionCorrelationId === observedDomMutation.telemetry.actionCorrelationId),
+    `DOM metadata should be correlated to the investigator action that triggered it; observed correlation ${observedDomMutation.telemetry.actionCorrelationId || 'none'}`);
+    assert.ok(afterClickSchema.interactiveSession.events.some(event => event.type === 'network_observation' &&
+      event.telemetry?.phase === 'completed' && event.telemetry.outcome === 'COMPLETED'),
+    'the worker should distinguish request completion from response receipt');
+    assert.ok(afterClickSchema.interactiveSession.events.some(event => event.type === 'navigation_observation' &&
+      event.telemetry?.phase === 'url_changed'), 'real same-tab URL changes must be recorded as observed navigation');
+    assert.match(await uiPage.locator('#ov-investigation-intelligence-content').innerText(), /Interactive Investigation[\s\S]*DOM mutation metadata/,
+      'the Console must render the structured mutation summary');
     const browserEvent = await firstEvents.waitFor(message => message.event === 'evidence_event' &&
       ['dom_change', 'user_action'].includes(message.data?.type), 'browser event delivery over authenticated SSE');
     assert.ok(browserEvent.data.investigationId === first.caseId);
     assert.equal(JSON.stringify(browserEvent).includes(first.caseAccessToken), false,
       'case credential must not enter SSE payloads');
     validateCaseEvents(afterClickSchema);
+
+    await uiPage.locator('#interactive-selector').fill('#blocked-request-trigger');
+    const blockedTelemetryAction = await clickForApiResponse({ page: uiPage, button: uiPage.locator('#interactive-click'), caseId: first.caseId,
+      base, pathname: `/api/cases/${first.caseId}/interactions`, appRequests, appResponses,
+      failedAppRequests, label: 'explicitly blocked local telemetry request' });
+    assert.equal(blockedTelemetryAction.status(), 200, 'the safe fixture control click itself should be acknowledged');
+    const blockedTelemetrySchema = await waitFor(async () => {
+      const schema = await getCase(base, operatorToken, first);
+      return schema.interactiveObservationSummary?.blockedRequests?.length ? schema : null;
+    }, 'explicit worker policy blocked-request telemetry');
+    validateCaseEvents(blockedTelemetrySchema);
+    const blockedTelemetry = blockedTelemetrySchema.interactiveSession.events.find(event => event.type === 'blocked_request');
+    assert.ok(blockedTelemetry, 'worker route policy must publish an explicit blocked-request event');
+    assert.equal(blockedTelemetry.telemetry.blockingSource, 'WORKER_ROUTE_POLICY');
+    assert.equal(blockedTelemetry.telemetry.blocked, true);
+    const blockedAction = blockedTelemetrySchema.interactiveSession.events.find(event => event.type === 'user_action' &&
+      event.telemetry?.phase === 'started' && event.sequence < blockedTelemetry.sequence &&
+      event.telemetry.actionCorrelationId === blockedTelemetry.telemetry.actionCorrelationId);
+    assert.ok(blockedAction, 'the explicitly blocked request should retain its triggering action correlation');
+    assert.equal(JSON.stringify(blockedTelemetry).includes('synthetic fixture payload'), false,
+      'request bodies must never enter structured events');
+    await waitFor(() => uiPage.locator('#ov-investigation-intelligence-content').innerText()
+      .then(text => /Request blocked by WORKER_ROUTE_POLICY/.test(text) ? text : null),
+    'the Console must render explicit blocked-request metadata after its case refresh');
 
     const postInteractionArtifactResponseCount = appResponses.filter(item =>
       new URL(item.url).pathname.startsWith(`/api/cases/${first.caseId}/interactive-artifacts/`)).length;
@@ -1414,11 +1706,32 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     assert.throws(() => docker(['inspect', oldProxyName, '--format={{.Id}}']));
     assert.equal(fs.existsSync(oldTempDir), false);
 
-    const second = await createInvestigation(base, operatorToken, `http://${fixtureHost}:${fixturePort}/`);
+    const second = await createInvestigation(base, operatorToken, `http://${fixtureHost}:${fixturePort}/fixture-two`);
     createdCases.push(second);
     const secondReady = await waitReady(base, operatorToken, second);
     assert.equal(secondReady.liveInspection.isolationReport.chromiumSandboxVerification.status, 'VERIFIED');
     assert.equal(secondReady.liveInspection.httpStatus, 200);
+    const controlSchema = await waitFor(async () => {
+      const schema = await getCase(base, operatorToken, second);
+      return schema.investigationIntelligence && Array.isArray(schema.claimDiscrepancyEvidence) ? schema : null;
+    }, 'negative-control intelligence report from the inspected local fixture');
+    const controlClaim = controlSchema.investigationIntelligence.websiteClaims.find(item =>
+      item.normalizedClaim?.topic === 'PASSWORD_REQUEST');
+    assert.ok(controlClaim, 'the negative-control password claim must be derived from its observed heading');
+    const controlComparison = controlSchema.investigationIntelligence.claimComparisons.find(item => item.claimRef === controlClaim.claimId);
+    assert.equal(controlComparison?.status, 'UNVERIFIED', 'email-only form must not be classified as contradicting the password claim');
+    assert.deepEqual(controlSchema.claimDiscrepancyEvidence, [], 'the negative control must not manufacture discrepancy evidence');
+    t.diagnostic(`claim-discrepancy-workflow ${JSON.stringify({
+      claim: positiveClaim.text,
+      comparisonStatus: positiveComparison.status,
+      evidenceId: sourceEvidenceId,
+      evidenceType: sourceEvidence.type,
+      destinationClaim: destinationClaim.text,
+      destinationComparisonStatus: destinationComparison.status,
+      destinationEvidenceId: destinationSourceId,
+      negativeControlStatus: controlComparison.status,
+      negativeControlEvidenceCount: controlSchema.claimDiscrepancyEvidence.length
+    })}`);
     assert.equal(secondReady.interactiveSession.events.some(event => firstEventIds.has(event.eventId)), false,
       'new job must not inherit prior event IDs');
     const secondHandle = [...globalJobController.activeJobs.values()].find(handle => handle.job?.caseId === second.caseId);
@@ -1468,6 +1781,137 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     assert.throws(() => docker(['inspect', secondBrowserName, '--format={{.Id}}']));
     assert.throws(() => docker(['inspect', secondProxyName, '--format={{.Id}}']));
     assert.equal(fs.existsSync(secondTempDir), false);
+
+    workflowPhase = 'autonomous-observation';
+    const autonomousCase = await createAutonomousInvestigation(base, operatorToken, `http://${fixtureHost}:${fixturePort}/`);
+    createdCases.push(autonomousCase);
+    const autonomousEvents = await openEvents(base, autonomousCase.caseId, operatorToken, autonomousCase.caseAccessToken);
+    collectors.push(autonomousEvents);
+    let autonomousHandleDuringObservation = null;
+    await autonomousEvents.waitFor(message => {
+      if (message.event !== 'stage' || message.data?.stage !== 'AUTONOMOUS_OBSERVING') return false;
+      autonomousHandleDuringObservation = [...globalJobController.activeJobs.values()].find(handle => handle.job?.caseId === autonomousCase.caseId);
+      return true;
+    }, 'AUTONOMOUS_OBSERVING event from the real isolated browser', 30_000);
+    assert.ok(autonomousHandleDuringObservation && autonomousHandleDuringObservation.autonomousObservation === true && autonomousHandleDuringObservation.interactive === false);
+    await autonomousEvents.waitFor(message => message.event === 'stage' && message.data?.stage === 'AUTONOMOUS_ANALYZING',
+      'AUTONOMOUS_ANALYZING event from the real isolated browser', 30_000);
+    try {
+      await autonomousEvents.waitFor(message => message.event === 'stage' && message.data?.stage === 'AUTONOMOUS_COMPLETED',
+        'AUTONOMOUS_COMPLETED event after bounded destination investigation', 150_000);
+    } catch (error) {
+      const current = await getCase(base, operatorToken, autonomousCase).catch(() => null);
+      const progress = autonomousEvents.messages.filter(message => message.event === 'stage' &&
+        /^DESTINATION_|^AUTONOMOUS_/.test(message.data?.stage || '')).map(message => ({ stage: message.data.stage,
+        status: message.data.status || message.data.autonomousInspection?.status || null,
+        origin: message.data.destinationOrigin || null }));
+      console.error('[trustlayer-destination-timeout]', JSON.stringify({ caseId: autonomousCase.caseId,
+        caseStatus: current?.status || null, currentStage: current?.currentStage || null,
+        autonomousStatus: current?.autonomousInspection?.status || null,
+        destinationStatuses: (current?.destinationInvestigations || []).map(item => ({ label: item.label, status: item.status,
+          analysisStatus: item.analysisStatus, processingPhase: item.processingPhase, pageEvidenceId: item.pageEvidenceId,
+          resultEvidenceId: item.resultEvidenceId, reason: item.reason })),
+        progress }));
+      throw error;
+    }
+    const autonomousSchema = await waitFor(async () => {
+      const schema = await getCase(base, operatorToken, autonomousCase);
+      return schema.completedAt && schema.investigationIntelligence ? schema : null;
+    }, 'autonomous Mode C investigation and intelligence report', 30_000);
+    assert.equal(autonomousSchema.autonomousInspection.status, 'COMPLETED');
+    assert.equal(autonomousSchema.interactiveSession?.enabled, undefined,
+      'autonomous execution must not create manual interaction controls');
+    assert.equal(autonomousSchema.liveInspection.isolationReport.chromiumSandboxVerification.status, 'VERIFIED');
+    assert.equal(autonomousSchema.liveInspection.httpStatus, 200);
+    const autonomousObservation = autonomousSchema.liveInspection.pageExtraction.autonomousObservation;
+    assert.equal(autonomousObservation.source, 'RENDERED_BROWSER_DOM');
+    assert.ok(autonomousObservation.scrollOperations > 0 && autonomousObservation.scrolledPixels > 0,
+      'the isolated Chromium worker must perform real bounded scroll operations');
+    assert.ok(autonomousObservation.snapshots.some(item => item.visibleText.length > 0),
+      'viewport observations must contain visible rendered text');
+    assert.ok(autonomousSchema.liveInspection.screenshotCapture.capturedAt <= autonomousObservation.startedAt,
+      'configured screenshot capture must precede autonomous scrolling');
+    const autonomousDomEvidence = autonomousSchema.evidence.find(item => item.type === 'OBSERVED' && item.category === 'page' && /^DOM Analysis:/.test(item.title));
+    assert.ok(autonomousDomEvidence, 'the normal observed DOM Analysis evidence row must be persisted');
+    assert.deepEqual(autonomousDomEvidence.data, autonomousSchema.liveInspection.pageExtraction,
+      'the DOM Analysis ledger row must contain the exact worker extraction, including autonomous snapshots');
+    assert.equal(autonomousSchema.actionTraceEvidenceId, autonomousDomEvidence.id,
+      'Action Trace must bind to the exact observed DOM Analysis row');
+    assert.ok(Array.isArray(autonomousSchema.liveInspection.pageExtraction.interactiveElements));
+    const observedSignIn = autonomousSchema.liveInspection.pageExtraction.interactiveElements.find(item => item.kind === 'button' && item.label === 'Sign in');
+    assert.ok(observedSignIn, 'the real rendered form submit control must be passively extracted');
+    assert.equal(observedSignIn.form.method, 'POST');
+    assert.equal(observedSignIn.form.actionConfigured, true);
+    assert.ok(observedSignIn.form.fields.some(field => field.type === 'password' && field.label === 'Password'));
+    assert.ok(observedSignIn.form.fields.some(field => field.type === 'email' && field.label === 'Email address'));
+    assert.ok(autonomousSchema.actionTraces.some(trace => trace.element.elementId === observedSignIn.elementId &&
+      trace.sourceEvidence.evidenceId === autonomousDomEvidence.id));
+    assert.doesNotMatch(JSON.stringify(autonomousSchema.liveInspection.pageExtraction.interactiveElements), /fixture-password-value-DO_NOT_EXPOSE/);
+    assert.doesNotMatch(JSON.stringify(autonomousSchema), /fixture-password-value-DO_NOT_EXPOSE/,
+      'autonomous observations and report must not include the synthetic input value');
+    const destinationResults = autonomousSchema.destinationInvestigations || [];
+    const informationResult = destinationResults.find(item => item.label === 'Read service information');
+    assert.ok(informationResult, 'the discovered informational link must have an eligibility result');
+    assert.equal(informationResult.eligibility, 'ELIGIBLE');
+    assert.equal(informationResult.status, 'INSPECTED');
+    assert.equal(informationResult.finalOrigin, `http://${fixtureHost}:${fixturePort}`);
+    assert.ok(informationResult.pageIntent?.primary, 'the separately rendered destination page must have its own Page Intent result');
+    assert.ok(informationResult.intelligence?.websiteClaims, 'the destination receives its own per-page claims and comparison analysis');
+    const destinationPageEvidence = autonomousSchema.evidence.find(item => item.id === informationResult.pageEvidenceId);
+    assert.ok(destinationPageEvidence && destinationPageEvidence.type === 'OBSERVED' && destinationPageEvidence.category === 'page');
+    assert.ok(destinationResults.filter(item => item.label !== 'Read service information').some(item => item.status === 'EXCLUDED'),
+      'unsafe, ambiguous and external links must be classified without navigation');
+    assert.ok(destinationResults.some(item => item.label === 'Log out' && item.status === 'EXCLUDED'));
+    assert.ok(destinationResults.some(item => item.label === 'A different place' && item.status === 'EXCLUDED'));
+    assert.ok(destinationResults.some(item => item.label === 'Download information' && item.reason === 'DOWNLOAD_LINK'));
+    assert.ok(destinationResults.some(item => item.label === 'External help' && item.reason === 'CROSS_ORIGIN_DESTINATION'));
+    assert.ok(!informationResult.networkMethods.includes('POST'), 'destination form and controls remain passive');
+    assert.equal(informationResult.observedBehaviour.formSubmission, 'NOT_OBSERVED');
+    assert.equal(informationResult.observedBehaviour.dataTransmission, 'UNKNOWN');
+    assert.doesNotMatch(JSON.stringify(autonomousSchema), /destination-secret-DO_NOT_EXPOSE|inspectionTargetUrl|\?token=|#same-page-target/);
+    const fixtureRequestPaths = docker(['logs', '--tail', '300', fixtureName]).split(/\r?\n/)
+      .filter(line => line.startsWith('FIXTURE_GET=')).map(line => line.slice('FIXTURE_GET='.length));
+    assert.ok(fixtureRequestPaths.includes('/information'), 'the eligible page must be requested by the actual isolated browser');
+    for (const excludedPath of ['/logout', '/information.pdf', '/autonomous-control-page']) {
+      assert.equal(fixtureRequestPaths.includes(excludedPath), false, `${excludedPath} must not be navigated`);
+    }
+    await uiContext.addCookies([{ name: `trustlayer_case_${autonomousCase.caseId}`, value: autonomousCase.caseAccessToken,
+      url: `${base}/api/`, httpOnly: true, sameSite: 'Strict' }]);
+    await uiPage.evaluate(caseId => window.loadCaseById(caseId), autonomousCase.caseId);
+    await uiPage.locator('#ov-autonomous-inspection').waitFor({ state: 'visible', timeout: 5_000 });
+    assert.equal(await uiPage.locator('#ov-autonomous-status').innerText(), 'COMPLETED');
+    const autonomousRendered = await uiPage.locator('#ov-autonomous-details').innerText();
+    assert.match(autonomousRendered, /Rendered page observation:/);
+    assert.match(autonomousRendered, /Observed viewport text excerpts/);
+    assert.match(autonomousRendered, /We only need your email address/i);
+    assert.doesNotMatch(autonomousRendered, /fixture-password-value-DO_NOT_EXPOSE/);
+    await uiPage.evaluate(() => window.switchView('website'));
+    await uiPage.locator('#action-trace-launcher-list button').filter({ hasText: 'Sign in' }).click();
+    await uiPage.locator('#view-actiontrace.active').waitFor({ state: 'visible', timeout: 5_000 });
+    await uiPage.locator('#action-trace-steps > details > summary').click();
+    const actionTraceRendered = await uiPage.locator('#view-actiontrace').innerText();
+    assert.match(actionTraceRendered, /Action Trace/);
+    assert.match(actionTraceRendered, new RegExp(`OBSERVED SOURCE · ${autonomousDomEvidence.id}`));
+    assert.match(actionTraceRendered, /Password/);
+    assert.match(actionTraceRendered, /PREDICTED/);
+    assert.match(actionTraceRendered, /Outcome not observed/);
+    assert.match(actionTraceRendered, /No submission or transmission is established/);
+    assert.match(actionTraceRendered, /Linked Destination Investigation/i);
+    assert.match(actionTraceRendered, /Read service information · INSPECTED/);
+    assert.match(actionTraceRendered, new RegExp(`Observed page evidence: ${informationResult.pageEvidenceId}`));
+    assert.doesNotMatch(actionTraceRendered, /fixture-password-value-DO_NOT_EXPOSE|token=|<script/i);
+    console.log('action-trace-workflow', JSON.stringify({ caseId: autonomousCase.caseId, element: observedSignIn.label,
+      sourceEvidenceId: autonomousDomEvidence.id, knowledgeClasses: [...new Set(autonomousSchema.actionTraces
+        .find(trace => trace.element.elementId === observedSignIn.elementId).steps.map(step => step.knowledge))] }));
+    console.log('destination-investigation-workflow', JSON.stringify({ caseId: autonomousCase.caseId,
+      sourceEvidenceId: autonomousDomEvidence.id, destinationEvidenceId: informationResult.pageEvidenceId,
+      eligibleDestinationCount: destinationResults.filter(item => item.eligibility === 'ELIGIBLE').length,
+      excludedCount: destinationResults.filter(item => item.status === 'EXCLUDED').length,
+      finalOrigin: informationResult.finalOrigin, pageIntent: informationResult.pageIntent.primary }));
+    const autonomousJobId = autonomousHandleDuringObservation.job.jobId;
+    await autonomousEvents.close();
+    await assertJobReleased(autonomousCase.caseId, autonomousJobId);
+
     const cancelLiveResponseStatus = appResponses.find(item => item.method === 'POST' &&
       new URL(item.url).pathname === `/api/cases/${first.caseId}/cancel-live`)?.status ?? null;
     const frontendEventStreamWasOpen = appRequests.some(request => request.method === 'GET' &&
@@ -1577,11 +2021,14 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
       .filter(([, handle]) => createdCases.some(item => item.caseId === handle.job?.caseId));
     for (const [jobId, handle] of remainingJobs) {
       try { await handle.cancel?.(); } catch { cleanupErrors.push('worker cancellation'); }
-      try { await globalJobController._cleanup(jobId); } catch { cleanupErrors.push('supervisor cleanup'); }
+      try {
+        const cleanup = await globalJobController._cleanup(jobId);
+        if (cleanup.status !== 'CLEANED') cleanupErrors.push('supervisor cleanup was not confirmed; possible owned-container orphan left untouched');
+      } catch { cleanupErrors.push('supervisor cleanup'); }
       if (globalJobController.admittedJobs.has(jobId)) cleanupErrors.push('job reservation remained after cleanup');
       for (const name of [handle.browserContainerName, handle.egressContainerName]) {
-        try { docker(['rm', '-f', name]); } catch {}
-        try { docker(['inspect', name, '--format={{.Id}}']); cleanupErrors.push('container remained after cleanup'); } catch {}
+        try { docker(['inspect', name, '--format={{.Id}}']); cleanupErrors.push('container remains after ownership-checked cleanup'); }
+        catch (error) { if (!isDockerNotFoundError(error)) cleanupErrors.push('container absence could not be confirmed'); }
       }
       if (fs.existsSync(handle.tempDir)) cleanupErrors.push('supervisor temporary directory remained after cleanup');
     }
@@ -1596,15 +2043,24 @@ test('opt-in Playwright UI workflow through the local Mode C fixture, supervisor
     globalJobController._testRuntimeFailureDiagnostics = previousRuntimeFailureDiagnostics;
     if (priorNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = priorNodeEnv;
-    try { docker(['rm', '-f', fixtureName]); } catch {}
-    try { docker(['inspect', fixtureName, '--format={{.Id}}']); cleanupErrors.push('fixture container remained after cleanup'); } catch {}
-    try { docker(['network', 'rm', fixtureNetworkName]); } catch {}
-    try { docker(['network', 'inspect', fixtureNetworkName, '--format={{.Id}}']); cleanupErrors.push('fixture network remained after cleanup'); } catch {}
+    for (const resource of [
+      { kind: 'container', name: fixtureName, createdId: fixtureContainerId },
+      { kind: 'network', name: fixtureNetworkName, createdId: fixtureNetworkId }
+    ]) {
+      try {
+        const outcome = await removeOwnedDockerResource({ ...resource, ownerMarker: runOwnerId });
+        if (outcome.status === 'LEFT_UNTOUCHED') {
+          cleanupErrors.push(`${resource.kind} ownership unconfirmed (${outcome.reason}); resource left untouched`);
+        }
+      } catch {
+        cleanupErrors.push(`${resource.kind} ownership verification or cleanup failed; resource left untouched where ownership was not confirmed`);
+      }
+    }
     for (const created of createdCases) {
       const icase = cases.get(created.caseId);
       for (const artifactPath of icase?._interactiveArtifacts?.values() || []) {
         const resolved = path.resolve(artifactPath);
-        if (resolved.startsWith(screenshotRoot + path.sep)) {
+        if (resolved.startsWith(screenshotRoot + path.sep) && !existingFiles.has(path.basename(resolved))) {
           try { fs.rmSync(resolved, { force: true }); } catch { cleanupErrors.push('case artifact cleanup'); }
         }
       }

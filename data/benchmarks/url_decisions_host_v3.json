@@ -1,0 +1,106 @@
+{
+  "evaluatedAt": "2026-11-30T16:15:23.795Z",
+  "split": "registrable-domain-disjoint test split (15%), seed of evaluate_phiusiil_benchmark.js",
+  "hostOnly": {
+    "samples": 35248,
+    "phishing": 15024,
+    "legitimate": 20224,
+    "flaggedAsRisk": {
+      "accuracy": 0.8679,
+      "precision": 0.9141,
+      "phishingRecall": 0.7618,
+      "legitimateRecall": 0.9468,
+      "macroF1": 0.8613,
+      "falsePositiveRate": 0.0532,
+      "falseNegativeRate": 0.2382,
+      "confusion": {
+        "tp": 11445,
+        "fp": 1076,
+        "tn": 19148,
+        "fn": 3579
+      }
+    },
+    "phishingByState": {
+      "LOW_CONCERN": 0.1461,
+      "CAUTION": 0.5759,
+      "HIGH_RISK": 0.1858,
+      "INSUFFICIENT_INFORMATION": 0.0921,
+      "ANALYSIS_FAILED": 0
+    },
+    "legitimateByState": {
+      "LOW_CONCERN": 0.7554,
+      "CAUTION": 0.0489,
+      "HIGH_RISK": 0.0044,
+      "INSUFFICIENT_INFORMATION": 0.1914,
+      "ANALYSIS_FAILED": 0
+    }
+  },
+  "original": {
+    "samples": 35248,
+    "phishing": 15024,
+    "legitimate": 20224,
+    "flaggedAsRisk": {
+      "accuracy": 0.8715,
+      "precision": 0.9142,
+      "phishingRecall": 0.7708,
+      "legitimateRecall": 0.9463,
+      "macroF1": 0.8653,
+      "falsePositiveRate": 0.0537,
+      "falseNegativeRate": 0.2292,
+      "confusion": {
+        "tp": 11581,
+        "fp": 1087,
+        "tn": 19137,
+        "fn": 3443
+      }
+    },
+    "phishingByState": {
+      "LOW_CONCERN": 0.133,
+      "CAUTION": 0.5566,
+      "HIGH_RISK": 0.2142,
+      "INSUFFICIENT_INFORMATION": 0.0962,
+      "ANALYSIS_FAILED": 0
+    },
+    "legitimateByState": {
+      "LOW_CONCERN": 0.7228,
+      "CAUTION": 0.0494,
+      "HIGH_RISK": 0.0044,
+      "INSUFFICIENT_INFORMATION": 0.2235,
+      "ANALYSIS_FAILED": 0
+    }
+  },
+  "legitimateDeepLinkProbe": {
+    "samples": 40,
+    "phishing": 0,
+    "legitimate": 40,
+    "flaggedAsRisk": {
+      "accuracy": 0.875,
+      "precision": 0,
+      "phishingRecall": 0,
+      "legitimateRecall": 0.875,
+      "macroF1": 0.4667,
+      "falsePositiveRate": 0.125,
+      "falseNegativeRate": 0,
+      "confusion": {
+        "tp": 0,
+        "fp": 5,
+        "tn": 35,
+        "fn": 0
+      }
+    },
+    "phishingByState": {
+      "LOW_CONCERN": 0,
+      "CAUTION": 0,
+      "HIGH_RISK": 0,
+      "INSUFFICIENT_INFORMATION": 0,
+      "ANALYSIS_FAILED": 0
+    },
+    "legitimateByState": {
+      "LOW_CONCERN": 0.725,
+      "CAUTION": 0.125,
+      "HIGH_RISK": 0,
+      "INSUFFICIENT_INFORMATION": 0.15,
+      "ANALYSIS_FAILED": 0
+    }
+  }
+}

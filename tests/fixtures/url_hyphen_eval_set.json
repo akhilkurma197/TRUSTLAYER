@@ -1,0 +1,34 @@
+{
+  "note": "Small labelled evaluation set for URL model 4.0.0 behaviour on hyphenated and authentication-style names. 'real' entries are well-known legitimate or well-known abusive patterns; 'synthetic' legitimate entries are plausible benign names that were invented for this evaluation (they are labelled benign by construction, not by observation). Nothing here is fetched.",
+  "categories": {
+    "legit_hyphenated_real": {
+      "label": "benign",
+      "urls": ["https://www.t-mobile.com/", "https://www.coca-cola.com/", "https://www.mercedes-benz.com/", "https://www.rolls-royce.com/", "https://www.harley-davidson.com/", "https://www.x-rite.com/", "https://www.abn-amro.com/", "https://www.credit-suisse.com/", "https://www.saint-gobain.com/", "https://www.e-flux.com/"]
+    },
+    "legit_hyphenated_synthetic": {
+      "label": "benign",
+      "urls": ["https://sso-app.org/login", "https://acme-widgets.org/", "https://blue-harbor.org/", "https://north-wind.org/about", "https://green-valley-farms.org/", "https://city-library.org/catalog", "https://open-source-tools.org/docs", "https://my-notes.app/", "https://sso-portal.org/", "https://single-sign-on.org/", "https://app-store-tools.org/", "https://hr-self-service.org/login", "https://staff-portal.org/signin", "https://login-help.org/", "https://auth-guide.org/docs"]
+    },
+    "legit_subdomains": {
+      "label": "benign",
+      "urls": ["https://accounts.google.com/signin", "https://login.microsoftonline.com/", "https://signin.aws.amazon.com/", "https://id.atlassian.com/login", "https://login.salesforce.com/", "https://sso.godaddy.com/", "https://appleid.apple.com/", "https://accounts.spotify.com/login", "https://secure.checkout.visa.com/", "https://account.live.com/"]
+    },
+    "legit_auth_domains": {
+      "label": "benign",
+      "urls": ["https://www.okta.com/", "https://auth0.com/", "https://www.onelogin.com/", "https://login.live.com/", "https://accounts.firefox.com/", "https://www.duo.com/", "https://www.pingidentity.com/", "https://login.yahoo.com/", "https://www.paypal.com/signin", "https://www.stripe.com/"]
+    },
+    "legit_app_urls": {
+      "label": "benign",
+      "urls": ["https://github.com/login", "https://app.slack.com/client/T0123/C0123", "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit", "https://www.notion.so/workspace/Page-1a2b3c4d", "https://portal.azure.com/", "https://console.aws.amazon.com/console/home", "https://www.linkedin.com/feed/", "https://twitter.com/home", "https://www.dropbox.com/home", "https://trello.com/b/abcd1234/board"]
+    },
+    "lookalike_domains": {
+      "label": "phishing",
+      "urls": ["https://paypa1.com/signin", "https://rnicrosoft.com/login", "https://g00gle.com/accounts", "https://arnazon.com/ap/signin", "https://faceb00k.com/login", "https://dropb0x.com/login", "https://paypal-secure.com/login", "https://micros0ft-support.net/", "https://appleid-verify.top/", "https://netf1ix.com/login"]
+    },
+    "hyphenated_phishing_style": {
+      "label": "phishing",
+      "urls": ["https://secure-paypal-login-verify.top/signin", "https://account-update-apple.com/verify", "https://verify-your-bank-account.xyz/login", "https://login-microsoft-office365.click/", "https://confirm-identity-netflix.online/", "https://update-billing-amazon.info/", "https://sso-login-verify.top/", "https://bank-secure-signin.site/login", "https://www-paypal-com-account.top/", "https://secure-chase-online-banking.xyz/"]
+    }
+  },
+  "matchedPairWords": ["acme", "widgets", "harbor", "north", "wind", "valley", "farms", "library", "catalog", "open", "source", "tools", "notes", "portal", "staff", "single", "guide", "auth", "help", "store", "city", "green", "blue", "river", "stone", "bright", "cloud", "garden", "market", "studio", "design", "health", "travel", "music", "books", "sports", "energy", "labs", "works", "group"]
+}

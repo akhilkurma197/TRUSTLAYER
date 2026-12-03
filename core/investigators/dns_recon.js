@@ -23,7 +23,11 @@ export class DNSReconInvestigator {
    *   error: string|null
    * }>}
    */
-  static async resolve(hostname) {
+  static async investigate(hostname, options = {}) {
+    return this.resolve(hostname, options);
+  }
+
+  static async resolve(hostname, { signal = null } = {}) {
     const timestamp = Date.now();
     const cleanHost = (hostname || '').toLowerCase().trim();
 
@@ -49,10 +53,20 @@ export class DNSReconInvestigator {
       if (typeof process !== 'undefined' && process.versions && process.versions.node) {
         try {
           const dns = await import('dns/promises');
+          const resolver = new dns.Resolver();
+          const cancelResolver = () => resolver.cancel();
+          if (signal?.aborted) cancelResolver();
+          else signal?.addEventListener('abort', cancelResolver, { once: true });
           const [aRecords, nsRecords] = await Promise.allSettled([
-            dns.resolve4(cleanHost),
-            dns.resolveNs(cleanHost)
+            resolver.resolve4(cleanHost),
+            resolver.resolveNs(cleanHost)
           ]);
+          signal?.removeEventListener('abort', cancelResolver);
+
+          if (signal?.aborted) {
+            return { status: 'CANCELLED', hostname: cleanHost, ipAddresses: [], dnsRecords: [], nameservers: [],
+              asn: null, tlsMetadata: null, source: 'Local System Resolver (dns/promises)', timestamp, error: 'DNS lookup cancelled.' };
+          }
 
           const ips = aRecords.status === 'fulfilled' ? aRecords.value : [];
           const ns = nsRecords.status === 'fulfilled' ? nsRecords.value : [];
@@ -71,15 +85,24 @@ export class DNSReconInvestigator {
             error: null
           };
         } catch (nodeDnsErr) {
+          if (signal?.aborted) {
+            return { status: 'CANCELLED', hostname: cleanHost, ipAddresses: [], dnsRecords: [], nameservers: [],
+              asn: null, tlsMetadata: null, source: 'Local System Resolver (dns/promises)', timestamp, error: 'DNS lookup cancelled.' };
+          }
           // Fall through to DoH
         }
+      }
+
+      if (signal?.aborted) {
+        return { status: 'CANCELLED', hostname: cleanHost, ipAddresses: [], dnsRecords: [], nameservers: [],
+          asn: null, tlsMetadata: null, source: 'DNS Resolution Engine', timestamp, error: 'DNS lookup cancelled.' };
       }
 
       // 2. Browser & Fallback: Query Cloudflare DoH (DNS-over-HTTPS)
       const dohUrl = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(cleanHost)}&type=A`;
       const res = await fetch(dohUrl, {
         headers: { 'Accept': 'application/dns-json' },
-        signal: AbortSignal.timeout(3500)
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(3500)]) : AbortSignal.timeout(3500)
       });
 
       if (!res.ok) {

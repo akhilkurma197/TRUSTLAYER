@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { createApp } from '../backend/server.js';
 import { createCaseAccessCredential, verifyCaseAccessCredential } from '../core/case_access.js';
 import { InvestigationEngine } from '../core/investigation_engine.js';
+import { InvestigationOrchestrator } from '../core/orchestrator/index.js';
 
 const operatorToken = randomBytes(32).toString('base64url');
 const caseAId = `TL-2026-1031-1301-${randomBytes(6).toString('hex').toUpperCase()}`;
@@ -146,8 +147,17 @@ test('case credentials scope case data, SSE, interactions, screenshots, artifact
 test('case creation issues a one-time verifier-backed credential for local Mode A cases', async () => {
   const cases = new Map();
   const launchedCases = [];
-  const server = createApp({ apiToken: operatorToken, cases, investigateCase: (...args) => {
-    launchedCases.push(args);
+  // Mode A is routed through the shared orchestrator (executionPath ORCHESTRATOR);
+  // the legacy investigateCase hook is reserved for Mode C and must not run here.
+  const legacyLaunches = [];
+  const realOrchestrator = new InvestigationOrchestrator();
+  const orchestrator = Object.create(realOrchestrator);
+  orchestrator.startDeepInvestigation = (...args) => {
+    launchedCases.push([args[0].caseSchema]);
+    return realOrchestrator.startDeepInvestigation(...args);
+  };
+  const server = createApp({ apiToken: operatorToken, cases, orchestrator, investigateCase: (...args) => {
+    legacyLaunches.push(args);
     return InvestigationEngine.investigate(args[0]);
   } }).listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -173,8 +183,8 @@ test('case creation issues a one-time verifier-backed credential for local Mode 
     assert.equal(icase.target, 'http://127.0.0.1/');
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(launchedCases.length, 1, 'Mode A case creation must still start its investigation pipeline');
-    assert.equal(launchedCases[0].length, 1, 'the raw case credential must not be forwarded to the investigation pipeline');
-    assert.equal(launchedCases[0][0], icase);
+    assert.equal(legacyLaunches.length, 0, 'Mode A must not start the legacy Mode C pipeline');
+    assert.equal(launchedCases[0][0], icase.schema);
     for (let attempt = 0; attempt < 200 && !icase.schema.completedAt; attempt++) await new Promise(resolve => setTimeout(resolve, 10));
     assert.ok(icase.schema.completedAt, 'local-IP Mode A analysis should complete without target HTTP or public DNS');
     assert.equal(icase.schema.inspectionMode, 'URL_ONLY');

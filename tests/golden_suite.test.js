@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { URLParser } from '../core/ml/url_parser.js';
 import { URLFeatureExtractor } from '../core/ml/url_features.js';
 import { URLClassifier } from '../core/ml/url_classifier.js';
+import { MLInferenceEngine } from '../core/url/ml_inference_engine.js';
 import { InvestigationEngine, STAGE, EVIDENCE_TYPE, CASE_STATE } from '../core/investigation_engine.js';
 import { DNSReconInvestigator } from '../core/investigators/dns_recon.js';
 import { PageStructureExtractor } from '../core/investigators/page_extractor.js';
@@ -106,10 +107,10 @@ describe('Golden Test Suite — Feature Extraction & Entropy Math', () => {
 
 });
 
-describe('Golden Test Suite — Calibrated URL Model Inference', () => {
+describe('Golden Test Suite — Calibrated URL Model Inference (V1, the rollback model)', () => {
 
   it('predicts google.com as LEGITIMATE via trained model (NO hardcoded whitelist)', () => {
-    const pred = URLClassifier.predict('https://www.google.com');
+    const pred = MLInferenceEngine.predict('https://www.google.com', { model: 'v1' });
     assert.equal(pred.status, 'SUCCESS');
     assert.equal(pred.prediction, 'LEGITIMATE');
     assert.ok(pred.probabilityPhishing < 0.25, `Expected P(phishing) < 0.25, got ${pred.probabilityPhishing}`);
@@ -118,14 +119,14 @@ describe('Golden Test Suite — Calibrated URL Model Inference', () => {
   });
 
   it('predicts wikipedia.org as LEGITIMATE via trained model', () => {
-    const pred = URLClassifier.predict('https://en.wikipedia.org/wiki/Computer_security');
+    const pred = MLInferenceEngine.predict('https://en.wikipedia.org/wiki/Computer_security', { model: 'v1' });
     assert.equal(pred.status, 'SUCCESS');
     assert.equal(pred.prediction, 'LEGITIMATE');
     assert.ok(pred.probabilityPhishing < 0.25);
   });
 
   it('predicts phishing spoof URL as PHISHING with high confidence', () => {
-    const pred = URLClassifier.predict('http://hdfc-netbanking-verify.xyz/login.php?verify=1');
+    const pred = MLInferenceEngine.predict('http://hdfc-netbanking-verify.xyz/login.php?verify=1', { model: 'v1' });
     assert.equal(pred.status, 'SUCCESS');
     assert.equal(pred.prediction, 'PHISHING');
     assert.ok(pred.probabilityPhishing >= 0.75, `Expected P(phishing) >= 0.75, got ${pred.probabilityPhishing}`);

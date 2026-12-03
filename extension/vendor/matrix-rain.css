@@ -1,0 +1,180 @@
+/* Shared Matrix rain layer used by the dashboard and Investigation Console. */
+:root {
+  --bg-deep: #050907;
+  --bg-sidebar: rgba(5, 14, 10, .94);
+  --bg-header: rgba(5, 14, 10, .93);
+  --bg-panel: rgba(5, 14, 10, .88);
+  --bg-card: rgba(9, 21, 15, .93);
+  --bg-raised: #12251a;
+  --bg-hover: #193522;
+  --border: rgba(28, 73, 48, .72);
+  --border-subtle: rgba(28, 73, 48, .45);
+  --text-primary: #E8F2EC;
+  --text-secondary: #A4B8AA;
+  --text-muted: #8A9C8F;
+  --blue: #39E879;
+  --blue-dim: rgba(57, 232, 121, .13);
+  --green: #39E879;
+  --green-dim: rgba(57, 232, 121, .13);
+  --accent-blue: #39E879;
+  --accent-green: #39E879;
+}
+
+#matrix-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: .94;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* Keep application controls above the shared canvas while letting the rain show
+   through the large working surfaces. */
+.app-container { position: relative; z-index: 1; }
+.app-body { position: relative; }
+.app-workspace { background: rgba(4, 8, 6, .54) !important; }
+.app-sidebar { background: rgba(4, 8, 6, .78) !important; backdrop-filter: blur(8px); }
+.top-header { background: rgba(4, 8, 6, .76) !important; backdrop-filter: blur(8px); }
+.view-pane .card { background: rgba(8, 14, 11, .66) !important; }
+.findings-banner { background-color: rgba(8, 14, 11, .78) !important; }
+.status-bar { background: rgba(4, 8, 6, .8) !important; }
+
+/* The dashboard already uses glass cards; this only lowers their tint enough
+   for glyphs to remain visible without sacrificing readable text. */
+.app-layout { isolation: auto; }
+.sidebar { background-color: rgba(4, 8, 6, .79) !important; backdrop-filter: blur(8px); }
+.top-bar { background-color: rgba(4, 8, 6, .72) !important; backdrop-filter: blur(8px); }
+.content-container { position: relative; }
+.content-container > .dashboard-module > .card,
+.content-container > .dashboard-module .card.glass {
+  background: rgba(7, 14, 10, .68) !important;
+  backdrop-filter: blur(7px);
+}
+
+/* Persistent Console navigation toggle and desktop collapse. */
+.sidebar-toggle {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 1px solid rgba(57, 232, 121, .28);
+  border-radius: 7px;
+  background: rgba(10, 27, 17, .88);
+  color: #E8F2EC;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.sidebar-toggle:hover { background: rgba(24, 184, 90, .2); border-color: #39E879; }
+.sidebar-toggle span { width: 16px; height: 2px; border-radius: 2px; background: currentColor; }
+.sidebar-toggle:focus-visible,
+.sidebar-backdrop:focus-visible { outline: 2px solid #39E879; outline-offset: 3px; }
+.app-sidebar {
+  flex: 0 0 var(--sidebar-w);
+  overflow: hidden;
+  transition: flex-basis .26s ease, width .26s ease, transform .26s ease, opacity .18s ease, visibility .26s;
+}
+.sidebar-backdrop { display: none; }
+.app-container.sidebar-collapsed .app-sidebar {
+  width: 0;
+  min-width: 0;
+  flex-basis: 0;
+  border-right-width: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.app-container .nav-item.active {
+  color: #39E879;
+  border-color: rgba(57, 232, 121, .3);
+  background: rgba(24, 184, 90, .12);
+  box-shadow: inset 2px 0 #39E879;
+}
+.app-container .card-title { color: #39E879 !important; }
+.app-container .findings-banner.UNKNOWN,
+.app-container .findings-banner.INCOMPLETE {
+  background: rgba(9, 21, 15, .93) !important;
+}
+.app-container .mode-select-btn.active-mode-a,
+.app-container .mode-select-btn.active-mode-b {
+  background: linear-gradient(135deg, #16713B, #13552F) !important;
+  color: #F3FBF5 !important;
+  border-color: rgba(57, 232, 121, .65) !important;
+  box-shadow: 0 0 10px rgba(57, 232, 121, .22) !important;
+}
+.app-container .header-brand > a,
+.app-container .sidebar-scroll > div > a {
+  color: #39E879 !important;
+  border-color: rgba(57, 232, 121, .36) !important;
+  background: rgba(24, 184, 90, .1) !important;
+}
+.app-container .btn-primary:not(.btn-danger) {
+  color: #F3FBF5 !important;
+  background: linear-gradient(135deg, #16713B, #13552F) !important;
+  border-color: rgba(57, 232, 121, .52) !important;
+}
+.app-container .btn-primary:not(.btn-danger):hover {
+  background: linear-gradient(135deg, #198447, #17663A) !important;
+}
+
+@media (max-width: 760px) {
+  .top-header {
+    height: auto;
+    min-height: var(--header-h);
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 8px;
+  }
+  .header-brand { flex: 1 1 auto; min-width: 170px; }
+  .header-center-info { order: 3; flex: 1 1 100%; min-width: 0; overflow-x: auto; }
+  .header-actions { margin-left: auto; gap: 4px; }
+  .header-actions .btn { padding: 5px 7px; font-size: 9px; }
+  .app-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 80;
+    width: min(84vw, 290px);
+    min-width: 0;
+    flex: 0 0 min(84vw, 290px);
+    box-shadow: 18px 0 38px rgba(0, 0, 0, .45);
+    transform: translateX(0);
+  }
+  .app-container.sidebar-collapsed .app-sidebar {
+    width: min(84vw, 290px);
+    flex-basis: min(84vw, 290px);
+    transform: translateX(-105%);
+    border-right-width: 1px;
+  }
+  .sidebar-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 70;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: rgba(0, 0, 0, .58);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .2s ease, visibility .2s;
+  }
+  .app-container.sidebar-collapsed .sidebar-backdrop {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .app-container.sidebar-collapsed .app-sidebar { opacity: 1; visibility: visible; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar, .sidebar-toggle, .sidebar-backdrop { transition-duration: .01ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #matrix-bg { opacity: .52; }
+}

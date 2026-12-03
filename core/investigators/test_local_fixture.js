@@ -18,7 +18,17 @@ export function normalizeTestLocalFixturePolicy(input) {
       typeof input.networkName !== 'string' || !/^trustlayer-fixture-net-[a-f0-9]{8,24}$/.test(input.networkName)) {
     throw new TypeError('Invalid test-only local fixture policy.');
   }
-  return Object.freeze({ hostname: input.hostname, address: input.address, port: input.port, networkName: input.networkName });
+  const normalized = { hostname: input.hostname, address: input.address, port: input.port, networkName: input.networkName };
+  if (input.resourceOwnerId !== undefined || input.workerImageTag !== undefined) {
+    if (typeof input.resourceOwnerId !== 'string' || !/^[a-f0-9]{32}$/.test(input.resourceOwnerId) ||
+        typeof input.workerImageTag !== 'string' ||
+        !/^trustlayer-worker:phase4-fixture-[a-f0-9]{64}-[a-f0-9]{32}$/.test(input.workerImageTag)) {
+      throw new TypeError('Invalid test-only Docker resource ownership policy.');
+    }
+    normalized.resourceOwnerId = input.resourceOwnerId;
+    normalized.workerImageTag = input.workerImageTag;
+  }
+  return Object.freeze(normalized);
 }
 
 export function validateTestLocalFixtureUrl(urlValue, policy) {

@@ -1,17 +1,17 @@
 /**
- * Trust Layer - Cybercrime & Bank Dispute Forensic Evidence Certificate Generator
+ * Trust Layer - Cybercrime Investigation Evidence Certificate Generator
  */
 
 export class CertificateGenerator {
   /**
    * Generates a printable / downloadable Fraud Evidence Audit Certificate
-   * @param {Object} auditReport - Link, QR, or Payment Forensic Report
+   * @param {Object} auditReport - Link or QR analysis report
    * @returns {string} Styled HTML certificate string ready for print or modal display
    */
   static generateCertificateHTML(auditReport) {
     const certId = 'TL-' + Math.random().toString(36).substring(2, 9).toUpperCase();
     const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
-    const isThreat = auditReport.riskLevel === 'CRITICAL' || auditReport.riskLevel === 'FAKED / TAMPERED' || auditReport.riskLevel === 'HIGH';
+    const isThreat = auditReport.riskLevel === 'CRITICAL' || auditReport.riskLevel === 'HIGH';
 
     const hashString = JSON.stringify(auditReport) + certId + timestamp;
     const shaHash = this.simpleHash(hashString);
@@ -39,7 +39,7 @@ export class CertificateGenerator {
               </h2>
             </div>
             <p style="margin: 0; font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px;">
-              NATIONAL CYBERCRIME & BANK DISPUTE EVIDENCE COMPLIANCE
+              CYBERCRIME INVESTIGATION EVIDENCE SUMMARY
             </p>
           </div>
           <div style="text-align: right;">
@@ -69,7 +69,7 @@ export class CertificateGenerator {
           </div>
           <div style="text-align: right;">
             <div style="font-size: 22px; font-weight: 800; color: ${isThreat ? '#f87171' : '#34d399'};">
-              ${auditReport.riskPercentage || ((auditReport.tamperScore || auditReport.riskScore || 0) * 100).toFixed(0) + '%'}
+              ${auditReport.riskPercentage || ((auditReport.riskScore || 0) * 100).toFixed(0) + '%'}
             </div>
             <span style="font-size: 10px; color: #8b949e;">THREAT INDEX</span>
           </div>
@@ -83,21 +83,12 @@ export class CertificateGenerator {
           <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #c9d1d9;">
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
               <td style="padding: 10px; font-weight: 600; color: #8b949e; width: 30%;">Target Subject:</td>
-              <td style="padding: 10px; word-break: break-all; font-family: monospace;">${auditReport.url || auditReport.extractedFields?.appName || 'Payment Screenshot'}</td>
+              <td style="padding: 10px; word-break: break-all; font-family: monospace;">${auditReport.url || auditReport.rawPayload || 'Link or QR analysis'}</td>
             </tr>
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
               <td style="padding: 10px; font-weight: 600; color: #8b949e;">Audit Summary:</td>
               <td style="padding: 10px;">${auditReport.explanation}</td>
             </tr>
-            ${auditReport.extractedFields ? `
-              <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
-                <td style="padding: 10px; font-weight: 600; color: #8b949e;">Extracted Amount / UTR:</td>
-                <td style="padding: 10px;">
-                  Amount: <strong>${auditReport.extractedFields.amount}</strong> | 
-                  UTR Ref: <strong>${auditReport.extractedFields.utr}</strong> (Standard 12-Digit UPI Compliance Check)
-                </td>
-              </tr>
-            ` : ''}
             ${auditReport.brandImpersonation ? `
               <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
                 <td style="padding: 10px; font-weight: 600; color: #f87171;">Impersonated Brand:</td>

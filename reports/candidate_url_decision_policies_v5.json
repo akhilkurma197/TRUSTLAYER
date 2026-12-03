@@ -1,0 +1,1549 @@
+{
+  "reportVersion": "candidate-url-decision-policies-v1",
+  "generatedAt": "2026-11-07T08:15:17.319Z",
+  "status": "OFFLINE_EVALUATION_ONLY",
+  "datasetLabelsAreNotVerifiedOutcomes": true,
+  "identity": {
+    "candidateArtifactVersion": "url-model-candidate-v2.0.0",
+    "candidateArtifactManifestSha256": "5c57873ac0ebbba33e65735751ceb9729af1c808f246f7a4c2ac03fbc403052d",
+    "benchmarkSha256": "84f0ac32806b4aec5f0cf0caf5e9e235faa1874edaa63fb60374e1cd4dd4dc18",
+    "publicSuffixListSha256": "027fe126522e646b2335c3d564750d7223f0994a1a460107ce4f3a40bd682310",
+    "legacyCorpusSha256": "ab8914ec41f79d90632a30ee3252ca6c030b7c973aa3e17ea5cd2401c11c8001",
+    "splitSeed": "trustlayer-phiusiil-candidate-v2-2026-11-07",
+    "splitIntegrity": {
+      "domainOverlap": 0,
+      "nearDuplicateGroupOverlap": 0,
+      "exactUrlOverlap": 0
+    },
+    "partitions": {
+      "train": {
+        "records": 139719,
+        "domains": 119694,
+        "labelCounts": {
+          "legitimate": 80251,
+          "phishing": 59468
+        }
+      },
+      "validation": {
+        "records": 19883,
+        "domains": 16999,
+        "labelCounts": {
+          "legitimate": 11452,
+          "phishing": 8431
+        }
+      },
+      "calibration": {
+        "records": 19892,
+        "domains": 16254,
+        "labelCounts": {
+          "legitimate": 11451,
+          "phishing": 8441
+        }
+      },
+      "test": {
+        "records": 19908,
+        "domains": 14335,
+        "labelCounts": {
+          "legitimate": 11468,
+          "phishing": 8440
+        }
+      }
+    },
+    "earlierInspectedTestDomainsExcluded": 30012,
+    "productionModelSha256": "08c76466a5d6ed1133296fe6f31bffce869b75d2280888b54a48c9dd8fffa959"
+  },
+  "frozenReproduction": {
+    "candidateBinaryAtFrozenThreshold": {
+      "samples": 19908,
+      "accuracy": 0.9339461523005826,
+      "precision": 0.9830508474576272,
+      "recall": 0.8590047393364929,
+      "f1": 0.9168510907366424,
+      "macroF1": 0.9310308534804832,
+      "falsePositiveRate": 0.010899895361004535,
+      "falseNegativeRate": 0.14099526066350712,
+      "confusionMatrix": {
+        "tp": 7250,
+        "fp": 125,
+        "tn": 11343,
+        "fn": 1190
+      }
+    },
+    "productionBinaryAt0_5": {
+      "samples": 19908,
+      "accuracy": 0.7041390395820776,
+      "precision": 0.9945694336695112,
+      "recall": 0.30379146919431277,
+      "f1": 0.4654202214557996,
+      "macroF1": 0.6304460646135863,
+      "falsePositiveRate": 0.001220788280432508,
+      "falseNegativeRate": 0.6962085308056872,
+      "confusionMatrix": {
+        "tp": 2564,
+        "fp": 14,
+        "tn": 11454,
+        "fn": 5876
+      }
+    },
+    "candidateWithFrozenAbstention": {
+      "samples": 19908,
+      "precision": 0.9971333735666867,
+      "recall": 0.7830568720379147,
+      "f1": 0.8772232545792408,
+      "macroF1": 0.9132238168293338,
+      "falsePositiveRate": 0.0016567840948726893,
+      "falseNegativeRate": 0.2169431279620853,
+      "coverage": 0.9420333534257584,
+      "abstentionRate": 0.05796664657424151,
+      "classCounts": {
+        "phishing": 6628,
+        "legitimate": 12126,
+        "underReview": 1154
+      },
+      "confusionMatrix": {
+        "tp": 6609,
+        "fp": 19,
+        "tn": 11198,
+        "fn": 928,
+        "reviewPhishing": 903,
+        "reviewLegitimate": 251
+      }
+    },
+    "productionWithExistingAbstention": {
+      "samples": 19908,
+      "precision": 0.9981575310916628,
+      "recall": 0.25675355450236964,
+      "f1": 0.40844406747714634,
+      "macroF1": 0.6176324801510076,
+      "falsePositiveRate": 0.0003487966515521451,
+      "falseNegativeRate": 0.7432464454976303,
+      "coverage": 0.9226441631504922,
+      "abstentionRate": 0.07735583684950774,
+      "classCounts": {
+        "phishing": 2171,
+        "legitimate": 16197,
+        "underReview": 1540
+      },
+      "confusionMatrix": {
+        "tp": 2167,
+        "fp": 4,
+        "tn": 11437,
+        "fn": 4760,
+        "reviewPhishing": 1513,
+        "reviewLegitimate": 27
+      }
+    },
+    "productionRuleDisagreement": {
+      "counts": {
+        "agreement": 16016,
+        "disagreement": 1166,
+        "modelUnderReview": 1540,
+        "rulesUnderReview": 1262,
+        "bothUnderReview": 76
+      },
+      "crossTab": {
+        "LEGITIMATE": {
+          "SAFE": 15965,
+          "UNDER_REVIEW": 231,
+          "PHISHING": 1
+        },
+        "PHISHING": {
+          "UNDER_REVIEW": 955,
+          "SAFE": 1165,
+          "PHISHING": 51
+        },
+        "UNDER_REVIEW": {
+          "SAFE": 1464,
+          "UNDER_REVIEW": 76
+        }
+      }
+    },
+    "existingProductionAbstentionCount": 1540,
+    "ruleClassCounts": {
+      "PHISHING": 52,
+      "SAFE": 18594,
+      "UNDER_REVIEW": 1262
+    },
+    "probabilityReproduction": {
+      "candidateCalibrated": {
+        "records": 19908,
+        "minimum": 0.0001233386256584336,
+        "maximum": 0.9999999999999993,
+        "mean": 0.4371967315976561,
+        "orderedSourceScoreSha256": "00bc6c5b09ae491d5e7ce92b67a711308719a6125a95a6ad3e7d4264b5d57bb4"
+      },
+      "production": {
+        "records": 19908,
+        "minimum": 0,
+        "maximum": 1,
+        "mean": 0.1988785664054616,
+        "orderedSourceScoreSha256": "f80f86d1099290459914af09642df42811082e15e4ae156824eb39acf14ea0a9"
+      }
+    },
+    "orderedPredictionSha256": {
+      "candidate": "9ba5eaa426a8155ec8f149cd5e56af46067c9fef272afa81ec69e1d06f66d33e",
+      "production": "605144917fed595d350430ad264f78d8bfe78883e1b78d8ad94f128bc158a15d",
+      "rules": "3ce4f20b2f9b1567db6ceb9a6dabbb5b0d1d1740074e7e8b38c3b4127828a040"
+    },
+    "candidateStoredEvaluationMatched": true
+  },
+  "thresholdAndAbstentionGrid": [
+    {
+      "validationMaximumFpr": 0.001,
+      "validationSelection": {
+        "threshold": 0.9793829432961468,
+        "recall": 0.6181947574427707,
+        "fpr": 0.0009605309116311561,
+        "precision": 0.9978939306911736
+      },
+      "validationAbstention": {
+        "proposedMargin": 0.6955958173767434,
+        "selectedMargin": 0.020617055703853165,
+        "coverage": 0.7409344666297842,
+        "coveredErrorRate": 0.17207439587292966,
+        "targetCoveredErrorRate": 0.05,
+        "targetMet": false,
+        "classCounts": {
+          "phishing": 763,
+          "legitimate": 13969,
+          "underReview": 5151
+        }
+      },
+      "testBinaryWithoutAbstention": {
+        "samples": 19908,
+        "precision": 0.9991661107404937,
+        "recall": 0.7098341232227489,
+        "f1": 0.8300083125519534,
+        "macroF1": 0.8666590026116742,
+        "falsePositiveRate": 0.00043599581444018137,
+        "falseNegativeRate": 0.2901658767772512,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 5996,
+          "legitimate": 13912,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 5991,
+          "fp": 5,
+          "tn": 11463,
+          "fn": 2449,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      },
+      "testWithValidationSelectedAbstention": {
+        "samples": 19908,
+        "precision": 1,
+        "recall": 0.03139810426540284,
+        "f1": 0.060884549109707066,
+        "macroF1": 0.4882894856783952,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0.9686018957345972,
+        "coverage": 0.6944444444444444,
+        "abstentionRate": 0.3055555555555556,
+        "classCounts": {
+          "phishing": 265,
+          "legitimate": 13560,
+          "underReview": 6083
+        },
+        "confusionMatrix": {
+          "tp": 265,
+          "fp": 0,
+          "tn": 11459,
+          "fn": 2101,
+          "reviewPhishing": 6074,
+          "reviewLegitimate": 9
+        }
+      },
+      "operatingPoint": {
+        "threshold": 0.9793829432961468,
+        "abstentionMargin": 0.020617055703853165
+      }
+    },
+    {
+      "validationMaximumFpr": 0.0025,
+      "validationSelection": {
+        "threshold": 0.9184359492730946,
+        "recall": 0.7712015182066184,
+        "fpr": 0.0024449877750611247,
+        "precision": 0.9957120980091884
+      },
+      "validationAbstention": {
+        "proposedMargin": 0.6346488233536911,
+        "selectedMargin": 0.08156404972690542,
+        "coverage": 0.6844037620077453,
+        "coveredErrorRate": 0.10684891240446796,
+        "targetCoveredErrorRate": 0.05,
+        "targetMet": false,
+        "classCounts": {
+          "phishing": 763,
+          "legitimate": 12845,
+          "underReview": 6275
+        }
+      },
+      "testBinaryWithoutAbstention": {
+        "samples": 19908,
+        "precision": 0.9955303933253874,
+        "recall": 0.7917061611374407,
+        "f1": 0.8819957761351637,
+        "macroF1": 0.9047507262122461,
+        "falsePositiveRate": 0.0026159748866410883,
+        "falseNegativeRate": 0.20829383886255926,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 6712,
+          "legitimate": 13196,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 6682,
+          "fp": 30,
+          "tn": 11438,
+          "fn": 1758,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      },
+      "testWithValidationSelectedAbstention": {
+        "samples": 19908,
+        "precision": 1,
+        "recall": 0.03139810426540284,
+        "f1": 0.060884549109707066,
+        "macroF1": 0.5002517276605204,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0.9686018957345972,
+        "coverage": 0.6551637532650191,
+        "abstentionRate": 0.3448362467349809,
+        "classCounts": {
+          "phishing": 265,
+          "legitimate": 12778,
+          "underReview": 6865
+        },
+        "confusionMatrix": {
+          "tp": 265,
+          "fp": 0,
+          "tn": 11391,
+          "fn": 1387,
+          "reviewPhishing": 6788,
+          "reviewLegitimate": 77
+        }
+      },
+      "operatingPoint": {
+        "threshold": 0.9184359492730946,
+        "abstentionMargin": 0.08156404972690542
+      }
+    },
+    {
+      "validationMaximumFpr": 0.005,
+      "validationSelection": {
+        "threshold": 0.8504547342101374,
+        "recall": 0.8230340410390227,
+        "fpr": 0.0049772965420887185,
+        "precision": 0.991852487135506
+      },
+      "validationAbstention": {
+        "proposedMargin": 0.5666676082907338,
+        "selectedMargin": 0.1495452647898626,
+        "coverage": 0.6612181260373183,
+        "coveredErrorRate": 0.08260439644025253,
+        "targetCoveredErrorRate": 0.05,
+        "targetMet": false,
+        "classCounts": {
+          "phishing": 763,
+          "legitimate": 12384,
+          "underReview": 6736
+        }
+      },
+      "testBinaryWithoutAbstention": {
+        "samples": 19908,
+        "precision": 0.9899929527836504,
+        "recall": 0.8322274881516588,
+        "f1": 0.9042806565819118,
+        "macroF1": 0.9215196784000947,
+        "falsePositiveRate": 0.006191140565050575,
+        "falseNegativeRate": 0.16777251184834124,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 7095,
+          "legitimate": 12813,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 7024,
+          "fp": 71,
+          "tn": 11397,
+          "fn": 1416,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      },
+      "testWithValidationSelectedAbstention": {
+        "samples": 19908,
+        "precision": 1,
+        "recall": 0.03139810426540284,
+        "f1": 0.060884549109707066,
+        "macroF1": 0.50420369630018,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0.9686018957345972,
+        "coverage": 0.6356741008639742,
+        "abstentionRate": 0.3643258991360257,
+        "classCounts": {
+          "phishing": 265,
+          "legitimate": 12390,
+          "underReview": 7253
+        },
+        "confusionMatrix": {
+          "tp": 265,
+          "fp": 0,
+          "tn": 11303,
+          "fn": 1087,
+          "reviewPhishing": 7088,
+          "reviewLegitimate": 165
+        }
+      },
+      "operatingPoint": {
+        "threshold": 0.8504547342101374,
+        "abstentionMargin": 0.1495452647898626
+      }
+    },
+    {
+      "validationMaximumFpr": 0.01,
+      "validationSelection": {
+        "threshold": 0.7580277259278897,
+        "recall": 0.8562448108172221,
+        "fpr": 0.009954593084177437,
+        "precision": 0.984453838810855
+      },
+      "validationAbstention": {
+        "proposedMargin": 0.17279264460447485,
+        "selectedMargin": 0.17279264460447485,
+        "coverage": 0.9311472111854348,
+        "coveredErrorRate": 0.04996219077454899,
+        "targetCoveredErrorRate": 0.05,
+        "targetMet": true,
+        "classCounts": {
+          "phishing": 6405,
+          "legitimate": 12109,
+          "underReview": 1369
+        }
+      },
+      "testBinaryWithoutAbstention": {
+        "samples": 19908,
+        "precision": 0.9830508474576272,
+        "recall": 0.8590047393364929,
+        "f1": 0.9168510907366424,
+        "macroF1": 0.9310308534804832,
+        "falsePositiveRate": 0.010899895361004535,
+        "falseNegativeRate": 0.14099526066350712,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 7375,
+          "legitimate": 12533,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 7250,
+          "fp": 125,
+          "tn": 11343,
+          "fn": 1190,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      },
+      "testWithValidationSelectedAbstention": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      },
+      "operatingPoint": {
+        "threshold": 0.7580277259278897,
+        "abstentionMargin": 0.17279264460447485
+      }
+    },
+    {
+      "validationMaximumFpr": 0.02,
+      "validationSelection": {
+        "threshold": 0.5974293941733123,
+        "recall": 0.8905230696240066,
+        "fpr": 0.01999650716032134,
+        "precision": 0.9704019645857568
+      },
+      "validationAbstention": {
+        "proposedMargin": 0.07782972210130423,
+        "selectedMargin": 0.07782972210130423,
+        "coverage": 0.9807373132827039,
+        "coveredErrorRate": 0.05,
+        "targetCoveredErrorRate": 0.05,
+        "targetMet": true,
+        "classCounts": {
+          "phishing": 7561,
+          "legitimate": 11939,
+          "underReview": 383
+        }
+      },
+      "testBinaryWithoutAbstention": {
+        "samples": 19908,
+        "precision": 0.9670967741935483,
+        "recall": 0.8880331753554502,
+        "f1": 0.925880172946263,
+        "macroF1": 0.9375443360287059,
+        "falsePositiveRate": 0.02223578653644925,
+        "falseNegativeRate": 0.11196682464454977,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 7750,
+          "legitimate": 12158,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 7495,
+          "fp": 255,
+          "tn": 11213,
+          "fn": 945,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      },
+      "testWithValidationSelectedAbstention": {
+        "samples": 19908,
+        "precision": 0.9761087645195353,
+        "recall": 0.8761848341232228,
+        "f1": 0.9234515484515485,
+        "macroF1": 0.9363787744393126,
+        "falsePositiveRate": 0.015783048482734565,
+        "falseNegativeRate": 0.12381516587677725,
+        "coverage": 0.9806610407876231,
+        "abstentionRate": 0.019338959212376935,
+        "classCounts": {
+          "phishing": 7576,
+          "legitimate": 11947,
+          "underReview": 385
+        },
+        "confusionMatrix": {
+          "tp": 7395,
+          "fp": 181,
+          "tn": 11114,
+          "fn": 833,
+          "reviewPhishing": 212,
+          "reviewLegitimate": 173
+        }
+      },
+      "operatingPoint": {
+        "threshold": 0.5974293941733123,
+        "abstentionMargin": 0.07782972210130423
+      }
+    }
+  ],
+  "fixedMarginGridAtFrozenThreshold": [
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9830508474576272,
+        "recall": 0.8590047393364929,
+        "f1": 0.9168510907366424,
+        "macroF1": 0.9310308534804832,
+        "falsePositiveRate": 0.010899895361004535,
+        "falseNegativeRate": 0.14099526066350712,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 7375,
+          "legitimate": 12533,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 7250,
+          "fp": 125,
+          "tn": 11343,
+          "fn": 1190,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0.05,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9863165169315826,
+        "recall": 0.8454976303317535,
+        "f1": 0.9104944178628388,
+        "macroF1": 0.9290041728655709,
+        "falsePositiveRate": 0.008632717125915592,
+        "falseNegativeRate": 0.15450236966824646,
+        "coverage": 0.98653807514567,
+        "abstentionRate": 0.013461924854329918,
+        "classCounts": {
+          "phishing": 7235,
+          "legitimate": 12405,
+          "underReview": 268
+        },
+        "confusionMatrix": {
+          "tp": 7136,
+          "fp": 99,
+          "tn": 11310,
+          "fn": 1095,
+          "reviewPhishing": 209,
+          "reviewLegitimate": 59
+        }
+      }
+    },
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0.1,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9907735982966643,
+        "recall": 0.8270142180094787,
+        "f1": 0.9015175976751695,
+        "macroF1": 0.9250055586423314,
+        "falsePositiveRate": 0.0056679455877223575,
+        "falseNegativeRate": 0.17298578199052134,
+        "coverage": 0.9715189873417721,
+        "abstentionRate": 0.028481012658227847,
+        "classCounts": {
+          "phishing": 7045,
+          "legitimate": 12296,
+          "underReview": 567
+        },
+        "confusionMatrix": {
+          "tp": 6980,
+          "fp": 65,
+          "tn": 11270,
+          "fn": 1026,
+          "reviewPhishing": 434,
+          "reviewLegitimate": 133
+        }
+      }
+    },
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0.15,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9948408018867925,
+        "recall": 0.7996445497630332,
+        "f1": 0.8866263794009459,
+        "macroF1": 0.9178629487264305,
+        "falsePositiveRate": 0.0030519707010812696,
+        "falseNegativeRate": 0.20035545023696683,
+        "coverage": 0.9528832630098453,
+        "abstentionRate": 0.047116736990154715,
+        "classCounts": {
+          "phishing": 6784,
+          "legitimate": 12186,
+          "underReview": 938
+        },
+        "confusionMatrix": {
+          "tp": 6749,
+          "fp": 35,
+          "tn": 11225,
+          "fn": 961,
+          "reviewPhishing": 730,
+          "reviewLegitimate": 208
+        }
+      }
+    },
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0.17279264460447485,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      }
+    },
+    {
+      "threshold": 0.7580277259278897,
+      "abstentionMargin": 0.2,
+      "test": {
+        "samples": 19908,
+        "precision": 0.9985833464504958,
+        "recall": 0.7516587677725118,
+        "f1": 0.8577029676198202,
+        "macroF1": 0.9034688307486857,
+        "falsePositiveRate": 0.0007847924659923265,
+        "falseNegativeRate": 0.24834123222748816,
+        "coverage": 0.924502712477396,
+        "abstentionRate": 0.07549728752260398,
+        "classCounts": {
+          "phishing": 6353,
+          "legitimate": 12052,
+          "underReview": 1503
+        },
+        "confusionMatrix": {
+          "tp": 6344,
+          "fp": 9,
+          "tn": 11163,
+          "fn": 889,
+          "reviewPhishing": 1207,
+          "reviewLegitimate": 296
+        }
+      }
+    }
+  ],
+  "recommendedValidationSelectedProfiles": [
+    {
+      "name": "conservative",
+      "selection": {
+        "validationMaximumFpr": 0.001,
+        "validationCoveredErrorTarget": 0.03,
+        "validationThreshold": 0.9793829432961468,
+        "validationRecall": 0.6181947574427707,
+        "validationFpr": 0.0009605309116311561,
+        "validationPrecision": 0.9978939306911736,
+        "proposedAbstentionMargin": 0.9371849598524309,
+        "abstentionMargin": 0.020617055703853165,
+        "validationCoverage": 0.7409344666297842,
+        "validationCoveredErrorRate": 0.17207439587292966,
+        "coveredErrorTargetMet": false,
+        "validationClassCounts": {
+          "phishing": 763,
+          "legitimate": 13969,
+          "underReview": 5151
+        }
+      },
+      "test": {
+        "samples": 19908,
+        "precision": 1,
+        "recall": 0.03139810426540284,
+        "f1": 0.060884549109707066,
+        "macroF1": 0.4882894856783952,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0.9686018957345972,
+        "coverage": 0.6944444444444444,
+        "abstentionRate": 0.3055555555555556,
+        "classCounts": {
+          "phishing": 265,
+          "legitimate": 13560,
+          "underReview": 6083
+        },
+        "confusionMatrix": {
+          "tp": 265,
+          "fp": 0,
+          "tn": 11459,
+          "fn": 2101,
+          "reviewPhishing": 6074,
+          "reviewLegitimate": 9
+        }
+      }
+    },
+    {
+      "name": "balanced",
+      "selection": {
+        "validationMaximumFpr": 0.01,
+        "validationCoveredErrorTarget": 0.05,
+        "validationThreshold": 0.7580277259278897,
+        "validationRecall": 0.8562448108172221,
+        "validationFpr": 0.009954593084177437,
+        "validationPrecision": 0.984453838810855,
+        "proposedAbstentionMargin": 0.17279264460447485,
+        "abstentionMargin": 0.17279264460447485,
+        "validationCoverage": 0.9311472111854348,
+        "validationCoveredErrorRate": 0.04996219077454899,
+        "coveredErrorTargetMet": true,
+        "validationClassCounts": {
+          "phishing": 6405,
+          "legitimate": 12109,
+          "underReview": 1369
+        }
+      },
+      "test": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      }
+    },
+    {
+      "name": "high_sensitivity",
+      "selection": {
+        "validationMaximumFpr": 0.02,
+        "validationCoveredErrorTarget": 0.08,
+        "validationThreshold": 0.5974293941733123,
+        "validationRecall": 0.8905230696240066,
+        "validationFpr": 0.01999650716032134,
+        "validationPrecision": 0.9704019645857568,
+        "proposedAbstentionMargin": 2.220446049250313e-16,
+        "abstentionMargin": 2.220446049250313e-16,
+        "validationCoverage": 0.999949705778806,
+        "validationCoveredErrorRate": 0.057891560205210746,
+        "coveredErrorTargetMet": true,
+        "validationClassCounts": {
+          "phishing": 7736,
+          "legitimate": 12146,
+          "underReview": 1
+        }
+      },
+      "test": {
+        "samples": 19908,
+        "precision": 0.9670967741935483,
+        "recall": 0.8880331753554502,
+        "f1": 0.925880172946263,
+        "macroF1": 0.9375443360287059,
+        "falsePositiveRate": 0.02223578653644925,
+        "falseNegativeRate": 0.11196682464454977,
+        "coverage": 1,
+        "abstentionRate": 0,
+        "classCounts": {
+          "phishing": 7750,
+          "legitimate": 12158,
+          "underReview": 0
+        },
+        "confusionMatrix": {
+          "tp": 7495,
+          "fp": 255,
+          "tn": 11213,
+          "fn": 945,
+          "reviewPhishing": 0,
+          "reviewLegitimate": 0
+        }
+      }
+    }
+  ],
+  "combinedPoliciesAtFrozenCandidatePolicy": {
+    "A_production_alone": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 0.9981575310916628,
+        "recall": 0.25675355450236964,
+        "f1": 0.40844406747714634,
+        "macroF1": 0.6176324801510076,
+        "falsePositiveRate": 0.0003487966515521451,
+        "falseNegativeRate": 0.7432464454976303,
+        "coverage": 0.9226441631504922,
+        "abstentionRate": 0.07735583684950774,
+        "classCounts": {
+          "phishing": 2171,
+          "legitimate": 16197,
+          "underReview": 1540
+        },
+        "confusionMatrix": {
+          "tp": 2167,
+          "fp": 4,
+          "tn": 11437,
+          "fn": 4760,
+          "reviewPhishing": 1513,
+          "reviewLegitimate": 27
+        }
+      },
+      "binaryAt0_5": {
+        "samples": 19908,
+        "accuracy": 0.7041390395820776,
+        "precision": 0.9945694336695112,
+        "recall": 0.30379146919431277,
+        "f1": 0.4654202214557996,
+        "macroF1": 0.6304460646135863,
+        "falsePositiveRate": 0.001220788280432508,
+        "falseNegativeRate": 0.6962085308056872,
+        "confusionMatrix": {
+          "tp": 2564,
+          "fp": 14,
+          "tn": 11454,
+          "fn": 5876
+        }
+      }
+    },
+    "B_candidate_alone": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      },
+      "binaryAtThreshold": {
+        "samples": 19908,
+        "accuracy": 0.9339461523005826,
+        "precision": 0.9830508474576272,
+        "recall": 0.8590047393364929,
+        "f1": 0.9168510907366424,
+        "macroF1": 0.9310308534804832,
+        "falsePositiveRate": 0.010899895361004535,
+        "falseNegativeRate": 0.14099526066350712,
+        "confusionMatrix": {
+          "tp": 7250,
+          "fp": 125,
+          "tn": 11343,
+          "fn": 1190
+        }
+      }
+    },
+    "C_candidate_parallel_rules": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      },
+      "disagreement": {
+        "counts": {
+          "agreement": 12156,
+          "disagreement": 5372,
+          "modelUnderReview": 1154,
+          "rulesUnderReview": 1262,
+          "bothUnderReview": 36
+        },
+        "crossTab": {
+          "LEGITIMATE": {
+            "SAFE": 12104,
+            "UNDER_REVIEW": 22
+          },
+          "PHISHING": {
+            "UNDER_REVIEW": 1204,
+            "SAFE": 5372,
+            "PHISHING": 52
+          },
+          "UNDER_REVIEW": {
+            "SAFE": 1118,
+            "UNDER_REVIEW": 36
+          }
+        }
+      }
+    },
+    "C_candidate_positive_rule_override": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 0.9971333735666867,
+        "recall": 0.7830568720379147,
+        "f1": 0.8772232545792408,
+        "macroF1": 0.9132238168293338,
+        "falsePositiveRate": 0.0016567840948726893,
+        "falseNegativeRate": 0.2169431279620853,
+        "coverage": 0.9420333534257584,
+        "abstentionRate": 0.05796664657424151,
+        "classCounts": {
+          "phishing": 6628,
+          "legitimate": 12126,
+          "underReview": 1154
+        },
+        "confusionMatrix": {
+          "tp": 6609,
+          "fp": 19,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 903,
+          "reviewLegitimate": 251
+        }
+      },
+      "disagreement": {
+        "counts": {
+          "agreement": 12156,
+          "disagreement": 5372,
+          "modelUnderReview": 1154,
+          "rulesUnderReview": 1262,
+          "bothUnderReview": 36
+        },
+        "crossTab": {
+          "LEGITIMATE": {
+            "SAFE": 12104,
+            "UNDER_REVIEW": 22
+          },
+          "PHISHING": {
+            "UNDER_REVIEW": 1204,
+            "SAFE": 5372,
+            "PHISHING": 52
+          },
+          "UNDER_REVIEW": {
+            "SAFE": 1118,
+            "UNDER_REVIEW": 36
+          }
+        }
+      }
+    },
+    "D_conservative_rule_corroboration": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 1,
+        "recall": 0.006161137440758294,
+        "f1": 0.01224682053697598,
+        "macroF1": 0.4804149425949771,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0.9938388625592417,
+        "coverage": 0.6106088004822182,
+        "abstentionRate": 0.3893911995177818,
+        "classCounts": {
+          "phishing": 52,
+          "legitimate": 12104,
+          "underReview": 7752
+        },
+        "confusionMatrix": {
+          "tp": 52,
+          "fp": 0,
+          "tn": 11180,
+          "fn": 924,
+          "reviewPhishing": 7464,
+          "reviewLegitimate": 288
+        }
+      },
+      "disagreement": {
+        "counts": {
+          "agreement": 12156,
+          "disagreement": 0,
+          "modelUnderReview": 7752,
+          "rulesUnderReview": 1262,
+          "bothUnderReview": 1262
+        },
+        "crossTab": {
+          "LEGITIMATE": {
+            "SAFE": 12104
+          },
+          "UNDER_REVIEW": {
+            "UNDER_REVIEW": 1262,
+            "SAFE": 6490
+          },
+          "PHISHING": {
+            "PHISHING": 52
+          }
+        }
+      }
+    },
+    "E_abstain_on_directional_disagreement": {
+      "metrics": {
+        "samples": 19908,
+        "precision": 0.9928343949044586,
+        "recall": 0.1477488151658768,
+        "f1": 0.25721947194719474,
+        "macroF1": 0.6032219255133109,
+        "falsePositiveRate": 0.0007847924659923265,
+        "falseNegativeRate": 0.8522511848341232,
+        "coverage": 0.6721920835844887,
+        "abstentionRate": 0.3278079164155113,
+        "classCounts": {
+          "phishing": 1256,
+          "legitimate": 12126,
+          "underReview": 6526
+        },
+        "confusionMatrix": {
+          "tp": 1247,
+          "fp": 9,
+          "tn": 11198,
+          "fn": 928,
+          "reviewPhishing": 6265,
+          "reviewLegitimate": 261
+        }
+      },
+      "disagreement": {
+        "counts": {
+          "agreement": 12156,
+          "disagreement": 0,
+          "modelUnderReview": 6526,
+          "rulesUnderReview": 1262,
+          "bothUnderReview": 36
+        },
+        "crossTab": {
+          "LEGITIMATE": {
+            "SAFE": 12104,
+            "UNDER_REVIEW": 22
+          },
+          "PHISHING": {
+            "UNDER_REVIEW": 1204,
+            "PHISHING": 52
+          },
+          "UNDER_REVIEW": {
+            "SAFE": 6490,
+            "UNDER_REVIEW": 36
+          }
+        }
+      }
+    }
+  },
+  "candidateRuleDisagreement": {
+    "counts": {
+      "agreement": 12156,
+      "disagreement": 5372,
+      "modelUnderReview": 1154,
+      "rulesUnderReview": 1262,
+      "bothUnderReview": 36
+    },
+    "crossTab": {
+      "LEGITIMATE": {
+        "SAFE": 12104,
+        "UNDER_REVIEW": 22
+      },
+      "PHISHING": {
+        "UNDER_REVIEW": 1204,
+        "SAFE": 5372,
+        "PHISHING": 52
+      },
+      "UNDER_REVIEW": {
+        "SAFE": 1118,
+        "UNDER_REVIEW": 36
+      }
+    }
+  },
+  "falsePositiveAnalysis": {
+    "operatingPoint": "candidate binary at the frozen v2 threshold, before abstention",
+    "threshold": 0.7580277259278897,
+    "falsePositiveCount": 125,
+    "falseNegativeCount": 1190,
+    "falsePositiveRowsSentToReviewByFrozenMargin": 251,
+    "groups": {
+      "probabilityBand": {
+        "<0.85": 52,
+        "<0.95": 62,
+        "0.95+": 11
+      },
+      "urlLength": {
+        "<50": 108,
+        "<30": 14,
+        "<75": 3
+      },
+      "hostnameLength": {
+        "<25": 46,
+        "<35": 66,
+        "<50": 13
+      },
+      "subdomains": {
+        "<2": 117,
+        "<3": 5,
+        "<5": 3
+      },
+      "pathSegments": {
+        "<1": 125
+      },
+      "queryParameters": {
+        "<1": 125
+      },
+      "ruleClassification": {
+        "SAFE": 104,
+        "UNDER_REVIEW": 21
+      },
+      "tld": {
+        ".com": 53,
+        ".de": 5,
+        ".org": 6,
+        ".co.uk": 7,
+        ".fr": 2,
+        ".info": 34,
+        ".cc": 1,
+        ".xyz": 1,
+        ".ca": 1,
+        ".biz": 5,
+        ".com.au": 1,
+        ".online": 1,
+        ".live": 1,
+        ".au": 1,
+        ".net": 1,
+        ".jp": 1,
+        ".uk": 1,
+        ".edu": 1,
+        ".site": 1,
+        ".cz": 1
+      },
+      "featurePatterns": {
+        "highHostnameEntropy": 77,
+        "hasHttps": 125,
+        "sensitiveKeyword": 25,
+        "brandTokenMismatch": 5,
+        "suspiciousTld": 44,
+        "deepSubdomains": 3
+      }
+    },
+    "featurePrevalenceComparedWithAllTestLegitimateLabels": {
+      "ipAddress": {
+        "falsePositiveCount": 0,
+        "falsePositiveRate": 0,
+        "labeledLegitimateCount": 0,
+        "labeledLegitimateRate": 0,
+        "prevalenceRatio": null
+      },
+      "punycode": {
+        "falsePositiveCount": 0,
+        "falsePositiveRate": 0,
+        "labeledLegitimateCount": 0,
+        "labeledLegitimateRate": 0,
+        "prevalenceRatio": null
+      },
+      "suspiciousTld": {
+        "falsePositiveCount": 44,
+        "falsePositiveRate": 0.352,
+        "labeledLegitimateCount": 96,
+        "labeledLegitimateRate": 0.008371119637251482,
+        "prevalenceRatio": 42.04933333333333
+      },
+      "brandTokenMismatch": {
+        "falsePositiveCount": 5,
+        "falsePositiveRate": 0.04,
+        "labeledLegitimateCount": 14,
+        "labeledLegitimateRate": 0.001220788280432508,
+        "prevalenceRatio": 32.76571428571428
+      },
+      "sensitiveKeyword": {
+        "falsePositiveCount": 25,
+        "falsePositiveRate": 0.2,
+        "labeledLegitimateCount": 104,
+        "labeledLegitimateRate": 0.009068712940355772,
+        "prevalenceRatio": 22.053846153846155
+      },
+      "highHostnameEntropy": {
+        "falsePositiveCount": 77,
+        "falsePositiveRate": 0.616,
+        "labeledLegitimateCount": 1281,
+        "labeledLegitimateRate": 0.11170212765957446,
+        "prevalenceRatio": 5.514666666666667
+      },
+      "deepSubdomains": {
+        "falsePositiveCount": 3,
+        "falsePositiveRate": 0.024,
+        "labeledLegitimateCount": 145,
+        "labeledLegitimateRate": 0.01264387861876526,
+        "prevalenceRatio": 1.898151724137931
+      },
+      "longUrl": {
+        "falsePositiveCount": 0,
+        "falsePositiveRate": 0,
+        "labeledLegitimateCount": 0,
+        "labeledLegitimateRate": 0,
+        "prevalenceRatio": null
+      },
+      "highDigitRatio": {
+        "falsePositiveCount": 0,
+        "falsePositiveRate": 0,
+        "labeledLegitimateCount": 0,
+        "labeledLegitimateRate": 0,
+        "prevalenceRatio": null
+      },
+      "hasHttps": {
+        "falsePositiveCount": 125,
+        "falsePositiveRate": 1,
+        "labeledLegitimateCount": 11468,
+        "labeledLegitimateRate": 1,
+        "prevalenceRatio": 1
+      },
+      "shortener": {
+        "falsePositiveCount": 0,
+        "falsePositiveRate": 0,
+        "labeledLegitimateCount": 0,
+        "labeledLegitimateRate": 0,
+        "prevalenceRatio": null
+      }
+    },
+    "largestAbsoluteStandardizedModelWeights": [
+      {
+        "feature": "has_https",
+        "standardizedWeight": -0.5681493798726727
+      },
+      {
+        "feature": "digit_ratio",
+        "standardizedWeight": 0.24644140289923805
+      },
+      {
+        "feature": "path_entropy",
+        "standardizedWeight": 0.21436037221713827
+      },
+      {
+        "feature": "has_suspicious_tld",
+        "standardizedWeight": 0.18933768870632536
+      },
+      {
+        "feature": "num_hyphens",
+        "standardizedWeight": 0.18306362854811176
+      },
+      {
+        "feature": "num_path_segments",
+        "standardizedWeight": 0.16612857176046905
+      },
+      {
+        "feature": "url_entropy",
+        "standardizedWeight": 0.1591008382624712
+      },
+      {
+        "feature": "hostname_length",
+        "standardizedWeight": 0.1284085740253505
+      },
+      {
+        "feature": "path_length",
+        "standardizedWeight": 0.12394810284852689
+      },
+      {
+        "feature": "num_slashes",
+        "standardizedWeight": 0.12023205496671878
+      }
+    ],
+    "redactedExamples": [
+      {
+        "sourceRecordId": "uci-967-record-638",
+        "probability": 0.7758035173474437,
+        "ruleClassification": "SAFE",
+        "urlLength": 30,
+        "hostnameLength": 21,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-1575",
+        "probability": 0.8917822048601254,
+        "ruleClassification": "SAFE",
+        "urlLength": 40,
+        "hostnameLength": 31,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-7928",
+        "probability": 0.8188336189423706,
+        "ruleClassification": "SAFE",
+        "urlLength": 36,
+        "hostnameLength": 27,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-8399",
+        "probability": 0.8832438308407062,
+        "ruleClassification": "SAFE",
+        "urlLength": 33,
+        "hostnameLength": 24,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "sensitiveKeyword",
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-8551",
+        "probability": 0.8603854500234225,
+        "ruleClassification": "SAFE",
+        "urlLength": 40,
+        "hostnameLength": 31,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-10074",
+        "probability": 0.9074126382610166,
+        "ruleClassification": "SAFE",
+        "urlLength": 41,
+        "hostnameLength": 32,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "sensitiveKeyword",
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-10271",
+        "probability": 0.7621642340738541,
+        "ruleClassification": "SAFE",
+        "urlLength": 35,
+        "hostnameLength": 26,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "sensitiveKeyword",
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-10724",
+        "probability": 0.8524579401286067,
+        "ruleClassification": "SAFE",
+        "urlLength": 41,
+        "hostnameLength": 32,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "sensitiveKeyword",
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-10947",
+        "probability": 0.9313658700833647,
+        "ruleClassification": "SAFE",
+        "urlLength": 39,
+        "hostnameLength": 30,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-11131",
+        "probability": 0.833166695140971,
+        "ruleClassification": "SAFE",
+        "urlLength": 34,
+        "hostnameLength": 25,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-11503",
+        "probability": 0.872233874550717,
+        "ruleClassification": "SAFE",
+        "urlLength": 41,
+        "hostnameLength": 32,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      },
+      {
+        "sourceRecordId": "uci-967-record-11656",
+        "probability": 0.8547981543656958,
+        "ruleClassification": "UNDER_REVIEW",
+        "urlLength": 30,
+        "hostnameLength": 21,
+        "subdomainCount": 1,
+        "pathSegmentCount": 0,
+        "parameterCount": 0,
+        "featurePatterns": [
+          "brandTokenMismatch",
+          "highHostnameEntropy",
+          "hasHttps"
+        ]
+      }
+    ],
+    "caveat": "Groups and model weights describe URL structure/model associations relative to dataset labels. They do not establish why a label is correct or prove real-world benignness."
+  },
+  "semantics": {
+    "statusMeanings": {
+      "PHISHING": "Model or named policy classified the URL as phishing-labelled class; not proof of fraud.",
+      "LEGITIMATE": "Model classified the URL as legitimate-labelled class; not a declaration that the URL is safe.",
+      "UNDER_REVIEW": "Policy withheld a binary result."
+    },
+    "ruleMeaning": "URL rule classifications are deterministic structural signals, not ground truth. Rule SAFE does not establish safety."
+  }
+}

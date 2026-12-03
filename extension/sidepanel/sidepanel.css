@@ -1,0 +1,78 @@
+/* Layout for a narrow side panel only. Colours, type, cards, buttons and inputs come from site.css and
+   matrix-rain.css, which are the website's own rules. */
+html, body { width: 100%; overflow-x: hidden; }
+.panel { display: block; min-height: 100vh; }
+.panel-header.top-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 12px; position: sticky; top: 0; z-index: 10; align-items: center; }
+.panel-header .brand { padding: 0; border: 0; }
+.panel-header .system-status { grid-column: 1 / -1; justify-self: start; padding: 4px 12px; font-size: 11px; }
+.system-status.off { background: rgba(148, 163, 184, .1); border-color: rgba(148, 163, 184, .3); color: var(--text-secondary); }
+.system-status.off .status-indicator { background: var(--text-muted); box-shadow: none; animation: none; }
+.close.btn { padding: 6px 10px; }
+.content-container { max-width: none; padding: 10px; }
+.content-container > .dashboard-module { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.content-container .card { padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.card h3 { margin-bottom: 10px; font-size: 11px; }
+.host { font: 13px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-primary); }
+.card .ua-decision { margin-top: 6px; font-size: 20px; }
+.headline { font-size: 13px; line-height: 1.55; color: var(--text-primary); }
+.card .ua-sub { margin-top: 4px; line-height: 1.55; }
+.card .btn { margin-top: 10px; white-space: normal; justify-content: center; }
+.card [hidden], [hidden] { display: none !important; }
+#start-investigation, #open-report { width: 100%; }
+.stages { list-style: none; display: grid; gap: 6px; }
+.stages li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 12px; color: var(--text-secondary); }
+.stages .ua-tag { margin: 0; flex: none; }
+.report { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+.card .url-form { margin-top: 10px; gap: 6px; flex-wrap: wrap; }
+.card .url-form input { min-height: 40px; flex: 1 1 160px; font-size: 12px; padding: 0 10px; }
+.card .url-form button { min-height: 40px; margin-top: 0; }
+.loading { margin-top: 8px; text-align: center; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--accent-green); flex: none; }
+details summary { cursor: pointer; }
+#settings > * + * { margin-top: 8px; }
+#settings label.signal-label { display: block; margin-top: 14px; }
+#qr-file { max-width: 100%; font-size: 11px; color: var(--text-secondary); }
+input:focus-visible, summary:focus-visible { outline: 2px solid #72e5a0; outline-offset: 2px; }
+.stages li > span:first-child { min-width: 0; }
+.stages .ua-sub { display: block; margin: 0; }
+.stages .btn.link { margin: 0; padding: 2px 6px; font-size: 11px; font-weight: 500; }
+#open-analyst { width: 100%; }
+
+/* Scrollbars, resize corners and draggers in the Trust Layer theme. */
+:root { color-scheme: dark; }
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: rgba(6, 14, 10, 0.55); }
+  ::-webkit-scrollbar-thumb { background: rgba(74, 222, 128, 0.28); border: 2px solid transparent; background-clip: padding-box; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(74, 222, 128, 0.5); }
+  ::-webkit-scrollbar-thumb:active { background-color: rgba(74, 222, 128, 0.7); }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-resizer { background: linear-gradient(135deg, transparent 0 50%, rgba(74, 222, 128, 0.55) 50% 60%, transparent 60% 72%, rgba(74, 222, 128, 0.55) 72% 82%, transparent 82%); }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(74, 222, 128, 0.35) rgba(6, 14, 10, 0.55); }
+}
+
+/* Guard cards */
+.guard-counters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.guard-counter{border:1px solid var(--border,rgba(255,255,255,.14));border-radius:8px;padding:6px 8px;text-align:center}
+.guard-counter b{display:block;font-size:20px}.guard-counter span{font-size:10px;opacity:.8}
+.peek-target{display:block;word-break:break-all;font-size:11px;background:rgba(0,0,0,.35);padding:6px;border-radius:6px;margin:6px 0}
+.pin{margin:4px 0;font-size:11px}.sites-preview h4,.peek-result h4{margin:8px 0 4px;font-size:12px}
+.pin{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pin .btn{width:auto;flex:none;white-space:nowrap}.stages .btn{width:auto;white-space:nowrap}
+.fa-json{max-height:260px;overflow:auto;font-size:10px;background:rgba(0,0,0,.4);padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-all}#fa-body select,#fa-body textarea{width:100%;margin:6px 0}
+
+/* Scam Oracle */
+.oracle-finding{border:1px solid var(--border,rgba(255,255,255,.16));border-left-width:4px;border-radius:10px;padding:8px 10px;margin:8px 0}
+.oracle-info{border-left-color:#38bdf8}.oracle-susp{border-left-color:#f59e0b}.oracle-high{border-left-color:#ef4444}.oracle-now{border-left-color:#ef4444;background:rgba(239,68,68,.08)}
+.oracle-head{font-weight:700;font-size:12px;margin-bottom:4px}.oracle-row{font-size:11.5px;margin:4px 0}.oracle-tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:1px 6px;border:1px solid rgba(255,255,255,.3);margin-right:5px}
+.oracle-tag-obs{color:#86efac;border-color:rgba(74,222,128,.5)}.oracle-tag-next{color:#fde68a;border-color:rgba(253,224,71,.5)}.oracle-next{border-left:2px dashed rgba(253,224,71,.5);padding-left:8px}
+.oracle-stages{margin:4px 0;padding-left:16px;font-size:11px}.oracle-stage-seen{color:#bbf7d0}.oracle-stage-mention{color:#9db1a3}.oracle-table td,.oracle-table th{font-size:10px}.oracle-details{margin:4px 0;font-size:11px}.oracle-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.oracle-actions .btn{width:auto;white-space:nowrap}
+.oracle-stages{list-style:none;padding-left:0}
+.oracle-table td:nth-child(2),.oracle-table td:nth-child(4){white-space:nowrap}
+
+/* URL engine score, at the top of the panel */
+.score-strip{border-left:5px solid #64748b}.score-strip[data-category="CAUTION"]{border-left-color:#fbbf24}.score-strip[data-category="SUSPICIOUS"]{border-left-color:#fb923c}.score-strip[data-category="HIGH_RISK"]{border-left-color:#f87171}
+.score-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.score-value{font-size:28px;font-weight:800;line-height:1.1}.score-category{font-size:13px;font-weight:700;text-transform:capitalize}
+.score-strip[data-category="CAUTION"] .score-value,.score-strip[data-category="CAUTION"] .score-category{color:#fbbf24}.score-strip[data-category="SUSPICIOUS"] .score-value,.score-strip[data-category="SUSPICIOUS"] .score-category{color:#fb923c}.score-strip[data-category="HIGH_RISK"] .score-value,.score-strip[data-category="HIGH_RISK"] .score-category{color:#f87171}

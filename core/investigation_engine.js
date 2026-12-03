@@ -39,7 +39,9 @@ import { DNSReconInvestigator } from './investigators/dns_recon.js';
 import { PageStructureExtractor } from './investigators/page_extractor.js';
 import { PageIntentEngine, PAGE_INTENT } from './ml/page_intent_engine.js';
 import { QREngine } from './investigators/qr_engine.js';
-import { URLRuleEngine } from './rules/url_rule_engine.js';
+import { URLDecisionEngine } from './url/url_decision_engine.js';
+import { classifyBarrier } from './investigator/access_barriers.js';
+import { verifySavedScreenshot } from './investigators/screenshot_content.js';
 import { OverallRiskAggregator } from './rules/risk_aggregator.js';
 import { assessContentSignals, hasCompleteRenderedEvidence, recordContentEvidence } from './rules/content_signal_assessor.js';
 import { LiveInspector } from './investigators/live_inspector.js';
@@ -47,6 +49,228 @@ import { IntelligenceSummaryBuilder } from './investigators/intelligence_summary
 import { ScreenshotIntelligenceExtractor } from './investigators/screenshot_intelligence.js';
 import { isInteractiveSession } from './interactive_action.js';
 import { RedirectTracer } from './investigators/redirect_tracer.js';
+import { analyzeInvestigationIntelligence } from './intelligence/investigation_intelligence.js';
+import { buildClaimDiscrepancyEvidence } from './claim_discrepancy_evidence.js';
+import { bindPageExtractionEvidence, mapPageExtractionEvidenceReferences } from './claim_extraction_evidence_binding.js';
+import { buildActionTraces, syncActionJourneys } from './action_trace.js';
+import { assessDestinationEligibility, DESTINATION_INSPECTION_LIMITS } from './destination_inspection_policy.js';
+import { redactSensitiveUrl } from './investigators/url_redaction.js';
+import { buildPageUnderstanding } from './intelligence/page_understanding.js';
+
+function safeOrigin(value) {
+  try { const parsed = new URL(value); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.origin : null; }
+  catch { return null; }
+}
+
+function safeRedirectSummary(chain, sourceOrigin) {
+  return (Array.isArray(chain) ? chain : []).slice(0, 12).map(item => {
+    const url = typeof item === 'string' ? item : item?.url || item?.to || item?.location;
+    const toOrigin = safeOrigin(url);
+    return { fromOrigin: safeOrigin(item?.from || sourceOrigin), toOrigin,
+      relationship: toOrigin && sourceOrigin ? (toOrigin === sourceOrigin ? 'SAME_ORIGIN' : 'CROSS_ORIGIN') : 'UNKNOWN',
+      statusCode: Number.isInteger(item?.statusCode) ? item.statusCode : (Number.isInteger(item?.status) ? item.status : null) };
+  }).filter(item => item.toOrigin);
+}
+
+async function inspectEligibleDestinations(icase, { pageExtraction, sourceEvidence, sourceUrl } = {}) {
+  if (!icase.schema.autonomousInspection?.enabled || icase.schema.inspectionMode !== 'ISOLATED_LIVE' ||
+      sourceEvidence?.type !== EVIDENCE_PROVENANCE.OBSERVED || sourceEvidence.category !== 'page' ||
+      (sourceEvidence.caseId !== undefined && sourceEvidence.caseId !== icase.id) ||
+      (sourceEvidence.investigationId !== undefined && sourceEvidence.investigationId !== icase.id) ||
+      sourceEvidence.data !== pageExtraction || icase.schema.liveInspection?.pageExtraction !== pageExtraction ||
+      pageExtraction?.autonomousObservation?.source !== 'RENDERED_BROWSER_DOM' ||
+      !Array.isArray(pageExtraction?.interactiveElements) ||
+      icase.schema.evidence.filter(item => item?.id === sourceEvidence.id).length !== 1) return [];
+  const sourceOrigin = safeOrigin(sourceUrl);
+  const targetByElement = new Map((icase.schema.liveInspection?.destinationTargets || [])
+    .filter(item => typeof item?.elementId === 'string' && typeof item.url === 'string').map(item => [item.elementId, item.url]));
+  const discoveries = pageExtraction.interactiveElements.slice(0, 120).filter(item => item?.kind === 'link');
+  const results = [];
+  icase.schema.destinationInvestigations = results;
+  const inspectedByUrl = new Map();
+  let inspectedCount = 0;
+  const budgetStartedAt = Date.now();
+
+  for (const element of discoveries) {
+    const target = targetByElement.get(element.elementId);
+    const eligibility = assessDestinationEligibility({ element, rawDestinationUrl: target, sourceUrl, autonomous: true });
+    const record = {
+      caseId: icase.id, elementId: element.elementId, label: String(element.label || '').slice(0, 180),
+      sourceEvidenceId: sourceEvidence.id, sourcePath: `pageExtraction.interactiveElements[${pageExtraction.interactiveElements.indexOf(element)}]`,
+      sourceOrigin, destinationUrl: element.destinationUrl || null, destinationOrigin: eligibility.destinationOrigin || safeOrigin(element.destinationUrl),
+      eligibility: eligibility.status, status: eligibility.status, reason: eligibility.reason,
+      capturedAt: Date.now(), inspectionAttempted: false, navigationAttempted: false, resultEvidenceId: null,
+      finalUrl: null, finalOrigin: null, redirectSummary: [], pageIntent: null, requestedInformation: [],
+      observedBehaviour: null, configuredForms: [], pageEvidenceId: null, blockedEvidenceId: null,
+      blockedRequests: [], intelligence: null, limitations: ['Only the discovered destination page was inspected; links on that page were not followed.',
+        'A same-origin GET request may still have server-side effects; semantic allowlisting does not prove that a destination is harmless.',
+        'No controls were activated and no form was submitted.']
+    };
+    results.push(record);
+    if (!eligibility.eligible) continue;
+    if (inspectedByUrl.has(eligibility.destinationUrl)) {
+      const prior = inspectedByUrl.get(eligibility.destinationUrl);
+      record.status = 'DUPLICATE_DESTINATION'; record.reason = 'SAME_DESTINATION_ALREADY_INSPECTED';
+      record.pageEvidenceId = prior.pageEvidenceId; record.blockedEvidenceId = prior.blockedEvidenceId;
+      record.resultEvidenceId = prior.resultEvidenceId; record.finalUrl = prior.finalUrl;
+      record.finalOrigin = prior.finalOrigin; record.pageIntent = prior.pageIntent;
+      record.intelligence = prior.intelligence;
+      continue;
+    }
+    const remaining = DESTINATION_INSPECTION_LIMITS.totalBudgetMs - (Date.now() - budgetStartedAt);
+    if (inspectedCount >= DESTINATION_INSPECTION_LIMITS.maxDestinations || remaining < 1_000) {
+      record.status = 'LIMIT_REACHED'; record.reason = inspectedCount >= DESTINATION_INSPECTION_LIMITS.maxDestinations
+        ? 'MAX_DESTINATIONS_REACHED' : 'TOTAL_TIME_BUDGET_REACHED';
+      continue;
+    }
+    if (icase._abortSignal?.aborted) { record.status = 'CANCELLED'; record.reason = 'INVESTIGATION_CANCELLED'; continue; }
+    inspectedCount += 1;
+    record.status = 'INSPECTING';
+    record.inspectionStartedAt = Date.now();
+    icase.emit('stage', { stage: 'DESTINATION_INSPECTION_STARTED', caseId: icase.id,
+      elementId: record.elementId, sourceEvidenceId: sourceEvidence.id,
+      destinationOrigin: record.destinationOrigin, timeoutMs: Math.min(DESTINATION_INSPECTION_LIMITS.perDestinationTimeoutMs, remaining) });
+    const timeoutMs = Math.min(DESTINATION_INSPECTION_LIMITS.perDestinationTimeoutMs, remaining);
+    let destinationResult;
+    try {
+      destinationResult = await LiveInspector.inspect(eligibility.destinationUrl, {
+        caseId: icase.id, timeoutMs, keepAliveMs: 0, captureDelayMs: 0,
+        interactive: false, autonomousObservation: false, maxRedirects: 1
+      }, icase._abortSignal);
+    } catch (error) {
+      destinationResult = { status: 'FAILED', finalUrl: null, redirectChain: [], httpStatus: null,
+        failureCategory: 'DESTINATION_INSPECTION_ERROR', ssrfResult: { allowed: false },
+        blockedRequests: [], networkEvents: [], errors: [], errorType: /^[A-Za-z][A-Za-z0-9]{0,50}$/.test(error?.name || '') ? error.name : 'Error' };
+    }
+    const renderedDestination = ['SUCCESS', 'PARTIAL'].includes(destinationResult.status) && Boolean(destinationResult.pageExtraction);
+    const restrictedDestination = [401, 403].includes(Number(destinationResult.httpStatus)) ||
+      ['HTTP_ACCESS_DENIED', 'BOT_PROTECTION_OR_CHALLENGE'].includes(destinationResult.failureCategory);
+    record.status = destinationResult.status === 'BLOCKED' ? 'BLOCKED'
+      : (destinationResult.status === 'CANCELLED' ? 'CANCELLED'
+      : (restrictedDestination ? 'ACCESS_RESTRICTED'
+      : (renderedDestination && Number(destinationResult.httpStatus) >= 200 && Number(destinationResult.httpStatus) < 400 ? 'INSPECTED'
+      : (renderedDestination ? 'PARTIAL' : 'FAILED'))));
+    record.reason = record.status === 'BLOCKED' ? 'DESTINATION_BLOCKED_BY_SSRF_OR_EGRESS_POLICY'
+      : (record.status === 'ACCESS_RESTRICTED' ? 'HTTP_ACCESS_RESTRICTED'
+      : (['FAILED', 'PARTIAL'].includes(record.status) ? 'DESTINATION_INSPECTION_INCOMPLETE' : null));
+    record.finalOrigin = safeOrigin(destinationResult.finalUrl);
+    record.finalUrl = typeof destinationResult.finalUrl === 'string' ? redactSensitiveUrl(destinationResult.finalUrl) : null;
+    record.redirectSummary = safeRedirectSummary(destinationResult.redirectChain, eligibility.destinationOrigin);
+    record.inspectionAttempted = true;
+    record.navigationAttempted = destinationResult.ssrfResult?.allowed === true;
+    record.completedAt = Date.now(); record.durationMs = Math.max(0, record.completedAt - record.capturedAt);
+    record.httpStatus = Number.isInteger(destinationResult.httpStatus) ? destinationResult.httpStatus : null;
+    record.failureCategory = typeof destinationResult.failureCategory === 'string' ? destinationResult.failureCategory : null;
+    record.blockedRequestCount = Array.isArray(destinationResult.blockedRequests) ? destinationResult.blockedRequests.length : 0;
+    record.networkDestinationOrigins = [...new Set((destinationResult.networkEvents || []).map(item => safeOrigin(item?.url)).filter(Boolean))].slice(0, 20);
+    record.networkMethods = [...new Set((destinationResult.networkEvents || []).map(item => String(item?.method || '').toUpperCase())
+      .filter(method => ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(method)))].slice(0, 12);
+    record.blockedRequests = (Array.isArray(destinationResult.blockedRequests) ? destinationResult.blockedRequests : []).slice(0, 20).map(item => ({
+      type: /^[A-Z0-9_]{1,64}$/.test(String(item?.type || '')) ? item.type : 'POLICY_BLOCKED',
+      method: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(String(item?.method || '').toUpperCase())
+        ? String(item.method).toUpperCase() : 'UNKNOWN',
+      resourceType: /^[a-z]{1,24}$/i.test(String(item?.resourceType || '')) ? String(item.resourceType).toLowerCase() : 'unknown',
+      destinationOrigin: safeOrigin(item?.url), reason: /^[A-Z0-9_]{1,64}$/.test(String(item?.reason || '')) ? item.reason : null
+    }));
+
+    const resultEvidence = icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', 'Destination Navigation Result',
+      `Destination inspection outcome: ${record.status}${record.httpStatus ? ` (HTTP ${record.httpStatus})` : ''}. The final URL is stored with path, query and fragment redacted.`,
+      { caseId: icase.id, sourceEvidenceId: sourceEvidence.id, elementId: element.elementId,
+        inspectionAttempted: true, navigationAttempted: record.navigationAttempted, status: record.status,
+        httpStatus: record.httpStatus, failureCategory: record.failureCategory,
+        finalUrl: record.finalUrl, finalOrigin: record.finalOrigin, redirects: record.redirectSummary, durationMs: record.durationMs });
+    record.resultEvidenceId = resultEvidence.id;
+    icase.emit('stage', { stage: 'DESTINATION_INSPECTION_RECORDED', caseId: icase.id,
+      elementId: record.elementId, status: record.status, resultEvidenceId: record.resultEvidenceId });
+
+    try {
+    record.processingPhase = 'BLOCKED_REQUESTS';
+    if (record.status === 'BLOCKED') {
+      const blockedEvidence = icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'network', 'Destination Inspection Blocked by Policy',
+        'An eligible same-origin link destination was blocked by the SSRF or controlled-egress policy before usable page content was available.',
+        { caseId: icase.id, sourceEvidenceId: sourceEvidence.id, elementId: element.elementId,
+          destinationOrigin: record.destinationOrigin, status: 'BLOCKED', failureCategory: record.failureCategory });
+      record.blockedEvidenceId = blockedEvidence.id;
+    }
+    if (record.blockedRequests.length && !record.blockedEvidenceId) {
+      const blockedEvidence = icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'network', 'Destination Page Requests Blocked by Policy',
+        `${record.blockedRequests.length} request(s) from the inspected destination were blocked by the existing egress policy; successful transmission is not established.`,
+        { caseId: icase.id, sourceEvidenceId: sourceEvidence.id, elementId: element.elementId, destinationOrigin: record.destinationOrigin,
+          requests: record.blockedRequests });
+      record.blockedEvidenceId = blockedEvidence.id;
+    }
+
+    const extraction = destinationResult.pageExtraction;
+    record.processingPhase = 'PAGE_EXTRACTION';
+    if (record.status === 'ACCESS_RESTRICTED') {
+      icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', 'Destination Access Restricted',
+        'The destination returned an access restriction or challenge; page purpose and forms were not interpreted.',
+        { caseId: icase.id, sourceEvidenceId: sourceEvidence.id, elementId: element.elementId,
+          destinationOrigin: record.destinationOrigin, httpStatus: record.httpStatus, failureCategory: record.failureCategory });
+    }
+    if (record.status === 'INSPECTED' && extraction && destinationResult.httpStatus >= 200 && destinationResult.httpStatus < 400) {
+      record.processingPhase = 'PAGE_EVIDENCE';
+      const evidence = icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'page',
+        `Destination Page Observed: ${record.finalOrigin || record.destinationOrigin}`,
+        `Rendered destination page observed through the isolated browser from source link ${element.label.slice(0, 100)}. No page controls were activated.`,
+        extraction);
+      record.pageEvidenceId = evidence.id;
+      icase.emit('stage', { stage: 'DESTINATION_PAGE_EVIDENCE_RECORDED', caseId: icase.id,
+        elementId: record.elementId, pageEvidenceId: evidence.id });
+      record.processingPhase = 'PAGE_INTENT';
+      const parsed = URLParser.parse(destinationResult.finalUrl || eligibility.destinationUrl);
+      const intent = PageIntentEngine.analyze(extraction, parsed, {});
+      record.pageIntent = { primary: intent.primary, secondary: intent.secondary || null,
+        claimedPurpose: intent.claimedPurpose, observedPurpose: intent.observedPurpose,
+        purposeConsistency: intent.purposeConsistency, purposeMismatch: intent.purposeMismatch === true,
+        requestedActions: (intent.requestedActions || []).slice(0, 20),
+        requestedInformation: (intent.requestedData || []).slice(0, 30) };
+      record.requestedInformation = record.pageIntent.requestedInformation;
+      icase.emit('stage', { stage: 'DESTINATION_PAGE_INTENT_RECORDED', caseId: icase.id,
+        elementId: record.elementId, pageIntent: record.pageIntent.primary, pageEvidenceId: evidence.id });
+      record.observedBehaviour = { pageRendered: true, controlsActivated: false, formSubmission: 'NOT_OBSERVED',
+        dataTransmission: 'UNKNOWN', networkMethods: record.networkMethods, blockedRequestCount: record.blockedRequestCount };
+      record.configuredForms = (Array.isArray(extraction.forms) ? extraction.forms : []).slice(0, 30).map(form => ({
+        method: typeof form?.method === 'string' ? form.method.slice(0, 12).toUpperCase() : 'UNKNOWN',
+        destinationOrigin: safeOrigin(form?.action), fieldCount: Array.isArray(form?.inputs) ? form.inputs.length : 0,
+        submission: 'NOT_OBSERVED'
+      }));
+      if (Array.isArray(destinationResult.redirectChain) && destinationResult.redirectChain.length) {
+        icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', 'Destination Redirects Observed',
+          `${record.redirectSummary.length} redirect hop(s) were reported while loading the destination. Origins are recorded without paths or query values.`,
+          { caseId: icase.id, sourceEvidenceId: sourceEvidence.id, destinationEvidenceId: evidence.id,
+            redirects: record.redirectSummary });
+      }
+      try {
+        record.processingPhase = 'CLAIM_COMPARISON';
+        const scopedSchema = { ...icase.schema, target: redactSensitiveUrl(destinationResult.finalUrl || eligibility.destinationUrl),
+          pageAnalysis: { status: 'COMPLETED', title: extraction.title, headings: extraction.headings || [],
+            forms: extraction.forms || [], links: extraction.links || [], interactiveElements: extraction.interactiveElements || [],
+            intent: record.pageIntent }, liveInspection: destinationResult };
+        record.intelligence = analyzeInvestigationIntelligence({ caseSchema: scopedSchema,
+          evidenceRefs: [sourceEvidence.id, evidence.id] });
+      } catch { record.intelligence = null; record.limitations.push('Page intelligence could not be generated for this destination.'); }
+    } else if (extraction) {
+      record.observedBehaviour = { partialPageRendered: true, controlsActivated: false,
+        formSubmission: 'NOT_OBSERVED', dataTransmission: 'UNKNOWN', networkMethods: record.networkMethods,
+        blockedRequestCount: record.blockedRequestCount };
+    }
+    record.analysisStatus = 'COMPLETED';
+    record.processingPhase = 'COMPLETED';
+    icase.emit('stage', { stage: 'DESTINATION_ANALYSIS_RECORDED', caseId: icase.id,
+      elementId: record.elementId, status: record.status, pageEvidenceId: record.pageEvidenceId });
+    } catch (error) {
+      record.analysisStatus = 'PARTIAL';
+      record.analysisFailureType = /^[A-Za-z][A-Za-z0-9]{0,50}$/.test(error?.name || '') ? error.name : 'Error';
+      record.reason = 'DESTINATION_RESULT_PROCESSING_INCOMPLETE';
+      record.limitations.push('Destination observation processing ended early; any persisted source evidence remains available.');
+      icase.emit('stage', { stage: 'DESTINATION_ANALYSIS_PARTIAL', caseId: icase.id,
+        elementId: record.elementId, status: record.status, phase: record.processingPhase, failureType: record.analysisFailureType });
+    }
+    inspectedByUrl.set(eligibility.destinationUrl, record);
+  }
+  return results;
+}
 
 export const INSPECTION_MODE = {
   URL_ONLY: 'URL_ONLY',
@@ -65,9 +289,16 @@ export function publishInteractiveStartState(icase, liveRes, startAcknowledged, 
   if (!session || session.status !== 'STARTING') return false;
 
   if (liveRes?.runtimeSessionActive !== true) {
-    session.status = liveRes?.status === 'SUCCESS' ? 'ENDED' : 'FAILED';
+    const policyBlocked = liveRes?.status === 'BLOCKED';
+    const failureReason = liveRes?.ssrfResult?.blockedReason || liveRes?.failureSummary?.explanation ||
+      liveRes?.errors?.[0] || null;
+    session.status = policyBlocked ? 'BLOCKED' : (liveRes?.status === 'SUCCESS' ? 'ENDED' : 'FAILED');
     session.endedAt = now;
-    session.collectionStatus = liveRes?.status === 'SUCCESS' ? 'complete' : 'failed';
+    session.collectionStatus = policyBlocked ? 'blocked' : (liveRes?.status === 'SUCCESS' ? 'complete' : 'failed');
+    if (policyBlocked) {
+      session.endedReason = 'POLICY_BLOCKED';
+      session.failureReason = failureReason;
+    }
     return false;
   }
 
@@ -493,6 +724,10 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         return icase;
       }
 
+      // One URL assessment (rules, model and how they combine) for the case, the Console and the extension.
+      const urlDecision = URLDecisionEngine.evaluateUrl({ targetUrl: parsed.normalizedUrl });
+      icase.schema.urlDecision = { ...(urlDecision.finalAssessment || { category: urlDecision.riskCategory, index: null }), explanation: urlDecision.explanation, limitations: urlDecision.limitations };
+
       // ── Step 2: URL Feature Extraction ──
       icase.setStage(CASE_STATE.URL_ANALYSIS);
       const ext = URLFeatureExtractor.extract(parsed.normalizedUrl);
@@ -518,7 +753,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         }
 
         // ── Step 2.5: Deterministic URL Rule Engine ──
-        const ruleEval = URLRuleEngine.evaluate(parsed, ext.features);
+        const ruleEval = urlDecision.rules;
         icase.schema.ruleEngineResult = {
           ruleScore: ruleEval.ruleScore,
           classification: ruleEval.classification,
@@ -530,8 +765,8 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           configVersion: ruleEval.configVersion,
           timestamp: ruleEval.timestamp
         };
-        icase.log(`RULE ENGINE EVALUATION: Score=${ruleEval.ruleScore}/100 [${ruleEval.classification}] (${ruleEval.rulesTriggered.length} rules triggered)`);
-        icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'url', `Deterministic Rule Score: ${ruleEval.ruleScore}/100 [${ruleEval.classification}]`,
+        icase.log(`URL RULES: ${ruleEval.rulesTriggered.length} matched, ${ruleEval.ruleScore} rule points`);
+        icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'url', `URL rules: ${ruleEval.rulesTriggered.length} matched (${ruleEval.ruleScore} rule points)`,
           `${ruleEval.explanation} Triggered rules: ${ruleEval.rulesTriggered.map(r => `${r.ruleId} (+${r.contribution})`).join(', ') || 'None'}.`,
           ruleEval);
 
@@ -540,7 +775,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
       }
 
       // ── Step 3: Trained URL Model Inference ──
-      const pred = URLClassifier.predict(parsed.normalizedUrl);
+      const pred = urlDecision.ml?.modelName ? urlDecision.ml : URLClassifier.predict(parsed.normalizedUrl);
       icase.schema.modelResult = {
         modelName: pred.modelName,
         modelVersion: pred.modelVersion,
@@ -554,11 +789,11 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         evaluatedAt: Date.now()
       };
 
-      if (pred.abstain) {
+      if (pred.abstain || !Number.isFinite(pred.probabilityPhishing)) {
         icase.schema.assessment.modelState = MODEL_STATE.MODEL_UNCERTAIN;
         icase.log(`MODEL ABSTENTION: ${pred.abstainReason}`, 'warn');
         icase.addEvidence(EVIDENCE_PROVENANCE.MODEL, 'url', 'Model Prediction: UNCERTAIN (Abstention)',
-          `Model probability is in borderline region (${(pred.probabilityPhishing * 100).toFixed(1)}%). Deep network/page investigation required.`,
+          Number.isFinite(pred.probabilityPhishing) ? 'The domain-name model does not settle this address either way.' : `The domain-name model gave no result: ${pred.abstainReason || 'unavailable'}. This is not a zero score.`,
           pred);
       } else {
         icase.schema.assessment.modelState = pred.prediction === 'PHISHING' ? MODEL_STATE.MODEL_SUSPICIOUS : MODEL_STATE.MODEL_LEGITIMATE;
@@ -604,25 +839,18 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
 
       // ── Step 5: Real HTTP Reconnaissance ──
       icase.setStage(CASE_STATE.HTTP_ANALYSIS);
-      // Match demo config by hostname OR by the ascii/punycode equivalent, OR by
-      // checking if any demo key is a substring of the hostname (catches homoglyph variants).
-      const demoConfig = CONTROLLED_DEMO_CASES[parsed.hostname]
-        || (parsed.asciiHostname && CONTROLLED_DEMO_CASES[parsed.asciiHostname])
-        || (() => {
-            for (const [key, cfg] of Object.entries(CONTROLLED_DEMO_CASES)) {
-              // e.g. 'paypal-security-update.top' contained inside punycode variant
-              if (parsed.hostname.includes(key.split('.')[0]) || (parsed.asciiHostname && parsed.asciiHostname.includes(key.split('.')[0]))) {
-                return cfg;
-              }
-            }
-            return null;
-          })();
+      // A controlled demo page is used only for these exact hosts (two synthetic ones and Google's published Safe
+      // Browsing test host). A real bank host once listed here is always inspected as itself.
+      const DEMO_ONLY_HOSTS = new Set(['hdfc-netbanking-verify.xyz', 'paypal-security-update.top', 'testsafebrowsing.appspot.com']);
+      const demoKey = [parsed.hostname, parsed.asciiHostname].find(host => host && DEMO_ONLY_HOSTS.has(host));
+      const demoConfig = demoKey ? CONTROLLED_DEMO_CASES[demoKey] : null;
       let httpProbe;
       let liveExtracted = null;
+      let pageExtractionEvidenceBinding = null;
 
       if (icase.schema.inspectionMode === 'ISOLATED_LIVE') {
         icase.log('MODE C: Executing Isolated Live Inspection in sandboxed worker...');
-        if (demoConfig && !isInteractiveSession(icase.schema.interactiveSession)) {
+        if (demoConfig && !isInteractiveSession(icase.schema.interactiveSession) && !icase.schema.autonomousInspection?.enabled) {
           icase.schema.isDemo = true;
           icase.log('DEMO VECTOR [MODE C]: Rendering dynamic controlled fixture via Playwright Chromium...');
           try {
@@ -725,10 +953,25 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           }
         } else {
           // Real live target: LiveInspector via container supervisor
+          if (icase.schema.autonomousInspection?.enabled) {
+            icase.schema.autonomousInspection.status = 'STARTING';
+            icase.schema.autonomousInspection.startedAt = Date.now();
+            icase.schema.autonomousInspection.updatedAt = Date.now();
+            icase.emit('stage', { stage: 'AUTONOMOUS_STARTING', autonomousInspection: structuredClone(icase.schema.autonomousInspection) });
+          }
           const liveRes = await LiveInspector.inspect(parsed.normalizedUrl, {
             caseId: icase.id,
             interactive: isInteractiveSession(icase.schema.interactiveSession),
-            keepAliveMs: isInteractiveSession(icase.schema.interactiveSession) ? DEFAULT_INTERACTIVE_SESSION_MS : undefined,
+            autonomousObservation: icase.schema.autonomousInspection?.enabled === true,
+            onAutonomousStatus: (status, detail = {}) => {
+              const state = icase.schema.autonomousInspection;
+              if (!state || !['STARTING', 'NAVIGATING', 'OBSERVING', 'ANALYZING'].includes(status)) return;
+              state.status = status;
+              state.updatedAt = Number.isFinite(detail.timestamp) ? detail.timestamp : Date.now();
+              icase.emit('stage', { stage: `AUTONOMOUS_${status}`, autonomousInspection: structuredClone(state) });
+            },
+            keepAliveMs: isInteractiveSession(icase.schema.interactiveSession) ? DEFAULT_INTERACTIVE_SESSION_MS
+              : (icase.schema.autonomousInspection?.enabled ? 0 : undefined),
             onInteractiveEvent: (observation) => icase._publishInteractiveObservation?.(observation),
             onInteractiveEnd: (status, detail = {}) => {
               if (icase.schema.interactiveSession) {
@@ -739,7 +982,8 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
                 icase.schema.interactiveSession.endedAt = Date.now();
                 const reason = ['SESSION_LIMIT_REACHED', 'INPUT_CLOSED', 'SUPERVISOR_TIMEOUT', 'SUPERVISOR_START_FAILED', 'OPERATOR_CANCELLED', 'CLEANUP_FAILED', 'WORKER_EXITED'].includes(detail.reason)
                   ? detail.reason : 'WORKER_EXITED';
-                icase.schema.interactiveSession.endedReason = reason;
+                // Why Trust Layer closed it is kept over the worker's view of being cancelled.
+                icase.schema.interactiveSession.endedReason = icase._sessionEndReason || reason;
                 if (detail.lifecycle && typeof detail.lifecycle === 'object') {
                   const evidence = detail.lifecycle;
                   icase.schema.interactiveSession.workerLifecycle = {
@@ -764,6 +1008,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
                   icase.schema.liveInspection.runtimeSessionEndedAt = icase.schema.interactiveSession.endedAt;
                 }
                 icase._publishInteractiveObservation?.({ type: 'session_ended', observation: `Interactive browser session ended (${reason}).` });
+                syncActionJourneys(icase.schema);
                 icase.emit('stage', { stage: 'INTERACTIVE_SESSION_ENDED', sessionStatus: status,
                   schema: structuredClone(icase.schema) });
               }
@@ -793,6 +1038,19 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
             }
           }, icase._abortSignal);
           icase.schema.liveInspection = liveRes;
+          if (icase.schema.autonomousInspection?.enabled) {
+            const observation = liveRes.pageExtraction?.autonomousObservation;
+            icase.schema.autonomousInspection.status = 'ANALYZING';
+            icase.schema.autonomousInspection.observations = observation ? {
+              source: observation.source, scrollOperations: observation.scrollOperations,
+              scrolledPixels: observation.scrolledPixels, textCharacters: observation.textCharacters,
+              stopReason: observation.stopReason, snapshotCount: Array.isArray(observation.snapshots) ? observation.snapshots.length : 0
+            } : null;
+            icase.schema.autonomousInspection.limitations = [...new Set([...(icase.schema.autonomousInspection.limitations || []),
+              ...(observation?.limitations || []), ...(!observation ? ['The browser did not provide autonomous scroll observations.'] : [])])];
+            if (liveRes.status === 'TIMEOUT') icase.schema.autonomousInspection.limitations.push('The isolated browser reached its time limit; results may be incomplete.');
+            icase.emit('stage', { stage: 'AUTONOMOUS_ANALYZING', autonomousInspection: structuredClone(icase.schema.autonomousInspection) });
+          }
           let interactiveStartAcknowledged = true;
           if (icase.schema.interactiveSession?.status === 'STARTING' && liveRes.runtimeSessionActive === true) {
             const sessionDeadline = await LiveInspector.startInteractiveSession(icase.id);
@@ -802,17 +1060,39 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           publishInteractiveStartState(icase, liveRes, interactiveStartAcknowledged);
           const liveHttpCode = Number(liveRes.httpStatus) || null;
           const hasLiveHttpResponse = liveHttpCode !== null;
-          const isLiveAccessDenied = liveHttpCode === 403;
-          icase.schema.accessStatus = isLiveAccessDenied ? 'BLOCKED_HTTP_403'
+          const isLiveAccessDenied = ['HTTP_ACCESS_DENIED', 'BOT_PROTECTION_OR_CHALLENGE'].includes(liveRes.failureCategory) ||
+            (liveHttpCode === 403 && liveRes.failureCategory !== 'PROXY_FAILURE');
+          icase.schema.accessStatus = isLiveAccessDenied && liveHttpCode === 403 ? 'BLOCKED_HTTP_403'
             : (hasLiveHttpResponse && liveHttpCode >= 400 ? 'HTTP_ERROR'
               : (hasLiveHttpResponse ? 'ACCESSIBLE' : 'NO_RESPONSE'));
           icase.schema.inspectionStatus = isLiveAccessDenied ? 'CONTENT_UNAVAILABLE'
             : (hasLiveHttpResponse && liveHttpCode >= 400 ? 'HTTP_ERROR_DOCUMENT'
               : (liveRes.pageExtraction ? 'CONTENT_INSPECTED' : 'NOT_RUN'));
           icase.schema.screenshotStatus = liveRes.screenshotCaptured ? 'CAPTURED' : 'NOT_CAPTURED';
+          const rendered = liveRes.pageExtraction || {};
+          const barrier = classifyBarrier({ title: rendered.title || liveRes.title, text: rendered.visibleTextExcerpt || rendered.visibleText || liveRes.renderedText, status: liveHttpCode });
+          if (barrier && !icase.schema.accessBarrier) {
+            icase.schema.accessBarrier = barrier;
+            icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', `Access barrier observed: ${barrier.label}`, `${barrier.basis}. ${barrier.nextStep}`, barrier);
+          }
           liveRes.accessStatus = icase.schema.accessStatus;
           liveRes.inspectionStatus = icase.schema.inspectionStatus;
           liveRes.screenshotStatus = icase.schema.screenshotStatus;
+          if (liveRes.status === 'BLOCKED') {
+            const blockedReason = liveRes.ssrfResult?.blockedReason || liveRes.failureSummary?.explanation ||
+              liveRes.errors?.[0] || 'Destination was blocked by the live inspection security policy.';
+            icase.schema.screenshotCapture = {
+              ...(icase.schema.screenshotCapture || {}),
+              status: 'BLOCKED',
+              blockedAt: Date.now(),
+              failureReason: blockedReason
+            };
+            if (liveRes.screenshotCapture && typeof liveRes.screenshotCapture === 'object') {
+              liveRes.screenshotCapture = { ...liveRes.screenshotCapture, status: 'BLOCKED', failureReason: blockedReason };
+            }
+            liveRes.screenshotCapture = liveRes.screenshotCapture || { status: 'BLOCKED', failureReason: blockedReason };
+            if (blockedReason && !icase.schema.errors.includes(blockedReason)) icase.schema.errors.push(blockedReason);
+          }
           icase.schema.modeCTimings = { ...(liveRes.modeCTimings || {}), ...(icase.schema.modeCTimings || {}),
             total_investigation_ms: Date.now() - icase.schema.createdAt };
           icase.log(`MODE C TIMINGS (ms): ${JSON.stringify(icase.schema.modeCTimings)}`);
@@ -823,22 +1103,29 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
             icase.schema.screenshotCapture = { ...(icase.schema.screenshotCapture || {}),
               ...(liveRes.screenshotCapture || {}), status: 'READY',
               capturedAt: liveRes.screenshotCapture?.capturedAt || icase.schema.screenshotCapture?.capturedAt || Date.now() };
+            const content = icase.schema.screenshotCapture.content;
+            if (content?.blank) {
+              icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'screenshot', 'Captured viewport is blank',
+                `The image is a single flat colour after ${content.attempts} capture attempt(s), so it shows nothing about the page. Treat the visual inspection as incomplete.`, content);
+            }
           }
 
           if (liveRes.status === 'BLOCKED') {
             httpProbe = {
               status: 'BLOCKED',
-              statusCode: null,
-              statusText: 'BLOCKED_BY_EGRESS_POLICY',
+              statusCode: liveRes.httpStatus || null,
+              statusText: liveRes.failureCategory === 'PROXY_FAILURE' ? 'EGRESS_PROXY_FAILURE' : 'BLOCKED_BY_EGRESS_POLICY',
               initialUrl: parsed.normalizedUrl,
-              finalUrl: parsed.normalizedUrl,
+              finalUrl: liveRes.finalUrl || parsed.normalizedUrl,
               redirectCount: 0,
               redirectChain: [],
               latencyMs: liveRes.timingMs,
-              headers: {},
+              headers: liveRes.httpHeaders || {},
               contentType: '',
               bodySnippet: null,
-              error: liveRes.errors[0] || 'SSRF / Egress Policy Blocked'
+              responseOrigin: liveRes.failureCategory === 'PROXY_FAILURE' ? 'EGRESS_PROXY_POLICY' : 'SSRF_OR_EGRESS_POLICY',
+              failureCategory: liveRes.failureCategory || 'POLICY_BLOCKED',
+              error: liveRes.errors?.[0] || liveRes.failureSummary?.explanation || 'Trust Layer destination safety policy blocked browser navigation.'
             };
             icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', 'Live Inspection Blocked by Policy', httpProbe.error, liveRes);
           } else if (['SUCCESS', 'PARTIAL'].includes(liveRes.status) && liveRes.pageExtraction) {
@@ -877,9 +1164,21 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
               } catch (screenshotError) {
                 icase.log('Screenshot intelligence error: ' + screenshotError.message, 'warn');
               }
+              const saved = verifySavedScreenshot(screenshotPath);
+              icase.schema.screenshotCapture = { ...(icase.schema.screenshotCapture || {}), persisted: saved };
+              if (!saved.ok) {
+                icase.schema.screenshotStatus = 'CAPTURE_FAILED';
+                icase.schema.screenshotArtifactUrl = null;
+                icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'screenshot', 'Screenshot could not be used', `${saved.reason} No other image is shown in its place.`, saved);
+              }
+            } else if (liveRes.pageExtraction) {
+              icase.schema.screenshotStatus = 'CAPTURE_FAILED';
+              icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'screenshot', 'No screenshot was captured',
+                `The isolated browser returned page data without a screenshot: ${(liveRes.warnings || []).find(w => /screenshot/i.test(w)) || 'no capture reason was reported'}.`, { renderStatus: liveRes.renderStatus || null });
             }
             const httpCode = liveRes.httpStatus || null;
-            const isAccessRestricted = httpCode === 403;
+            const isAccessRestricted = ['HTTP_ACCESS_DENIED', 'BOT_PROTECTION_OR_CHALLENGE'].includes(liveRes.failureCategory) ||
+              (httpCode === 403 && liveRes.failureCategory !== 'PROXY_FAILURE');
             const proxyPolicyResponse = Boolean(liveRes.httpHeaders?.['x-trustlayer-egress-policy']);
             httpProbe = {
               // A 403 is still an observed HTTP response, so preserve its page
@@ -895,8 +1194,8 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
               headers: liveRes.httpHeaders || {},
               requestHeaders: liveRes.requestHeaders || {},
               contentType: liveRes.contentType || 'text/html',
-              bodySnippet: liveRes.responseBodyExcerpt || (liveRes.pageExtraction?.title ? ('<html><title>' + liveRes.pageExtraction.title + '</title></html>') : ''),
-              error: isAccessRestricted ? 'The HTTP endpoint returned 403 Forbidden; this is an access restriction and is not by itself evidence of phishing.' : null,
+              bodySnippet: null,
+              error: isAccessRestricted ? `The HTTP endpoint returned ${httpCode} access denied; this is not by itself evidence of phishing.` : null,
               correlationId: liveRes.correlationId,
               responseOrigin: proxyPolicyResponse ? 'EGRESS_PROXY_POLICY' : (httpCode ? 'TARGET_TLS_ENDPOINT' : 'UNKNOWN'),
               responseDiagnostics: liveRes.responseDiagnostics || null,
@@ -905,7 +1204,6 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
                 origin: proxyPolicyResponse ? 'EGRESS_PROXY_POLICY' : 'TARGET_TLS_ENDPOINT',
                 finalUrl: liveRes.finalUrl || parsed.normalizedUrl,
                 headers: liveRes.httpHeaders || {},
-                bodyExcerpt: liveRes.responseBodyExcerpt || '',
                 diagnostics: liveRes.responseDiagnostics || null
               } : null,
               egressObservations: liveRes.egressObservations || null
@@ -940,7 +1238,6 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           latencyMs: redirectResult.redirectChain.reduce((total, hop) => total + (hop.latencyMs || 0), 0),
           headers: redirectResult.headers,
           contentType: redirectResult.headers['content-type'] || '',
-          bodySnippet: null,
           error: redirectResult.error
         };
         icase.addEvidence(EVIDENCE_PROVENANCE.OBSERVED, 'http', 'Mode B HTTP Redirect Trace',
@@ -1010,11 +1307,10 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         correlationId: httpProbe.correlationId || null,
         responseOrigin: httpProbe.responseOrigin || null,
         responseDiagnostics: httpProbe.responseDiagnostics || null,
-        responseBodyExcerpt: httpProbe.bodySnippet || '',
         accessRestriction: httpProbe.accessRestriction || null,
         egressObservations: httpProbe.egressObservations || null,
         contentType: httpProbe.contentType,
-        responseSize: httpProbe.bodySnippet ? httpProbe.bodySnippet.length : 0,
+        responseSize: Number(httpProbe.headers?.['content-length']) || 0,
         serverHeader: httpProbe.headers['server'] || null,
         error: httpProbe.error,
         timestamp: Date.now()
@@ -1040,7 +1336,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           path: parsed.pathname,
           status: httpProbe.statusCode,
           type: httpProbe.contentType || 'document',
-          size: httpProbe.bodySnippet ? `${httpProbe.bodySnippet.length} B` : '0 B',
+          size: Number(httpProbe.headers?.['content-length']) ? `${httpProbe.headers['content-length']} B` : '0 B',
           duration: `${httpProbe.latencyMs}ms`
         });
 
@@ -1065,6 +1361,16 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         scriptsFound = isAccessErrorDocument ? [] : pageExt.scripts;
 
         const intentAnalysis = PageIntentEngine.analyze(pageExt, parsed, icase.schema.identityAnalysis);
+        // Structured understanding needs the rendered DOM semantics snapshot that
+        // only the isolated Mode C worker collects; otherwise it reports NOT_AVAILABLE.
+        try {
+          icase.schema.pageUnderstanding = buildPageUnderstanding({
+            semantics: isAccessErrorDocument ? null : (pageExt.domSemantics || null),
+            mlIntent: isAccessErrorDocument ? null : { primaryIntent: intentAnalysis.primary, status: intentAnalysis.modelResult?.abstain ? 'ABSTAINED' : 'CLASSIFIED' }
+          });
+        } catch {
+          icase.schema.pageUnderstanding = { status: 'NOT_AVAILABLE', summary: 'Structured page understanding failed for this capture.', unknowns: [] };
+        }
 
         icase.schema.pageAnalysis = {
           status: isAccessErrorDocument ? 'CONTENT_UNAVAILABLE' : STAGE_STATUS.COMPLETED,
@@ -1094,6 +1400,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           },
           dataFlow: intentAnalysis.dataFlow,
           forms: pageExt.forms,
+          interactiveElements: Array.isArray(pageExt.interactiveElements) ? pageExt.interactiveElements : [],
           scripts: pageExt.scripts,
           iframes: pageExt.iframes,
           links: pageExt.links,
@@ -1109,14 +1416,38 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
           ? `ACCESS ERROR DOCUMENT CAPTURED: HTTP ${httpProbe.statusCode}; target page intent/content not assessed.`
           : `PAGE EXCAVATED: ${pageExt.forms.length} forms, ${pageExt.scripts.length} scripts, ${pageExt.externalDomains.length} external domains | Intent: ${intentAnalysis.primary}`);
         
-        if (!isAccessErrorDocument && (pageExt.forms.length > 0 || pageExt.scripts.length > 0)) {
-          icase.addEvidence(
+        if (!isAccessErrorDocument && (pageExt.forms.length > 0 || pageExt.scripts.length > 0 ||
+            (Array.isArray(pageExt.interactiveElements) && pageExt.interactiveElements.length > 0))) {
+          const extractionEvidence = icase.addEvidence(
             demoConfig ? EVIDENCE_PROVENANCE.SIMULATED : EVIDENCE_PROVENANCE.OBSERVED,
             'page',
             `DOM Analysis: ${pageExt.forms.length} Form(s) & ${pageExt.scripts.length} Script(s)`,
             `Discovered ${pageExt.forms.length} form(s) and ${pageExt.scripts.length} script(s). DOM Fingerprint: ${pageExt.domFingerprint}`,
             pageExt
           );
+          pageExtractionEvidenceBinding = bindPageExtractionEvidence({
+            caseId: icase.id,
+            snapshot: pageExt,
+            adapterSnapshot: icase.schema.liveInspection?.pageExtraction,
+            evidenceRecord: extractionEvidence
+          });
+          icase.schema.actionTraceEvidenceId = extractionEvidence.type === EVIDENCE_PROVENANCE.OBSERVED ? extractionEvidence.id : null;
+          icase.schema.actionTraces = buildActionTraces({ caseSchema: icase.schema, sourceEvidenceId: extractionEvidence.id });
+          if (extractionEvidence.type === EVIDENCE_PROVENANCE.OBSERVED && icase.schema.autonomousInspection?.enabled === true) {
+            await inspectEligibleDestinations(icase, { pageExtraction: pageExt, sourceEvidence: extractionEvidence,
+              sourceUrl: icase.schema.liveInspection?.finalUrl || parsed.normalizedUrl });
+            icase.emit('stage', { stage: 'DESTINATION_INVESTIGATION_COMPLETED',
+              destinationInvestigations: (icase.schema.destinationInvestigations || []).map(item => ({
+                caseId: item.caseId, elementId: item.elementId, label: item.label, eligibility: item.eligibility,
+                status: item.status, reason: item.reason, sourceEvidenceId: item.sourceEvidenceId,
+                resultEvidenceId: item.resultEvidenceId, pageEvidenceId: item.pageEvidenceId,
+                blockedEvidenceId: item.blockedEvidenceId, destinationOrigin: item.destinationOrigin,
+                finalOrigin: item.finalOrigin, pageIntent: item.pageIntent?.primary || null
+              })) });
+          }
+        } else {
+          icase.schema.actionTraceEvidenceId = null;
+          icase.schema.actionTraces = [];
         }
 
         // Add Intent Evidence
@@ -1378,7 +1709,10 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
       const hasHttpResponse = icase.schema.coverage.http === STAGE_STATUS.COMPLETED;
       const responseCode = Number(icase.schema.httpAnalysis?.statusCode) || null;
       const isHttpSuccess = hasHttpResponse && (responseCode === null || (responseCode >= 200 && responseCode < 400));
-      const isAccessRestricted = icase.schema.accessStatus === 'BLOCKED_HTTP_403' || responseCode === 403;
+      const failureCategory = icase.schema.liveInspection?.failureCategory;
+      const proxyFailure = failureCategory === 'PROXY_FAILURE';
+      const isAccessRestricted = icase.schema.accessStatus === 'BLOCKED_HTTP_403' ||
+        (responseCode === 403 && !proxyFailure) || ['HTTP_ACCESS_DENIED', 'BOT_PROTECTION_OR_CHALLENGE'].includes(failureCategory);
       const isUrlOnlyPreliminary = icase.schema.inspectionMode === INSPECTION_MODE.URL_ONLY &&
         icase.schema.coverage.http === STAGE_STATUS.NOT_RUN;
       const modelProb = icase.schema.modelResult.probabilityPhishing || 0;
@@ -1425,7 +1759,7 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
       if (!isHttpSuccess) {
         missingEvidence.push('PAGE_CONTENT_ASSESSMENT');
         limitations.push(isAccessRestricted
-          ? 'The endpoint returned HTTP 403. The captured document is an access-denial response; the target website content and purpose could not be assessed.'
+          ? `The endpoint returned HTTP ${responseCode}. The captured document is an access-denial response; the target website content and purpose could not be assessed.`
           : (hasHttpResponse ? `The endpoint returned HTTP ${responseCode}; its response document does not establish the target website content.`
             : 'Page content and rendered website behavior were not available.'));
       }
@@ -1456,15 +1790,15 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         icase.schema.assessment.reasons = [contentAssessment.summary];
       }
       // Structural/model/content indicators are suspicious, never verified fact.
-      else if ((isModelPhish && modelProb >= 0.70) || icase.schema.ruleEngineResult?.classification === 'PHISHING' ||
-        contentAssessment.outcome === 'SUSPICIOUS') {
+      // The model scores a name only, so it needs at least one rule signal to count here.
+      else if (['HIGH_RISK', 'SUSPICIOUS', 'CAUTION'].includes(icase.schema.urlDecision?.category) || contentAssessment.outcome === 'SUSPICIOUS') {
         icase.schema.assessment.verificationState = VERIFICATION_STATE.HIGH_RISK_SUSPECTED;
         icase.schema.assessment.riskLevel = contentAssessment.outcome === 'SUSPICIOUS'
-          ? contentAssessment.riskLevel : 'HIGH';
+          ? contentAssessment.riskLevel : ({ HIGH_RISK: 'HIGH', SUSPICIOUS: 'MODERATE' }[icase.schema.urlDecision?.category] || 'LOW');
         icase.schema.assessment.headline = 'Suspicious indicators — not a confirmed page verdict';
         icase.schema.assessment.summary = contentAssessment.outcome === 'SUSPICIOUS'
           ? contentAssessment.summary
-          : `URL rules/model indicate risk (${icase.schema.ruleEngineResult?.ruleScore ?? 'unavailable'} rule points); this is a prediction or heuristic, not verified page evidence.`;
+          : `${icase.schema.urlDecision?.explanation || 'The address shows warning signs.'} This is a prediction and written rules about the address, not verified page evidence.`;
         icase.schema.assessment.evidenceSufficient = false;
         icase.schema.assessment.reasons = contentAssessment.signals.map(signal => signal.description);
         if (!icase.schema.assessment.reasons.length) icase.schema.assessment.reasons = [icase.schema.assessment.summary];
@@ -1473,10 +1807,10 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
       else if (isAccessRestricted) {
         icase.schema.assessment.verificationState = VERIFICATION_STATE.UNVERIFIED;
         icase.schema.assessment.riskLevel = icase.schema.ruleEngineResult?.classification === 'UNDER_REVIEW' ? 'MODERATE' : 'LOW';
-        icase.schema.assessment.headline = 'HTTP 403 Access Restriction — Site Content Unavailable';
-        icase.schema.assessment.summary = 'The isolated browser received an HTTP 403 response and captured the access-denial document. This does not establish that the target site is phishing or safe; page content could not be assessed.';
+        icase.schema.assessment.headline = 'HTTP Access Restriction — Site Content Unavailable';
+        icase.schema.assessment.summary = `The isolated browser received HTTP ${responseCode} access denied and captured the access-denial response. This does not establish that the target site is phishing or safe; target page content could not be assessed.`;
         icase.schema.assessment.evidenceSufficient = false;
-        icase.schema.assessment.reasons = ['HTTP 403 is an access restriction, not a phishing verdict.', 'Rendered screenshot documents the response; target website content remains unavailable.'];
+        icase.schema.assessment.reasons = [`HTTP ${responseCode} access denied is not a phishing verdict.`, 'The rendered screenshot documents the response; target website content remains unavailable.'];
       }
       else if (!isHttpSuccess && isUrlOnlyPreliminary) {
         icase.schema.assessment.verificationState = VERIFICATION_STATE.UNVERIFIED;
@@ -1530,12 +1864,14 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
       const isSecurityTestFixture = screenshotIntelligence?.indicators?.isSecurityTestFixture === true ||
         (/phishing\s*page\s*example/i.test(fixturePageText) &&
           /(test page|safe browsing|social engineering content example)/i.test(fixturePageText));
+      const urlCategory = icase.schema.urlDecision?.category || 'ANALYSIS_FAILED';
       icase.schema.urlRiskAssessment = {
-        ruleScore: icase.schema.ruleEngineResult?.ruleScore ?? 0,
-        classification: icase.schema.ruleEngineResult?.classification || 'UNAVAILABLE',
+        ruleScore: icase.schema.ruleEngineResult?.ruleScore ?? null,
+        riskCategory: urlCategory, riskIndex: icase.schema.urlDecision?.index ?? null,
+        classification: { HIGH_RISK: 'PHISHING', SUSPICIOUS: 'UNDER_REVIEW', CAUTION: 'UNDER_REVIEW', NO_MAJOR_INDICATORS: 'SAFE' }[urlCategory] || 'UNAVAILABLE',
         outcome: 'UNVERIFIED', scope: 'URL_STRUCTURE_ONLY', isPreliminary: true,
         provenance: 'URL_RULES', confidenceLevel: 'LOW', timestamp: icase.schema.ruleEngineResult?.timestamp || Date.now(),
-        summary: `Preliminary URL-structure assessment: ${icase.schema.ruleEngineResult?.classification || 'UNAVAILABLE'} (${icase.schema.ruleEngineResult?.ruleScore ?? 0}/100); this is not a page verdict.`
+        summary: `${icase.schema.urlDecision?.explanation || 'The address could not be assessed.'} This is about the address only, not a page verdict.`
       };
       icase.schema.pageContentAssessment = {
         status: fullRenderedInspection ? 'COMPLETED' : (isHttpSuccess ? 'PARTIAL'
@@ -1644,21 +1980,116 @@ Anomalies:         ${qrAnalysis.anomalies.length > 0 ? qrAnalysis.anomalies.join
         };
       }
 
+      // Add a bounded initial-snapshot intelligence report without changing
+      // legacy findings or allowing optional analysis to fail the case.
+      const intelligenceSnapshotSemantics = {
+        kind: 'INITIAL_INVESTIGATION_SNAPSHOT',
+        capturedAt: Date.now(),
+        includesFutureInteractiveEvents: false,
+        limitation: 'Includes only observations available at initial investigation finalization; later interactive events are not included.'
+      };
+      try {
+        const evidenceRefs = (Array.isArray(icase.schema.evidence) ? icase.schema.evidence : [])
+          .map(item => item?.id)
+          .filter(id => typeof id === 'string' && id.length <= 160 && /^[A-Za-z0-9:_-]+$/.test(id));
+        const intelligenceReport = analyzeInvestigationIntelligence({
+          caseSchema: icase.schema,
+          evidenceRefs
+        });
+        if (!intelligenceReport || typeof intelligenceReport !== 'object' || Array.isArray(intelligenceReport)) {
+          throw new TypeError('The intelligence orchestrator returned an invalid report.');
+        }
+        icase.schema.investigationIntelligence = {
+          ...intelligenceReport,
+          snapshotSemantics: intelligenceSnapshotSemantics
+        };
+        const comparisonsWithExtractionReferences = mapPageExtractionEvidenceReferences({
+          caseId: icase.id,
+          claims: intelligenceReport.websiteClaims,
+          comparisons: intelligenceReport.claimComparisons,
+          evidence: icase.schema.evidence,
+          binding: pageExtractionEvidenceBinding,
+          adapterSnapshot: icase.schema.liveInspection?.pageExtraction
+        });
+        // Keep discrepancy evidence additive and separate from both the legacy
+        // evidence ledger and Page Intent purposeMismatch/risk aggregation.
+        icase.schema.claimDiscrepancyEvidence = buildClaimDiscrepancyEvidence({
+          caseId: icase.id,
+          claims: intelligenceReport.websiteClaims,
+          comparisons: comparisonsWithExtractionReferences,
+          evidence: icase.schema.evidence,
+          sourceBinding: pageExtractionEvidenceBinding,
+          adapterSnapshot: icase.schema.liveInspection?.pageExtraction,
+          observedAt: intelligenceReport.observationSummary?.timestamp?.value
+        });
+      } catch {
+        icase.schema.investigationIntelligence = {
+          status: 'INTEGRATION_FAILED',
+          error: 'The initial intelligence report could not be generated; the investigation results were preserved.',
+          limitations: [
+            'The optional intelligence integration failed without changing the investigation outcome.',
+            intelligenceSnapshotSemantics.limitation
+          ],
+          snapshotSemantics: intelligenceSnapshotSemantics
+        };
+      }
+
+      if (icase.schema.autonomousInspection?.enabled) {
+        const state = icase.schema.autonomousInspection;
+        const live = icase.schema.liveInspection || {};
+        const observation = live.pageExtraction?.autonomousObservation;
+        const status = live.status === 'BLOCKED' ? 'BLOCKED'
+          : live.status === 'TIMEOUT' || live.status === 'PARTIAL' || !observation || observation.status !== 'COMPLETED' ||
+            icase.schema.investigationIntelligence?.status === 'INTEGRATION_FAILED' ? 'PARTIAL'
+            : live.status === 'SUCCESS' ? 'COMPLETED' : 'FAILED';
+        state.status = status;
+        state.completedAt = Date.now();
+        if (icase.schema.investigationIntelligence?.status === 'INTEGRATION_FAILED') {
+          state.limitations.push('Website intelligence analysis was unavailable; browser observations remain available.');
+        }
+        icase.emit('stage', { stage: `AUTONOMOUS_${status}`, autonomousInspection: structuredClone(state) });
+      }
+
+      // Specialist-service enrichment of the isolated-browser observations (injected by
+      // the server; absent in standalone use). It consumes this case's Mode C evidence
+      // and never launches another browser. Skipped for blocked or cancelled runs.
+      if (typeof icase._postObservationEnrichment === 'function' && icase.schema.liveInspection?.status !== 'BLOCKED' &&
+          icase.schema.lifecycleState !== 'cancelled' && !icase._abortSignal?.aborted) {
+        icase.emit('stage', { stage: 'SPECIALIST_ANALYSIS' });
+        try { await icase._postObservationEnrichment(); }
+        catch { icase.schema.orchestrationMerge = { status: 'FAILED', note: 'Specialist-service analysis of the Mode C observations failed; browser evidence is unaffected.' }; }
+      }
+
       icase.schema.coverage.evidence = STAGE_STATUS.COMPLETED;
-      icase.schema.status = (hasHttpResponse || isUrlOnlyPreliminary) ? CASE_STATE.COMPLETED : CASE_STATE.INCOMPLETE;
+      const liveInspectionBlocked = icase.schema.inspectionMode === INSPECTION_MODE.ISOLATED_LIVE &&
+        icase.schema.liveInspection?.status === 'BLOCKED';
+      icase.schema.status = liveInspectionBlocked ? CASE_STATE.BLOCKED
+        : ((hasHttpResponse || isUrlOnlyPreliminary) ? CASE_STATE.COMPLETED : CASE_STATE.INCOMPLETE);
       if (icase.schema.lifecycleState !== 'cancelled') {
-        icase.schema.lifecycleState = (icase.schema.renderStatus === 'RENDER_TIMEOUT' || icase.schema.liveInspection?.status === 'TIMEOUT') ? 'timed_out'
-          : (icase.schema.status === CASE_STATE.COMPLETED ? 'completed' : 'failed');
+        if (liveInspectionBlocked) icase.schema.lifecycleState = 'blocked';
+        else if (icase.schema.renderStatus === 'RENDER_TIMEOUT' || icase.schema.liveInspection?.status === 'TIMEOUT') {
+          icase.schema.lifecycleState = 'timed_out';
+        } else icase.schema.lifecycleState = icase.schema.status === CASE_STATE.COMPLETED ? 'completed' : 'failed';
       }
       icase.schema.completedAt = Date.now();
       if (icase.schema.modeCTimings) icase.schema.modeCTimings.total_investigation_ms = icase.schema.completedAt - icase.schema.createdAt;
       if (icase.schema.modeCTimings) icase.log(`MODE C FINAL TIMINGS (ms): ${JSON.stringify(icase.schema.modeCTimings)}`);
       InvestigationEngine.CASE_HISTORY.set(icase.id, icase.schema);
       icase.log(`CASE FINALIZED: Status=${icase.schema.status} | Assessment=${icase.schema.assessment.headline}`);
+      if (liveInspectionBlocked && icase.schema.interactiveSession) {
+        icase.emit('stage', { stage: 'INTERACTIVE_SESSION_BLOCKED', schema: structuredClone(icase.schema) });
+      }
       icase.emit('complete', icase.schema);
 
     } catch (err) {
       const wasCancelled = icase.schema.lifecycleState === 'cancelled' || icase._abortSignal?.aborted;
+      if (icase.schema.autonomousInspection?.enabled) {
+        icase.schema.autonomousInspection.status = wasCancelled ? 'PARTIAL' : 'FAILED';
+        icase.schema.autonomousInspection.completedAt = Date.now();
+        icase.schema.autonomousInspection.limitations.push('The autonomous browser pipeline ended before a complete observation result was available.');
+        icase.emit('stage', { stage: `AUTONOMOUS_${icase.schema.autonomousInspection.status}`,
+          autonomousInspection: structuredClone(icase.schema.autonomousInspection) });
+      }
       icase.schema.status = wasCancelled ? CASE_STATE.INCOMPLETE : CASE_STATE.FAILED;
       icase.schema.lifecycleState = wasCancelled ? 'cancelled' : 'failed';
       icase.schema.completedAt = Date.now();

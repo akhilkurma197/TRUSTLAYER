@@ -1,5 +1,5 @@
 export const INTERACTIVE_ACTIONS = Object.freeze(['navigate', 'back', 'forward', 'reload', 'scroll', 'click', 'type', 'screenshot',
-  'pointer_move', 'pointer_click', 'pointer_scroll', 'type_focused', 'key']);
+  'pointer_move', 'pointer_click', 'pointer_scroll', 'type_focused', 'key', 'trace_element']);
 export const MAX_INTERACTIVE_ACTIONS = 5_000;
 // Pointer movement remains independently bounded from session lifetime.
 export const MAX_INTERACTIVE_POINTER_MOVES = 5_000;
@@ -16,6 +16,8 @@ export const INTERACTIVE_VIEWPORT_FRAME_WINDOW_MS = 60_000;
 export const MAX_INTERACTIVE_VIEWPORT_FRAME_BYTES = 512 * 1024;
 export const MAX_INTERACTION_TEXT = 200;
 export const INTERACTION_TIMEOUT_MS = 5000;
+// Element traces observe a settle window (worker caps it well below this).
+export const ELEMENT_TRACE_TIMEOUT_MS = 10_000;
 // Interactive browser lifetime is independent from the per-action timeout.
 // The operator may stop earlier; this finite ceiling bounds abandoned jobs.
 export const MAX_SESSION_MS = 30 * 60_000;
@@ -26,6 +28,18 @@ if (configuredSessionLimit !== undefined &&
 }
 export const DEFAULT_INTERACTIVE_SESSION_MS = configuredSessionLimit === undefined
   ? MAX_SESSION_MS : Number(configuredSessionLimit);
+
+// A session nobody is watching or using is closed early. The Console's live-view requests are its heartbeat.
+const configuredIdle = process.env.TRUSTLAYER_INTERACTIVE_IDLE_MS;
+if (configuredIdle !== undefined && (!/^\d+$/.test(configuredIdle) || Number(configuredIdle) < 60_000 || Number(configuredIdle) > MAX_SESSION_MS)) {
+  throw new Error(`TRUSTLAYER_INTERACTIVE_IDLE_MS must be an integer from 60000 to ${MAX_SESSION_MS}.`);
+}
+export const INTERACTIVE_IDLE_MS = configuredIdle === undefined ? 10 * 60_000 : Number(configuredIdle);
+
+/** True when the session has had no viewer, action or investigator for the idle limit. */
+export function isIdleSession({ status, lastHeartbeatAt, investigating = false }, now, idleMs = INTERACTIVE_IDLE_MS) {
+  return status === 'RUNNING' && !investigating && Number.isFinite(lastHeartbeatAt) && now - lastHeartbeatAt > idleMs;
+}
 
 export function isInteractiveSession(session) {
   return session?.enabled === true;
@@ -43,6 +57,8 @@ const ALLOWED_KEYS = {
   screenshot: new Set(['type']),
   pointer_move: new Set(['type', 'x', 'y']),
   pointer_click: new Set(['type', 'x', 'y']),
+  // Explicit element-centred trace; activation policy lives in core/element_trace_policy.js.
+  trace_element: new Set(['type', 'x', 'y']),
   pointer_scroll: new Set(['type', 'x', 'y', 'direction', 'pixels']),
   type_focused: new Set(['type', 'text']),
   key: new Set(['type', 'key'])
@@ -151,7 +167,7 @@ export function validateInteractiveAction(action) {
   if (action.type === 'scroll' && (!['up', 'down'].includes(action.direction) || !Number.isInteger(action.pixels) || action.pixels < 1 || action.pixels > 800)) {
     errors.push('Scroll must be 1–800 pixels up or down.');
   }
-  for (const type of ['pointer_move', 'pointer_click', 'pointer_scroll']) {
+  for (const type of ['pointer_move', 'pointer_click', 'pointer_scroll', 'trace_element']) {
     if (action.type === type && (!Number.isInteger(action.x) || !Number.isInteger(action.y) || action.x < 0 || action.x > 10000 || action.y < 0 || action.y > 10000)) {
       errors.push('Pointer coordinates must be integer viewport ratios from 0 to 10000.');
       break;

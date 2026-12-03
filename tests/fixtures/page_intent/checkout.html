@@ -1,0 +1,11 @@
+<!doctype html><html><head><title>Checkout</title></head><body><main><h1>Checkout</h1><h2>Shipping</h2>
+<form action="https://pay.shop.example/charge" method="post">
+<label>Name <input name="shipping_name" autocomplete="shipping name"></label>
+<label>Street address <input name="addr1" autocomplete="shipping street-address"></label>
+<label>Postcode <input name="zip" autocomplete="shipping postal-code"></label>
+<label>Email for receipt <input name="receipt" type="email"></label>
+<h2>Payment</h2>
+<label>Card number <input name="cardnumber" autocomplete="cc-number" inputmode="numeric"></label>
+<label>Expiry <input name="exp" autocomplete="cc-exp"></label>
+<label>CVC <input name="cvc" autocomplete="cc-csc"></label>
+<button>Place order</button></form></main></body></html>

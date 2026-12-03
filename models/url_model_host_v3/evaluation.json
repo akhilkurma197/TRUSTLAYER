@@ -1,0 +1,212 @@
+{
+ "split": "registrable-domain-disjoint; distinct (host,label) rows",
+ "trainRows": 137970,
+ "validationRows": 29165,
+ "testRows": 30087,
+ "testPhishing": 10335,
+ "testLegitimate": 19752,
+ "candidateComparisonOnValidation": {
+  "logistic_numeric": {
+   "validationLogLoss": 0.4544,
+   "validationAuc": 0.7653,
+   "validationRecallAtFpr5": 0.4871
+  },
+  "xgboost_numeric": {
+   "validationLogLoss": 0.429,
+   "validationAuc": 0.8022,
+   "validationRecallAtFpr5": 0.5281
+  },
+  "logistic_ngram": {
+   "validationLogLoss": 0.3446,
+   "validationAuc": 0.8874,
+   "validationRecallAtFpr5": 0.6606
+  },
+  "xgboost_numeric_plus_ngram": {
+   "validationLogLoss": 0.3325,
+   "validationAuc": 0.8915,
+   "validationRecallAtFpr5": 0.6777
+  }
+ },
+ "chosen": "xgboost_numeric_plus_ngram",
+ "test": {
+  "atHalf": {
+   "threshold": 0.5,
+   "accuracy": 0.857,
+   "precision": 0.9276,
+   "phishingRecall": 0.6332,
+   "legitimateRecall": 0.9741,
+   "macroF1": 0.826,
+   "falsePositiveRate": 0.0259,
+   "falseNegativeRate": 0.3668,
+   "confusion": {
+    "tp": 6544,
+    "fp": 511,
+    "tn": 19241,
+    "fn": 3791
+   }
+  },
+  "atHighThreshold": {
+   "threshold": 0.6722,
+   "accuracy": 0.8509,
+   "precision": 0.9715,
+   "phishingRecall": 0.5832,
+   "legitimateRecall": 0.991,
+   "macroF1": 0.813,
+   "falsePositiveRate": 0.009,
+   "falseNegativeRate": 0.4168,
+   "confusion": {
+    "tp": 6027,
+    "fp": 177,
+    "tn": 19575,
+    "fn": 4308
+   }
+  },
+  "atElevatedThreshold": {
+   "threshold": 0.4026,
+   "accuracy": 0.8572,
+   "precision": 0.88,
+   "phishingRecall": 0.6766,
+   "legitimateRecall": 0.9517,
+   "macroF1": 0.8312,
+   "falsePositiveRate": 0.0483,
+   "falseNegativeRate": 0.3234,
+   "confusion": {
+    "tp": 6993,
+    "fp": 954,
+    "tn": 18798,
+    "fn": 3342
+   }
+  },
+  "rocAuc": 0.8934,
+  "brier": 0.1068,
+  "expectedCalibrationError": 0.0134,
+  "calibration": [
+   {
+    "bin": "0.0-0.1",
+    "n": 9026,
+    "meanPredicted": 0.0578,
+    "observedPhishing": 0.0593
+   },
+   {
+    "bin": "0.1-0.2",
+    "n": 8307,
+    "meanPredicted": 0.1458,
+    "observedPhishing": 0.1678
+   },
+   {
+    "bin": "0.2-0.3",
+    "n": 3147,
+    "meanPredicted": 0.2406,
+    "observedPhishing": 0.2596
+   },
+   {
+    "bin": "0.3-0.4",
+    "n": 1631,
+    "meanPredicted": 0.3453,
+    "observedPhishing": 0.3562
+   },
+   {
+    "bin": "0.4-0.5",
+    "n": 921,
+    "meanPredicted": 0.4469,
+    "observedPhishing": 0.5038
+   },
+   {
+    "bin": "0.5-0.6",
+    "n": 554,
+    "meanPredicted": 0.5442,
+    "observedPhishing": 0.5866
+   },
+   {
+    "bin": "0.6-0.7",
+    "n": 411,
+    "meanPredicted": 0.6497,
+    "observedPhishing": 0.6715
+   },
+   {
+    "bin": "0.7-0.8",
+    "n": 360,
+    "meanPredicted": 0.749,
+    "observedPhishing": 0.7944
+   },
+   {
+    "bin": "0.8-0.9",
+    "n": 412,
+    "meanPredicted": 0.8538,
+    "observedPhishing": 0.8883
+   },
+   {
+    "bin": "0.9-1.0",
+    "n": 5318,
+    "meanPredicted": 0.9923,
+    "observedPhishing": 0.9949
+   }
+  ]
+ },
+ "allCandidatesTestAtHalf": {
+  "logistic_numeric": {
+   "threshold": 0.5,
+   "accuracy": 0.7927,
+   "precision": 0.9183,
+   "phishingRecall": 0.4352,
+   "legitimateRecall": 0.9797,
+   "macroF1": 0.7259,
+   "falsePositiveRate": 0.0203,
+   "falseNegativeRate": 0.5648,
+   "confusion": {
+    "tp": 4498,
+    "fp": 400,
+    "tn": 19352,
+    "fn": 5837
+   }
+  },
+  "xgboost_numeric": {
+   "threshold": 0.5,
+   "accuracy": 0.8062,
+   "precision": 0.9089,
+   "phishingRecall": 0.4844,
+   "legitimateRecall": 0.9746,
+   "macroF1": 0.7502,
+   "falsePositiveRate": 0.0254,
+   "falseNegativeRate": 0.5156,
+   "confusion": {
+    "tp": 5006,
+    "fp": 502,
+    "tn": 19250,
+    "fn": 5329
+   }
+  },
+  "logistic_ngram": {
+   "threshold": 0.5,
+   "accuracy": 0.8527,
+   "precision": 0.8884,
+   "phishingRecall": 0.6532,
+   "legitimateRecall": 0.9571,
+   "macroF1": 0.824,
+   "falsePositiveRate": 0.0429,
+   "falseNegativeRate": 0.3468,
+   "confusion": {
+    "tp": 6751,
+    "fp": 848,
+    "tn": 18904,
+    "fn": 3584
+   }
+  },
+  "xgboost_numeric_plus_ngram": {
+   "threshold": 0.5,
+   "accuracy": 0.8575,
+   "precision": 0.9199,
+   "phishingRecall": 0.6409,
+   "legitimateRecall": 0.9708,
+   "macroF1": 0.8275,
+   "falsePositiveRate": 0.0292,
+   "falseNegativeRate": 0.3591,
+   "confusion": {
+    "tp": 6624,
+    "fp": 577,
+    "tn": 19175,
+    "fn": 3711
+   }
+  }
+ }
+}

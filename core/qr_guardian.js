@@ -1,10 +1,8 @@
 /**
  * Trust Layer - QR Guardian Engine
  * Decodes QR code payloads locally without executing/opening embedded links,
- * and routes decoded payload into 2-Tier Link Analyzer.
+ * and routes decoded URLs into the existing Investigation Console.
  */
-
-import { LinkAnalyzer } from './link_analyzer.js';
 
 export class QRGuardian {
   /**
@@ -28,13 +26,13 @@ export class QRGuardian {
       // Step 2: Check payload type (URL vs UPI Payment vs Wi-Fi vs vCard vs Text)
       const payloadType = this.detectPayloadType(qrPayload);
 
-      let linkAnalysis = null;
+      let urlTarget = null;
       let upiData = null;
       let wifiData = null;
       let vcardData = null;
 
       if (payloadType === 'URL') {
-        linkAnalysis = await LinkAnalyzer.analyzeUrl(qrPayload);
+        urlTarget = this.normalizeUrl(qrPayload);
       } else if (payloadType === 'UPI_PAYMENT') {
         upiData = this.parseUPIPaymentURI(qrPayload);
       } else if (payloadType === 'WIFI') {
@@ -47,11 +45,11 @@ export class QRGuardian {
         success: true,
         rawPayload: qrPayload,
         payloadType: payloadType,
-        linkAnalysis: linkAnalysis,
+        urlTarget,
         upiData: upiData,
         wifiData: wifiData,
         vcardData: vcardData,
-        explanation: this.generateQRExplanation(payloadType, linkAnalysis, upiData, wifiData, vcardData, qrPayload)
+        explanation: this.generateQRExplanation(payloadType, upiData, wifiData, vcardData, qrPayload)
       };
 
     } catch (err) {
@@ -72,6 +70,13 @@ export class QRGuardian {
     if (trimmed.toUpperCase().startsWith('BEGIN:VCARD')) return 'VCARD';
     if (trimmed.match(/^https?:\/\//i) || trimmed.match(/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/)) return 'URL';
     return 'PLAIN_TEXT';
+  }
+
+  static normalizeUrl(payload) {
+    const value = payload.trim();
+    if (/^https?:\/\//i.test(value)) return value;
+    if (/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(value)) return `https://${value}`;
+    return null;
   }
 
   /**
@@ -159,7 +164,7 @@ export class QRGuardian {
   }
 
   /**
-   * vCard Contact Vector & Embedded Link Audit
+   * vCard contact data and any embedded URL
    */
   static async parseVCard(vcardStr) {
     const fnMatch = vcardStr.match(/FN:([^\n\r]+)/i);
@@ -170,16 +175,10 @@ export class QRGuardian {
     const phone = telMatch ? telMatch[1].trim() : 'None';
     const embeddedUrl = urlMatch ? urlMatch[1].trim() : null;
 
-    let linkAnalysis = null;
-    if (embeddedUrl) {
-      linkAnalysis = await LinkAnalyzer.analyzeUrl(embeddedUrl);
-    }
-
     return {
       name,
       phone,
-      embeddedUrl,
-      linkAnalysis
+      embeddedUrl
     };
   }
 
@@ -234,10 +233,9 @@ export class QRGuardian {
   /**
    * Plain-Language Explanation Synthesizer
    */
-  static generateQRExplanation(payloadType, linkAnalysis, upiData, wifiData, vcardData, rawPayload) {
+  static generateQRExplanation(payloadType, upiData, wifiData, vcardData, rawPayload) {
     if (payloadType === 'URL') {
-      if (!linkAnalysis) return 'QR Code contains a web URL.';
-      return `QR Code contains URL "${rawPayload}". ${linkAnalysis.explanation}`;
+      return 'QR code contains a URL. Open it in the Investigation Console for URL evidence and redirect inspection.';
     }
     if (payloadType === 'UPI_PAYMENT') {
       if (!upiData) return 'QR Code contains UPI payment request.';
@@ -247,7 +245,7 @@ export class QRGuardian {
       return `📶 QR Code configures Wi-Fi network "${wifiData.ssid}" (${wifiData.securityType}). ${wifiData.warning || '✅ Encrypted Wi-Fi settings.'}`;
     }
     if (payloadType === 'VCARD') {
-      return `📇 QR Code contains Contact Card for "${vcardData.name}" (${vcardData.phone}). ${vcardData.embeddedUrl ? `Embedded link evaluated: ${vcardData.embeddedUrl}` : ''}`;
+      return `📇 QR Code contains Contact Card for "${vcardData.name}" (${vcardData.phone}). ${vcardData.embeddedUrl ? `Embedded URL: ${vcardData.embeddedUrl}` : ''}`;
     }
     return `QR Code contains text payload: "${rawPayload}".`;
   }

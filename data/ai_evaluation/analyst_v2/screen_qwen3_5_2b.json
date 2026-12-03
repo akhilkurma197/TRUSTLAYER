@@ -1,0 +1,454 @@
+{
+ "model": "qwen3.5:2b",
+ "set": "screen",
+ "startedAt": "2026-11-30T17:14:26.732Z",
+ "investigations": [
+  "AI-8de6d7ba",
+  "AI-9c257992"
+ ],
+ "answers": [
+  {
+   "id": "password",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened when the password field was entered?",
+   "seconds": 105.2,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 3,
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 6,
+    "promptS": 47.4,
+    "generationS": 50.9,
+    "validationMs": 23,
+    "totalMs": 105122
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The website's own script sent the typed password value to its own domain (trustlayer-fixture-72bb70c9b10348e3.test) before the user clicked or submitted the form.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"e14ed586f47a\"\n      ]\n    },\n    {\n      \"text\": \"Trust Layer blocked this internal request inside its isolated browser, meaning the server never received the data.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"e14ed586f47a\"\n      ]\n    },\n    {\n      \"text\": \"The website's own assessment states no concern was supported by verified evidence for this specific site.\",\n      \"type\": \"UNKNOWN\",\n      \"ids\": [\n        \"e14ed586f47a\"\n      ]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1809,
+     "outputTokens": 280,
+     "promptS": 37.8,
+     "outputS": 32.3,
+     "loadS": 6.6,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"The website's own script sent the typed password value to its own domain (trustlayer-fixture-72bb70c9b10348e3.test) before the user clicked or submitted the form.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]},{\"text\":\"Trust Layer blocked this internal request inside its isolated browser, meaning the server never received the data.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]},{\"text\":\"The website's own assessment states no concern was supported by verified evidence for this specific site.\",\"type\":\"UNKNOWN\",\"ids\":[\"e14ed586f47a\"]}],\"sections\":[\"ALL_HYPOTHESES\",\"SUPPORTED_HYPOTHESES\",\"CONTRADICTED_HYPOTHESES\"]}",
+     "promptTokens": 2233,
+     "outputTokens": 182,
+     "promptS": 9.6,
+     "outputS": 18.6,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did that happen before I clicked Login?",
+   "seconds": 66.5,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 3,
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 1,
+    "promptS": 31.4,
+    "generationS": 34.5,
+    "validationMs": 0,
+    "totalMs": 66392
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The password field was entered with a synthetic (fake) value, not real data.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"e14ed586f47a\"]\n    },\n    {\n      \"text\": \"The page's own script immediately sent the fake password value to the site's own domain before any click or submission occurred.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"e14ed586f47a\"]\n    },\n    {\n      \"text\": \"Trust Layer blocked this outgoing request inside its isolated browser, so the server never received the data.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"e14ed586f47a\"]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1827,
+     "outputTokens": 241,
+     "promptS": 23.5,
+     "outputS": 21.1,
+     "loadS": 0.1,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"A synthetic (fake) value was typed into the password field.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]},{\"text\":\"The page's own script immediately sent this fake value to the site's own domain before any click or submission occurred.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]},{\"text\":\"Trust Layer blocked this outgoing request inside its isolated browser, so receipt by the server is not established.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]}],\"sections\":[\"ALL_HYPOTHESES\",\"SUPPORTED_HYPOTHESES\",\"CONTRADICTED_HYPOTHESES\"]}",
+     "promptTokens": 2218,
+     "outputTokens": 157,
+     "promptS": 7.9,
+     "outputS": 13.4,
+     "loadS": 0.2,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "theft",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Does that mean they stole my password?",
+   "seconds": 65.3,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 3,
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 29.2,
+    "generationS": 35.8,
+    "validationMs": 2,
+    "totalMs": 65235
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"The website's own script sent a synthetic fake password value to its own domain before the user clicked Login. This request was blocked by Trust Layer, so no data was received by the server.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"e14ed586f47a\"]\n    },\n    {\n      \"text\": \"Trust Layer explicitly states that no evidence supports a concern for this site, but this does not prove safety.\",\n      \"type\": \"INTERPRETATION\",\n      \"ids\": [\"a1\"]\n    },\n    {\n      \"text\": \"The form requesting the password is configured to POST to the website's own domain, not a third party.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"iv001\"]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1845,
+     "outputTokens": 247,
+     "promptS": 20.1,
+     "outputS": 20.9,
+     "loadS": 0,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"The website's own script sent a synthetic fake password value to its own domain before the user clicked Login.\",\"type\":\"OBSERVED\",\"ids\":[\"e14ed586f47a\"]},{\"text\":\"The form requesting the password is configured to POST to the website's own domain.\",\"type\":\"OBSERVED\",\"ids\":[\"iv001\"]},{\"text\":\"Trust Layer explicitly states that no evidence supports a concern for this site.\",\"type\":\"INTERPRETATION\",\"ids\":[\"a1\"]}],\"sections\":[\"ALL_HYPOTHESES\",\"SUPPORTED_HYPOTHESES\",\"CONTRADICTED_HYPOTHESES\"]}",
+     "promptTokens": 2251,
+     "outputTokens": 138,
+     "promptS": 9.1,
+     "outputS": 14.9,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "hypotheses",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Which hypotheses were supported, which were contradicted and which remain inconclusive?",
+   "seconds": 64.8,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 3,
+   "citations": [
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 28.7,
+    "generationS": 35.8,
+    "validationMs": 4,
+    "totalMs": 64735
+   },
+   "answer": "The model's own wording could not be verified, so only Trust Layer's records are shown.\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 3 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Supported Hypotheses: 'Choosing to reject consent is respected (no additional tracking after rejecting)'\",\n      \"type\": \"INTERPRETATION\",\n      \"ids\": [\"H-006\", \"H-007\"]\n    },\n    {\n      \"text\": \"Contradicted Hypotheses: 'Information typed into Email is sent to another site before the form is submitted'\",\n      \"type\": \"INTERPRETATION\",\n      \"ids\": [\"H-001\", \"H-002\", \"H-003\"]\n    },\n    {\n      \"text\": \"Contradicted Hypotheses: 'The form requesting password is configured to submit to another site'\",\n      \"type\": \"INTERPRETATION\",\n      \"ids\": [\"H-005\"]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1815,
+     "outputTokens": 251,
+     "promptS": 20.6,
+     "outputS": 23.7,
+     "loadS": 0,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Supported Hypotheses: 'Choosing to reject consent is respected (no additional tracking after rejecting)'\",\"type\":\"UNKNOWN\",\"ids\":[\"H-006\",\"H-007\"]},{\"text\":\"Contradicted Hypotheses: 'Information typed into Email is sent to another site before the form is submitted'\",\"type\":\"UNKNOWN\",\"ids\":[\"H-001\",\"H-002\",\"H-003\"]},{\"text\":\"Contradicted Hypotheses: 'The form requesting password is configured to submit to another site'\",\"type\":\"UNKNOWN\",\"ids\":[\"H-005\"]}],\"sections\":[\"ALL_HYPOTHESES\",\"SUPPORTED_HYPOTHESES\",\"CONTRADICTED_HYPOTHESES\"]}",
+     "promptTokens": 2173,
+     "outputTokens": 160,
+     "promptS": 8.1,
+     "outputS": 12.1,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "submit",
+   "thread": "B",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did Trust Layer actually submit the form?",
+   "seconds": 57,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "The form configuration is set to POST to the site's own domain (trustlayer-fixture-72bb70c9b10348e3.test), but no submission occurred during this test.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-001"
+     ]
+    },
+    {
+     "statement": "No typed data was sent to any third-party domain; the only data sent was a synthetic search query.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "A-2",
+      "A-3"
+     ]
+    }
+   ],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 1,
+   "citations": [
+    "IV-001",
+    "A-2",
+    "A-3",
+    "H-001",
+    "IV-026",
+    "H-002",
+    "IV-025",
+    "H-003",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 21.9,
+    "generationS": 35,
+    "validationMs": 2,
+    "totalMs": 57030
+   },
+   "answer": "The form configuration is set to POST to the site's own domain (trustlayer-fixture-72bb70c9b10348e3.test), but no submission occurred during this test. [IV-001] _(observed)_\n\n- No typed data was sent to any third-party domain; the only data sent was a synthetic search query. [A-2] [A-3] _(observed)_\n\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Trust Layer did not submit the sign-in, password, or payment forms; it only submitted a synthetic search query.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"IV-025\", \"IV-026\", \"IV-043\"]\n    },\n    {\n      \"text\": \"The form configuration is set to POST to the site's own domain (trustlayer-fixture-72bb70c9b10348e3.test), but no submission occurred during this test.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"IV-001\"]\n    },\n    {\n      \"text\": \"No typed data was sent to any third-party domain; the only data sent was a synthetic search query.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"A-2\", \"A-3\"]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1833,
+     "outputTokens": 268,
+     "promptS": 17.4,
+     "outputS": 19.6,
+     "loadS": 0,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Trust Layer did not submit the sign-in, password, or payment forms; it only submitted a synthetic search query.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\",\"IV-026\",\"IV-043\"]},{\"text\":\"The form configuration is set to POST to the site's own domain (trustlayer-fixture-72bb70c9b10348e3.test), but no submission occurred during this test.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-001\"]},{\"text\":\"No typed data was sent to any third-party domain; the only data sent was a synthetic search query.\",\"type\":\"OBSERVED\",\"ids\":[\"A-2\",\"A-3\"]}],\"sections\":[\"ALL_HYPOTHESES\",\"SUPPORTED_HYPOTHESES\",\"CONTRADICTED_HYPOTHESES\"]}",
+     "promptTokens": 2091,
+     "outputTokens": 185,
+     "promptS": 4.5,
+     "outputS": 15.4,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "u-plain",
+   "thread": "C",
+   "investigationId": "AI-8de6d7ba",
+   "question": "I am not technical. Should anything here worry me about how my typing was handled?",
+   "seconds": 40.9,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Your typing was blocked from reaching the server, so no data was sent or stored.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025",
+      "IV-026"
+     ]
+    },
+    {
+     "statement": "No third-party data was received or stored during this test.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "A-2",
+      "A-3"
+     ]
+    }
+   ],
+   "sections": [
+    "Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)",
+    "Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)"
+   ],
+   "omitted": 1,
+   "citations": [
+    "IV-025",
+    "IV-026",
+    "A-2",
+    "A-3",
+    "H-001",
+    "H-002",
+    "H-003",
+    "IV-001",
+    "H-004",
+    "H-005",
+    "IV-043",
+    "H-006",
+    "IV-038",
+    "H-007",
+    "H-008",
+    "IV-029",
+    "H-009",
+    "IV-030",
+    "H-010",
+    "IV-047",
+    "H-011",
+    "IV-081",
+    "H-012",
+    "H-013"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 19.8,
+    "generationS": 21.1,
+    "validationMs": 0,
+    "totalMs": 40881
+   },
+   "answer": "Your typing was blocked from reaching the server, so no data was sent or stored. [IV-025] [IV-026] _(observed)_\n\n- No third-party data was received or stored during this test. [A-2] [A-3] _(observed)_\n\n**Hypotheses (13 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Inconclusive: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-004]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n- Inconclusive: This page is structurally related to a previously investigated page on another site. [H-012]\n- Inconclusive: Activating \"Next\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-013]\n\n**Supported hypotheses (2 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Supported: Choosing to reject consent is respected (no additional tracking after rejecting). [H-006] [IV-038]\n- Supported: Rejecting is as easy as accepting. [H-007] [IV-038]\n\n**Contradicted hypotheses (8 of 13; overall: 8 contradicted, 3 inconclusive, 2 supported)**\n- Contradicted: Information typed into \"Email\" is sent to another site before the form is submitted. [H-001] [IV-026]\n- Contradicted: Information typed into \"Password\" is sent to another site before the form is submitted. [H-002] [IV-025]\n- Contradicted: The form requesting password is configured to submit to another site. [H-003] [IV-001]\n- Contradicted: Activating \"Sign in\" leads somewhere other than trustlayer-fixture-72bb70c9b10348e3.test. [H-005] [IV-043]\n- Contradicted: Mobile visitors are shown different content or information requests. [H-008] [IV-029]\n- Contradicted: Visitors arriving from an email link are shown different content. [H-009] [IV-030]\n- Contradicted: Returning visitors are shown different content from first-time visitors. [H-010] [IV-047]\n- Contradicted: Visitors with a different language preference are shown different content. [H-011] [IV-081]\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n  \"points\": [\n    {\n      \"text\": \"Your typing was blocked from reaching the server, so no data was sent or stored.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\",\n        \"IV-026\"\n      ]\n    },\n    {\n      \"text\": \"The site's own script intercepted your input before any submission occurred.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"IV-025\",\n        \"IV-026\"\n      ]\n    },\n    {\n      \"text\": \"No third-party data was received or stored during this test.\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\n        \"A-2\",\n        \"A-3\"\n      ]\n    }\n  ],\n  \"sections\": [\n    \"ALL_HYPOTHESES\",\n    \"SUPPORTED_HYPOTHESES\",\n    \"CONTRADICTED_HYPOTHESES\"\n  ]\n}",
+     "promptTokens": 1817,
+     "outputTokens": 246,
+     "promptS": 19.8,
+     "outputS": 21.1,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ ],
+ "endedAt": "2026-11-30T17:21:06.337Z"
+}

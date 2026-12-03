@@ -68,6 +68,7 @@ export const EVIDENCE_PROVENANCE = {
 };
 
 export const EVIDENCE_TYPE = EVIDENCE_PROVENANCE; // Backward compatibility alias
+export const ACTION_TRACE_VERSION = 2;
 
 export function createEmptyCaseSchema(caseId, target, targetType = 'URL') {
   return {
@@ -232,6 +233,7 @@ export function createEmptyCaseSchema(caseId, target, targetType = 'URL') {
 
     // Multilayer Mode Assessments
     urlRiskAssessment: null,
+    urlAssessment: null,
     redirectAssessment: null, // Mode B
     pageContentAssessment: null, // Mode C
     screenshotIntelligence: null,
@@ -259,6 +261,25 @@ export function createEmptyCaseSchema(caseId, target, targetType = 'URL') {
     },
 
     evidence: [],
+    claimDiscrepancyEvidence: [],
+    destinationInvestigations: [],
+    actionTraceJourneys: [],
+
+    // Milestone 4: Website Trust Memory & Behavioural Drift Intelligence
+    ownerScope: 'local:default',
+    trustMemory: {
+      hasBaseline: false,
+      baselineVersion: null,
+      currentVersion: 1,
+      baselineObservedAt: null,
+      memoryRecordId: null,
+      ownerScope: 'local:default',
+      retentionDays: 90
+    },
+    driftAssessment: null,
+
+    // Milestone 5: Website Integrity Intelligence
+    integrityAssessment: null,
     timeline: [],
     graph: { nodes: [], edges: [] },
     deceptionPath: null,

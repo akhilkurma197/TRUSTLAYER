@@ -69,12 +69,12 @@ export class BrowserInvestigator {
         path: new URL(httpProbe.finalUrl).pathname || '/',
         status: httpProbe.statusCode,
         type: httpProbe.contentType || 'text/html',
-        size: httpProbe.bodySnippet ? `${httpProbe.bodySnippet.length} B` : '0 B',
+        size: Number(httpProbe.headers?.['content-length']) ? `${httpProbe.headers['content-length']} B` : '0 B',
         duration: `${httpProbe.latencyMs}ms`
       });
 
       // 2. DOM & HTML Excavation
-      const pageExtraction = PageStructureExtractor.extract(httpProbe.bodySnippet, urlHostname);
+      const pageExtraction = PageStructureExtractor.extract('', urlHostname);
 
       // Record any external resources discovered as network dependency events
       for (const script of pageExtraction.scripts.slice(0, 10)) {

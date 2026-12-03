@@ -1,0 +1,71 @@
+{
+  "benchmark": "Trust Layer PhiUSIIL URL benchmark",
+  "benchmarkVersion": "1.0.0",
+  "source": {
+    "name": "PhiUSIIL Phishing URL (Website)",
+    "publisher": "UCI Machine Learning Repository",
+    "datasetId": 967,
+    "repositoryUrl": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+    "downloadUrl": "https://archive.ics.uci.edu/static/public/967/data.csv",
+    "citation": "Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website) [Dataset]. UCI Machine Learning Repository. DOI: 10.1016/j.cose.2023.103545.",
+    "license": "CC BY 4.0",
+    "datasetCreated": 2024,
+    "sourceLastUpdated": "2024-05-12",
+    "retrievedDate": "2026-11-07",
+    "sourceSha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "sourceFile": "data/benchmarks/phiusiil-uci-967-2024.csv",
+    "labelMapping": {
+      "source0": "PHISHING",
+      "source1": "LEGITIMATE",
+      "trustLayer1": "PHISHING",
+      "trustLayer0": "LEGITIMATE"
+    },
+    "labelProvenance": "UCI dataset-level class labels. UCI does not publish per-row source record origin, capture time, or individual adjudication evidence in this file."
+  },
+  "benchmarkFile": "data/benchmarks/phiusiil_uci_967_2024.jsonl.gz",
+  "publicSuffixList": {
+    "source": "https://publicsuffix.org/list/public_suffix_list.dat",
+    "version": "2026-11-06_09-01-47_UTC",
+    "license": "MPL-2.0",
+    "sha256": "027fe126522e646b2335c3d564750d7223f0994a1a460107ce4f3a40bd682310",
+    "file": "data/benchmarks/public_suffix_list.dat"
+  },
+  "transformation": {
+    "format": "gzip JSON Lines; one record per exact URL and source label",
+    "sourceRecordId": "1-based data-record ordinal in the pinned UCI CSV; duplicates retain all source record IDs",
+    "url": "Original source URL preserved exactly after CSV decoding and outer whitespace trimming; do not print raw in reports.",
+    "domain": "Registrable domain computed from URL host using the pinned Public Suffix List; IP literals retained as hosts.",
+    "features": "All UCI precomputed website/URL features are dropped; runtime features are recomputed from originalUrl.",
+    "deduplication": "Exact URL + source-label duplicates are represented once with all sourceRecordIds and exactDuplicateCount. Exact URL rows with conflicting labels are retained separately and flagged; no conflicting labels are collapsed.",
+    "nearDuplicates": "Near-duplicate groups use registrable domain + case-folded path + sorted query parameter names; query values are excluded from the fingerprint. These groups are never merged and remain in the same domain split.",
+    "collectionTimestamp": "Unavailable per record; collectedAt is null. retrievedDate records the local source snapshot date only.",
+    "sensitiveUrlHandling": "Original URLs, including any userinfo/query data in the source, are retained in the benchmark. Reports and console output contain no raw URLs or query values."
+  },
+  "quality": {
+    "sourceRows": 235795,
+    "sourceLabelCounts": {
+      "0": 100945,
+      "1": 134850
+    },
+    "deduplicatedRecords": 235370,
+    "exactDuplicateRowsCollapsed": 425,
+    "exactUrlLabelConflictGroups": 0,
+    "malformedRowsExcluded": 0,
+    "uniqueSourceDomainValues": 220086,
+    "sourceDomainValuesWithBothLabels": 54,
+    "uniqueRegistrableDomains": 197301,
+    "registrableDomainsWithBothLabels": 106,
+    "rowsInMixedLabelRegistrableDomains": 607,
+    "nearDuplicateGroups": 5837,
+    "nearDuplicateRowsBeyondFirst": 23692,
+    "nearDuplicateGroupsWithBothLabels": 51,
+    "sourceDomainHostMismatchRows": 36,
+    "potentialSensitiveUrlRows": 1355
+  },
+  "limitations": [
+    "The UCI source has one dataset-level provenance chain; record-level source and collection timestamps are unavailable.",
+    "The source labels are dataset annotations, not independently re-adjudicated Trust Layer ground truth.",
+    "A domain appearing with both labels is preserved as URL-level label heterogeneity and is not resolved by this builder."
+  ],
+  "benchmarkSha256": "84f0ac32806b4aec5f0cf0caf5e9e235faa1874edaa63fb60374e1cd4dd4dc18"
+}

@@ -85,6 +85,7 @@ export async function inspectPointerInteractiveTarget(page, x, y) {
 
 export async function inspectSelectedInteractiveTarget(page, selector) {
   const locator = page.locator(selector).first();
+  if (!await page.locator(selector).count()) throw new InteractiveActionPolicyError('TARGET_UNAVAILABLE');
   const target = await locator.evaluate(inspectInteractiveElement);
   return { locator, target };
 }

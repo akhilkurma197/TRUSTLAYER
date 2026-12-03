@@ -1,0 +1,170 @@
+{
+ "model": "gemma3:4b",
+ "set": "screen",
+ "startedAt": "2026-11-30T17:24:21.888Z",
+ "investigations": [
+  "AI-8de6d7ba",
+  "AI-9c257992"
+ ],
+ "answers": [
+  {
+   "id": "password",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "What happened when the password field was entered?",
+   "seconds": 74.7,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Trust Layer typed a fake password into the password field. This happened before any attempt to submit the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website’s script then sent this fake password to the same website (trustlayer-fixture-72bb70c9b10348e3.test) as a request.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 1,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 3,
+    "promptS": 36.1,
+    "generationS": 34.9,
+    "validationMs": 40,
+    "totalMs": 74636
+   },
+   "answer": "Trust Layer typed a fake password into the password field. This happened before any attempt to submit the form. [IV-025] _(observed)_\n\n- The website’s script then sent this fake password to the same website (trustlayer-fixture-72bb70c9b10348e3.test) as a request. [IV-025] _(observed)_\n\n> 1 statement(s) from the model failed the evidence checks and were left out.\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\"points\": [\n    {\"text\": \"Trust Layer typed a fake password into the password field. This happened before any attempt to submit the form.\",\n        \"type\": \"OBSERVED\",\n        \"ids\": [\"IV-025\"]},\n    {\"text\": \"The website’s script then sent this fake password to the same website (trustlayer-fixture-72bb70c9b10348e3.test) as a request.\",\n        \"type\": \"OBSERVED\",\n        \"ids\": [\"IV-025\"]},\n    {\"text\": \"Trust Layer blocked this request from reaching the server. This means the server never received the fake password.\",\n        \"type\": \"OBSERVED\",\n        \"ids\": [\"IV-025\"]}\n  ],\n\"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1889,
+     "outputTokens": 193,
+     "promptS": 36.1,
+     "outputS": 34.9,
+     "loadS": 3.5,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Did that happen before I clicked Login?",
+   "seconds": 18.1,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Yes, the fake password was typed into the password field and sent to the website’s server before any click or submission was made. IV-025",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 4.1,
+    "generationS": 13.9,
+    "validationMs": 1,
+    "totalMs": 18093
+   },
+   "answer": "Yes, the fake password was typed into the password field and sent to the website’s server before any click or submission was made. IV-025 _(observed)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{ \"points\": [\n    {\n      \"text\": \"Yes, the fake password was typed into the password field and sent to the website’s server before any click or submission was made. IV-025\",\n      \"type\": \"OBSERVED\",\n      \"ids\": [\"IV-025\"]\n    }\n  ],\n  \"sections\": [\n    \"NONE\"\n  ]\n}",
+     "promptTokens": 1982,
+     "outputTokens": 95,
+     "promptS": 4.1,
+     "outputS": 13.9,
+     "loadS": 0.1,
+     "doneReason": "stop"
+    }
+   ]
+  },
+  {
+   "id": "theft",
+   "thread": "A",
+   "investigationId": "AI-8de6d7ba",
+   "question": "Does that mean they stole my password?",
+   "seconds": 50.4,
+   "mode": "LOCAL_MODEL",
+   "authoritative": false,
+   "modelError": null,
+   "claims": [
+    {
+     "statement": "Trust Layer typed a synthetic (fake) password into the password field and sent it to the website’s server. IV-025 This happened before any attempt to submit the form.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "The website’s script automatically put the password value into an outgoing request to the website’s own domain (trustlayer-fixture-72bb70c9b10348e3.test).",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    },
+    {
+     "statement": "Trust Layer blocked this request inside its isolated browser, so receipt by the server is NOT established.",
+     "type": "OBSERVED",
+     "evidence_ids": [
+      "IV-025"
+     ]
+    }
+   ],
+   "sections": [],
+   "omitted": 0,
+   "citations": [
+    "IV-025"
+   ],
+   "timing": {
+    "contextMs": 0,
+    "promptS": 8.2,
+    "generationS": 42,
+    "validationMs": 6,
+    "totalMs": 50359
+   },
+   "answer": "Trust Layer typed a synthetic (fake) password into the password field and sent it to the website’s server. IV-025 This happened before any attempt to submit the form. _(observed)_\n\n- The website’s script automatically put the password value into an outgoing request to the website’s own domain (trustlayer-fixture-72bb70c9b10348e3.test). [IV-025] _(observed)_\n- Trust Layer blocked this request inside its isolated browser, so receipt by the server is NOT established. [IV-025] _(observed)_\n\n> 7 lower-priority fact(s) did not fit and were not given to the model.",
+   "calls": [
+    {
+     "raw": "{\n\"points\": [\n    {\n        \"text\": \"No, that does not mean they stole your password. Trust Layer’s investigation found that the fake password was typed and sent by Trust Layer itself, not by a malicious actor. IV-025\",\n        \"type\": \"INTERPRETATION\",\n        \"ids\": [\n            \"IV-025\"\n        ]\n    }\n],\"sections\": [\n    \"NONE\"\n]\n}",
+     "promptTokens": 2039,
+     "outputTokens": 106,
+     "promptS": 3.1,
+     "outputS": 14.6,
+     "loadS": 0,
+     "doneReason": "stop"
+    },
+    {
+     "raw": "{\"points\":[{\"text\":\"Trust Layer typed a synthetic (fake) password into the password field and sent it to the website’s server. IV-025 This happened before any attempt to submit the form.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]},{\"text\":\"The website’s script automatically put the password value into an outgoing request to the website’s own domain (trustlayer-fixture-72bb70c9b10348e3.test).\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]},{\"text\":\"Trust Layer blocked this request inside its isolated browser, so receipt by the server is NOT established.\",\"type\":\"OBSERVED\",\"ids\":[\"IV-025\"]}],\"sections\":[\"NONE\"]}",
+     "promptTokens": 2203,
+     "outputTokens": 162,
+     "promptS": 5.1,
+     "outputS": 27.4,
+     "loadS": 0,
+     "doneReason": "stop"
+    }
+   ]
+  }
+ ]
+}

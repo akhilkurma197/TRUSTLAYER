@@ -1,0 +1,96 @@
+{
+  "dataset": {
+    "name": "PhiUSIIL Phishing URL (Website)",
+    "datasetId": 967,
+    "version": "2024-05-12",
+    "sourceRows": 235795,
+    "deduplicatedRows": 235370,
+    "sourceSha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "benchmarkSha256": "84f0ac32806b4aec5f0cf0caf5e9e235faa1874edaa63fb60374e1cd4dd4dc18",
+    "labelMapping": {
+      "source0": "PHISHING",
+      "source1": "LEGITIMATE",
+      "trustLayer1": "PHISHING",
+      "trustLayer0": "LEGITIMATE"
+    },
+    "labelQualityWarning": "Dataset-level labels; no row-level adjudication history. Labels are not independently verified outcomes."
+  },
+  "transformations": {
+    "sourceFeaturesUsed": false,
+    "features": "Recomputed with core/ml/url_features.js and URLFeatureExtractor.SCHEMA.",
+    "exactDuplicateHandling": "Pinned builder merges same exact URL and source label, retaining source row ordinals; conflicting-label records are excluded.",
+    "malformedRows": 0,
+    "runtimeUnparseableRows": 0,
+    "runtimeUnparseableInPartitions": 0,
+    "nearDuplicates": "Kept; deterministic group uses registrable domain, case-folded path and query parameter names; same-domain partitioning prevents cross-partition leakage."
+  },
+  "exclusions": {
+    "exactLabelConflictRecords": 0,
+    "legacyDomainRecords": 789,
+    "previouslyInspectedBenchmarkTestDomains": 30012,
+    "previouslyInspectedBenchmarkTestRecords": 35179
+  },
+  "split": {
+    "seed": "trustlayer-phiusiil-candidate-v2-2026-11-07",
+    "ratios": {
+      "train": 0.7,
+      "validation": 0.1,
+      "calibration": 0.1,
+      "test": 0.1
+    },
+    "unit": "Pinned Public Suffix List registrable domain",
+    "classProfileStratification": true,
+    "excludedEarlierHoldout": true,
+    "integrity": {
+      "domainOverlap": 0,
+      "nearDuplicateGroupOverlap": 0,
+      "exactUrlOverlap": 0
+    },
+    "partitions": {
+      "train": {
+        "records": 139719,
+        "domains": 119694,
+        "labelCounts": {
+          "legitimate": 80251,
+          "phishing": 59468
+        }
+      },
+      "validation": {
+        "records": 19883,
+        "domains": 16999,
+        "labelCounts": {
+          "legitimate": 11452,
+          "phishing": 8431
+        }
+      },
+      "calibration": {
+        "records": 19892,
+        "domains": 16254,
+        "labelCounts": {
+          "legitimate": 11451,
+          "phishing": 8441
+        }
+      },
+      "test": {
+        "records": 19908,
+        "domains": 14335,
+        "labelCounts": {
+          "legitimate": 11468,
+          "phishing": 8440
+        }
+      }
+    },
+    "finalTestUsedForSelectionOrCalibration": false
+  },
+  "files": {
+    "publicSuffixListSha256": "027fe126522e646b2335c3d564750d7223f0994a1a460107ce4f3a40bd682310",
+    "trainerSourceSha256": "5b60fc2bd175dbdc0f415052ad8ec9e3eb0a5598ed7ca4256231f5241f5ccf34",
+    "candidatePipelineSha256": "0d7bd4ba70d724d061afe16e7cf7c31f142e17db4ccae3a7d66c24fc9ceb54bf",
+    "productionModelSha256": "08c76466a5d6ed1133296fe6f31bffce869b75d2280888b54a48c9dd8fffa959",
+    "legacyTrainingCorpusSha256": "ab8914ec41f79d90632a30ee3252ca6c030b7c973aa3e17ea5cd2401c11c8001"
+  },
+  "runtime": {
+    "node": "v24.11.1",
+    "extractorSchemaVersion": "url_features_v1.0"
+  }
+}

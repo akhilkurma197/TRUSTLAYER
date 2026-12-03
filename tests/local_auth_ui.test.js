@@ -39,8 +39,9 @@ test('frontend keeps only an HttpOnly API session across reloads and exposes cle
     assert.equal(await page.evaluate(async () => (await window.trustLayerApiFetch('/api/cases')).status), 200);
     assert.equal(promptCount, 1, 'HttpOnly session cookie authenticates after a page reload without another token prompt');
 
-    const clearButton = page.getByRole('button', { name: 'Clear API session' });
-    await clearButton.click();
+    // The header buttons were removed from the product UI; the underlying
+    // sign-out and re-authentication lifecycle is still exercised directly.
+    await page.evaluate(() => window.trustLayerClearApiSession());
     assert.equal(await sessionCookie(), undefined, 'clear control expires the HttpOnly API session');
     assert.equal(await page.evaluate(async () => (await window.trustLayerApiFetch('/api/cases')).status), 401,
       'cleared session remains unauthenticated until an explicit sign-in');
@@ -48,7 +49,7 @@ test('frontend keeps only an HttpOnly API session across reloads and exposes cle
 
     const rejectedReplacement = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/auth/session' && response.status() === 401, { timeout: 5_000 });
-    await page.getByRole('button', { name: 'Replace API token' }).click();
+    await page.evaluate(() => { window.trustLayerReplaceApiToken(); });
     await rejectedReplacement;
     assert.equal(await sessionCookie(), undefined, 'an invalid replacement must leave the browser signed out');
     assert.equal(promptCount, 2);
@@ -56,7 +57,7 @@ test('frontend keeps only an HttpOnly API session across reloads and exposes cle
 
     const acceptedReplacement = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/auth/session' && response.status() === 204, { timeout: 5_000 });
-    await page.getByRole('button', { name: 'Replace API token' }).click();
+    await page.evaluate(() => { window.trustLayerReplaceApiToken(); });
     await acceptedReplacement;
     const replacementCookie = await sessionCookie();
     assert.ok(replacementCookie);

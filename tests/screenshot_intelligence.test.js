@@ -267,7 +267,9 @@ describe('Screenshot Intelligence & Multilayer Assessment Suite', () => {
     assert.equal(icase.status, CASE_STATE.COMPLETED);
     assert.ok(icase.schema.urlRiskAssessment, 'URL Risk Assessment must be populated');
     assert.ok(icase.schema.pageContentAssessment, 'Page Content Assessment must be populated');
-    assert.equal(icase.schema.urlRiskAssessment.classification, 'SAFE');
+    // The written rules do not penalise the host; the shared URL assessment may still say caution from the name model.
+    assert.equal(icase.schema.ruleEngineResult.classification, 'SAFE');
+    assert.notEqual(icase.schema.urlRiskAssessment.riskCategory, 'HIGH_RISK', 'a model score alone never reaches high risk');
     assert.equal(icase.schema.assessment.verificationState, VERIFICATION_STATE.KNOWN_SECURITY_TEST_FIXTURE);
     assert.match(icase.schema.assessment.headline, /Known Security Test Fixture/i);
     assert.equal(icase.riskLevel, 'LOW');

@@ -86,7 +86,8 @@ export class OverallRiskAggregator {
     const accessDenied = pageContentAssessment?.accessStatus === 'BLOCKED_HTTP_403' || pageContentAssessment?.status === 'CONTENT_UNAVAILABLE';
     const urlIndicator = ['PHISHING', 'UNDER_REVIEW'].includes(urlVerdict);
     const redirectIndicator = ['PHISHING', 'UNDER_REVIEW'].includes(redirectVerdict);
-    const modelIndicator = modelPrediction === 'PHISHING';
+    // When the unified URL assessment is supplied it already weighed the model; the raw prediction is not counted again.
+    const modelIndicator = !urlAssessment?.riskCategory && modelPrediction === 'PHISHING';
     const contentSignals = Array.isArray(pageContentAssessment?.signals) ? pageContentAssessment.signals : [];
     const verifiedEvidence = (Array.isArray(pageContentAssessment?.verifiedMaliciousEvidence)
       ? pageContentAssessment.verifiedMaliciousEvidence : []).filter(item => item?.verified === true &&
@@ -129,7 +130,7 @@ export class OverallRiskAggregator {
       outcome = 'SUSPICIOUS'; legacyFinalVerdict = 'UNDER_REVIEW';
       const urlOnly = !fullPageInspected;
       finalRiskLevel = urlVerdict === 'PHISHING' || redirectVerdict === 'PHISHING' || pageRisk === 'HIGH'
-        ? 'HIGH' : (pageRisk === 'MODERATE' || new Set(contentSignals.map(item => item.group).filter(Boolean)).size > 1 ? 'MODERATE' : 'LOW');
+        ? 'HIGH' : (pageRisk === 'MODERATE' || urlAssessment?.riskCategory === 'SUSPICIOUS' || new Set(contentSignals.map(item => item.group).filter(Boolean)).size > 1 ? 'MODERATE' : 'LOW');
       determiningComponent = contentIndicator ? 'Rendered page content indicators'
         : (urlIndicator ? 'URL structure heuristics' : (redirectIndicator ? 'Redirect observations' : 'URL model prediction'));
       headline = urlOnly ? 'Suspicious indicators — page not fully verified' : 'Suspicious indicators observed';
@@ -137,7 +138,7 @@ export class OverallRiskAggregator {
         ? 'Access was denied; the URL indicators remain suspicious, but target page content is unavailable.'
         : (contentIndicator ? (pageContentAssessment?.summary || 'Page features warrant review; no single feature is treated as proof of phishing.')
           : (modelIndicator
-            ? `The URL model predicted phishing${Number.isFinite(modelProbability) ? ` (${(modelProbability * 100).toFixed(1)}%)` : ''}; this is a prediction, not verified page evidence.`
+            ? 'The URL model predicted phishing from the domain name; this is a prediction, not verified page evidence. Redirects and page content were not inspected.'
             : (urlAssessment?.summary || redirectAssessment?.summary || 'Structural or redirect indicators warrant review; they do not prove malicious page behavior.')));
       verdictBasis = contentIndicator ? 'CONTENT_INDICATORS'
         : (urlIndicator ? 'URL_HEURISTIC' : (redirectIndicator ? 'REDIRECT_HEURISTIC' : 'MODEL_PREDICTION'));
@@ -150,9 +151,13 @@ export class OverallRiskAggregator {
       headline = accessDenied ? 'Access denied — target content unavailable' : 'Inspection incomplete — no safety conclusion';
       summary = accessDenied
         ? 'The target returned an access restriction. This does not establish whether the page is malicious or safe.'
-        : (pageContentAssessment?.summary || (inspectionMode === 'MODE_B'
+        // A mode that never renders has a more precise explanation than the
+        // generic "rendered evidence unavailable" content-assessor summary.
+        : (inspectionMode === 'MODE_B'
           ? 'Redirect tracing did not render or inspect page content; the page remains unverified.'
-          : 'URL structure and model predictions are preliminary; page content was not fully inspected.'));
+          : (inspectionMode === 'URL_ONLY'
+            ? 'URL structure and deterministic rules were assessed. Redirects and page content were not inspected, so this is not a final website safety verdict.'
+            : (pageContentAssessment?.summary || 'URL structure and model predictions are preliminary; page content was not fully inspected.')));
       if (invalidVerifiedEvidence && !accessDenied) {
         headline = 'Evidence unavailable or stale — no conclusion';
         summary = 'Evidence presented as verified was stale, future-dated, or incomplete; no final conclusion is available.';

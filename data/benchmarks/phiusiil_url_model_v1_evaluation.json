@@ -1,0 +1,1234 @@
+{
+  "benchmark": "Trust Layer PhiUSIIL URL benchmark",
+  "benchmarkVersion": "1.0.0",
+  "dataSnapshot": {
+    "rows": 235370,
+    "sourceRows": 235795,
+    "sourceSha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "benchmarkSha256": "84f0ac32806b4aec5f0cf0caf5e9e235faa1874edaa63fb60374e1cd4dd4dc18",
+    "labels": {
+      "legitimate": 134850,
+      "phishing": 100945
+    }
+  },
+  "legacyCorpusComparison": {
+    "rows": 60,
+    "exactUrlMatches": 0,
+    "exactUrlLabelDisagreements": 0,
+    "matchingRegistrableDomainsExcluded": 7,
+    "excludedRows": 789,
+    "eligibleRows": 234581
+  },
+  "split": {
+    "seed": "trustlayer-phiusiil-uci967-v1",
+    "method": "PSL registrable-domain groups stratified by domain label profile; SHA-256 ordering and weighted 70/15/15 allocation",
+    "counts": {
+      "train": {
+        "records": 164080,
+        "domains": 137691,
+        "labelCounts": {
+          "legitimate": 94412,
+          "phishing": 69668
+        }
+      },
+      "validation": {
+        "records": 35322,
+        "domains": 29591,
+        "labelCounts": {
+          "legitimate": 20210,
+          "phishing": 15112
+        }
+      },
+      "test": {
+        "records": 35179,
+        "domains": 30012,
+        "labelCounts": {
+          "legitimate": 20222,
+          "phishing": 14957
+        }
+      }
+    },
+    "domainOverlap": 0,
+    "nearDuplicateGroupOverlap": 0,
+    "exactUrlConflictsExcluded": 0
+  },
+  "testMetrics": {
+    "threshold0_5": {
+      "samples": 35179,
+      "accuracy": 0.7313738309787089,
+      "precision": 0.9946111011316687,
+      "recall": 0.37019455773216553,
+      "f1": 0.5395634379263301,
+      "macroF1": 0.6749669338766779,
+      "falsePositiveRate": 0.0014835327860745723,
+      "falseNegativeRate": 0.6298054422678344,
+      "confusionMatrix": {
+        "tp": 5537,
+        "fp": 30,
+        "tn": 20192,
+        "fn": 9420
+      },
+      "rocAuc": 0.8880071657235561,
+      "prAuc": 0.907687942429669
+    },
+    "currentProductionAbstention": {
+      "thresholdLow": 0.38,
+      "thresholdHigh": 0.62,
+      "abstentions": 2649,
+      "abstentionRate": 0.07530060547485716,
+      "coverage": 0.9246993945251428,
+      "errorRateAmongCovered": 0.2532431601598525,
+      "metricsAmongCovered": {
+        "samples": 32530,
+        "accuracy": 0.7467568398401475,
+        "precision": 0.9968682245242111,
+        "recall": 0.334708404109035,
+        "f1": 0.5011505389366598,
+        "macroF1": 0.6657279082027262,
+        "falsePositiveRate": 0.000644617444339763,
+        "falseNegativeRate": 0.665291595890965,
+        "confusionMatrix": {
+          "tp": 4138,
+          "fp": 13,
+          "tn": 20154,
+          "fn": 8225
+        }
+      }
+    },
+    "byPhishingThreshold": [
+      {
+        "threshold": 0.15,
+        "samples": 35179,
+        "accuracy": 0.8600869837118735,
+        "precision": 0.9495564913538214,
+        "recall": 0.7085645517149161,
+        "f1": 0.8115475916992112,
+        "macroF1": 0.8501454052528605,
+        "falsePositiveRate": 0.027840965285332805,
+        "falseNegativeRate": 0.2914354482850839,
+        "confusionMatrix": {
+          "tp": 10598,
+          "fp": 563,
+          "tn": 19659,
+          "fn": 4359
+        }
+      },
+      {
+        "threshold": 0.38,
+        "samples": 35179,
+        "accuracy": 0.7642627704027971,
+        "precision": 0.99,
+        "recall": 0.45009025874172626,
+        "f1": 0.6188353173691226,
+        "macroF1": 0.7241004841408276,
+        "falsePositiveRate": 0.003362674315102364,
+        "falseNegativeRate": 0.5499097412582737,
+        "confusionMatrix": {
+          "tp": 6732,
+          "fp": 68,
+          "tn": 20154,
+          "fn": 8225
+        }
+      },
+      {
+        "threshold": 0.5,
+        "samples": 35179,
+        "accuracy": 0.7313738309787089,
+        "precision": 0.9946111011316687,
+        "recall": 0.37019455773216553,
+        "f1": 0.5395634379263301,
+        "macroF1": 0.6749669338766779,
+        "falsePositiveRate": 0.0014835327860745723,
+        "falseNegativeRate": 0.6298054422678344,
+        "confusionMatrix": {
+          "tp": 5537,
+          "fp": 30,
+          "tn": 20192,
+          "fn": 9420
+        }
+      },
+      {
+        "threshold": 0.62,
+        "samples": 35179,
+        "accuracy": 0.6921174564370789,
+        "precision": 0.996868978805395,
+        "recall": 0.2767266163000602,
+        "f1": 0.43319901617039097,
+        "macroF1": 0.6109291535416922,
+        "falsePositiveRate": 0.0006428642072989813,
+        "falseNegativeRate": 0.7232733836999399,
+        "confusionMatrix": {
+          "tp": 4139,
+          "fp": 13,
+          "tn": 20209,
+          "fn": 10818
+        }
+      },
+      {
+        "threshold": 0.85,
+        "samples": 35179,
+        "accuracy": 0.6395861167173598,
+        "precision": 0.999561403508772,
+        "recall": 0.15237012769940497,
+        "f1": 0.26443116551604107,
+        "macroF1": 0.5128748323956402,
+        "falsePositiveRate": 0.00004945109286915241,
+        "falseNegativeRate": 0.847629872300595,
+        "confusionMatrix": {
+          "tp": 2279,
+          "fp": 1,
+          "tn": 20221,
+          "fn": 12678
+        }
+      }
+    ],
+    "calibration": {
+      "brierScore": 0.19646451717076063,
+      "expectedCalibrationError": 0.22815262798828845,
+      "reliabilityBins": [
+        {
+          "lower": 0,
+          "upper": 0.1,
+          "count": 21997,
+          "meanProbability": 0.03387691503386865,
+          "observedPositiveRate": 0.1458835295722144
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 3428,
+          "meanProbability": 0.14325093348891438,
+          "observedPositiveRate": 0.6651108518086347
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 1786,
+          "meanProbability": 0.24636998880179217,
+          "observedPositiveRate": 0.9014557670772676
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 1386,
+          "meanProbability": 0.34681911976911894,
+          "observedPositiveRate": 0.9660894660894661
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 1015,
+          "meanProbability": 0.4486487684729065,
+          "observedPositiveRate": 0.967487684729064
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 1041,
+          "meanProbability": 0.5530390970220941,
+          "observedPositiveRate": 0.9846301633045149
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 1288,
+          "meanProbability": 0.6378649844720461,
+          "observedPositiveRate": 0.9922360248447205
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 631,
+          "meanProbability": 0.7481973058637081,
+          "observedPositiveRate": 0.9952456418383518
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 688,
+          "meanProbability": 0.8525098837209294,
+          "observedPositiveRate": 0.998546511627907
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "count": 1919,
+          "meanProbability": 0.9705858780614895,
+          "observedPositiveRate": 1
+        }
+      ],
+      "domainClusterConfidenceIntervals": {
+        "method": "percentile bootstrap resampling registrable-domain clusters with replacement",
+        "iterations": 1000,
+        "seed": "trustlayer-phiusiil-ci-v1",
+        "intervals95": {
+          "accuracy": [
+            0.7144512689767064,
+            0.7472375690607734
+          ],
+          "precision": [
+            0.9914691943127962,
+            0.9969302733518491
+          ],
+          "recall": [
+            0.31443334013189206,
+            0.4459651947730229
+          ],
+          "macroF1": [
+            0.6422781058652147,
+            0.7141928698903454
+          ],
+          "falsePositiveRate": [
+            0.0009365603588504953,
+            0.0020860236416012715
+          ],
+          "falseNegativeRate": [
+            0.5534326614081215,
+            0.6848712214125965
+          ]
+        }
+      }
+    },
+    "confidenceCounts": {
+      "LOW": 2649,
+      "MODERATE": 4360,
+      "HIGH": 25890,
+      "CRITICAL": 2280
+    },
+    "urlStructuralSlices": {
+      "HTTPS": {
+        "samples": 26444,
+        "accuracy": 0.841173801240357,
+        "precision": 0.9855907780979827,
+        "recall": 0.32979749276759884,
+        "f1": 0.4942196531791908,
+        "macroF1": 0.7000077271817361,
+        "falsePositiveRate": 0.0014835327860745723,
+        "falseNegativeRate": 0.6702025072324012,
+        "confusionMatrix": {
+          "tp": 2052,
+          "fp": 30,
+          "tn": 20192,
+          "fn": 4170
+        },
+        "shareOfTest": 0.751698456465505
+      },
+      "HTTP or other scheme": {
+        "samples": 8735,
+        "accuracy": 0.3989696622781912,
+        "precision": 1,
+        "recall": 0.3989696622781912,
+        "f1": 0.5703764320785598,
+        "macroF1": 0.2851882160392799,
+        "falsePositiveRate": null,
+        "falseNegativeRate": 0.6010303377218088,
+        "confusionMatrix": {
+          "tp": 3485,
+          "fp": 0,
+          "tn": 0,
+          "fn": 5250
+        },
+        "shareOfTest": 0.24830154353449502
+      },
+      "Suspicious TLD feature present": {
+        "samples": 2161,
+        "accuracy": 0.7325312355391023,
+        "precision": 0.9979195561719834,
+        "recall": 0.714498510427011,
+        "f1": 0.8327546296296297,
+        "macroF1": 0.5826590700111196,
+        "falsePositiveRate": 0.02040816326530612,
+        "falseNegativeRate": 0.2855014895729891,
+        "confusionMatrix": {
+          "tp": 1439,
+          "fp": 3,
+          "tn": 144,
+          "fn": 575
+        },
+        "shareOfTest": 0.06142869325449842
+      },
+      "Sensitive-looking query key present": {
+        "samples": 199,
+        "accuracy": 0.949748743718593,
+        "precision": 1,
+        "recall": 0.949748743718593,
+        "f1": 0.9742268041237113,
+        "macroF1": 0.48711340206185566,
+        "falsePositiveRate": null,
+        "falseNegativeRate": 0.05025125628140704,
+        "confusionMatrix": {
+          "tp": 189,
+          "fp": 0,
+          "tn": 0,
+          "fn": 10
+        },
+        "shareOfTest": 0.0056567838767446485
+      }
+    },
+    "modelRuleDisagreementCount": 4300,
+    "modelRuleDisagreements": [
+      {
+        "sourceRecordId": "uci-967-record-93",
+        "registrableDomain": "a04854e8-0cca-4b74-80e6-aacb14a4a5f7.id.repl.co",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9939
+      },
+      {
+        "sourceRecordId": "uci-967-record-152",
+        "registrableDomain": "securitycamera-at-2022.life",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9675
+      },
+      {
+        "sourceRecordId": "uci-967-record-287",
+        "registrableDomain": "microsoftups.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.66
+      },
+      {
+        "sourceRecordId": "uci-967-record-330",
+        "registrableDomain": "support-management-76454.web.app",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.8093
+      },
+      {
+        "sourceRecordId": "uci-967-record-335",
+        "registrableDomain": "50220.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9962
+      },
+      {
+        "sourceRecordId": "uci-967-record-352",
+        "registrableDomain": "bafybeibkgor6o4si6frcggxpnkpmanvk77xarnbvnzv5orsjlmefg3yqhm.ipfs.dweb.link",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.998
+      },
+      {
+        "sourceRecordId": "uci-967-record-467",
+        "registrableDomain": "bhwkke.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6654
+      },
+      {
+        "sourceRecordId": "uci-967-record-601",
+        "registrableDomain": "atandt-dynamic-iamlrr-lrrcontroller-iam-op.yolasite.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9819
+      },
+      {
+        "sourceRecordId": "uci-967-record-608",
+        "registrableDomain": "quarguatmela51.repl.co",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6743
+      },
+      {
+        "sourceRecordId": "uci-967-record-630",
+        "registrableDomain": "66-29-145-227.cprapid.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 1
+      },
+      {
+        "sourceRecordId": "uci-967-record-707",
+        "registrableDomain": "zgfiab.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9942
+      },
+      {
+        "sourceRecordId": "uci-967-record-776",
+        "registrableDomain": "fapecalijobutaka.biz",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.8068
+      },
+      {
+        "sourceRecordId": "uci-967-record-863",
+        "registrableDomain": "50220.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9956
+      },
+      {
+        "sourceRecordId": "uci-967-record-888",
+        "registrableDomain": "66-29-145-227.cprapid.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9997
+      },
+      {
+        "sourceRecordId": "uci-967-record-928",
+        "registrableDomain": "ijlquc.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.902
+      },
+      {
+        "sourceRecordId": "uci-967-record-1000",
+        "registrableDomain": "applethoughts.com",
+        "label": "LEGITIMATE",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0667
+      },
+      {
+        "sourceRecordId": "uci-967-record-1005",
+        "registrableDomain": "coinbasewalletones.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7377
+      },
+      {
+        "sourceRecordId": "uci-967-record-1062",
+        "registrableDomain": "46-137-69-52.cprapid.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.993
+      },
+      {
+        "sourceRecordId": "uci-967-record-1174",
+        "registrableDomain": "prefeituramunicipaldebarueri.top",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9312
+      },
+      {
+        "sourceRecordId": "uci-967-record-1191",
+        "registrableDomain": "defit-caisse-nouvelle-an.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7931
+      },
+      {
+        "sourceRecordId": "uci-967-record-1300",
+        "registrableDomain": "straforkutu.online",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7541
+      },
+      {
+        "sourceRecordId": "uci-967-record-1625",
+        "registrableDomain": "syneoshealth-iso9001.com",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6862
+      },
+      {
+        "sourceRecordId": "uci-967-record-1719",
+        "registrableDomain": "xsph.ru",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6323
+      },
+      {
+        "sourceRecordId": "uci-967-record-1852",
+        "registrableDomain": "business01872961.web.app",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2183
+      },
+      {
+        "sourceRecordId": "uci-967-record-1907",
+        "registrableDomain": "dev-gracefulhk.pantheonsite.io",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.8797
+      },
+      {
+        "sourceRecordId": "uci-967-record-1993",
+        "registrableDomain": "sckdvpu.cn",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7166
+      },
+      {
+        "sourceRecordId": "uci-967-record-2035",
+        "registrableDomain": "42web.io",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.8307
+      },
+      {
+        "sourceRecordId": "uci-967-record-2041",
+        "registrableDomain": "luminous-druid-397b44.netlify.app",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7244
+      },
+      {
+        "sourceRecordId": "uci-967-record-2063",
+        "registrableDomain": "appdomain.cloud",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9999
+      },
+      {
+        "sourceRecordId": "uci-967-record-2100",
+        "registrableDomain": "ayt-103563-100603.square.site",
+        "label": "PHISHING",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.9483
+      }
+    ],
+    "falsePositives": [
+      {
+        "sourceRecordId": "uci-967-record-406",
+        "registrableDomain": "military-aerospace-technology.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5755
+      },
+      {
+        "sourceRecordId": "uci-967-record-6168",
+        "registrableDomain": "foxco-2ndbn-9thmarines.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5262
+      },
+      {
+        "sourceRecordId": "uci-967-record-17693",
+        "registrableDomain": "butterfly-conservation-armenia.org",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.635
+      },
+      {
+        "sourceRecordId": "uci-967-record-26447",
+        "registrableDomain": "behind-the-enemy-lines.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.524
+      },
+      {
+        "sourceRecordId": "uci-967-record-36798",
+        "registrableDomain": "christianismeaujourdhui.info",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5125
+      },
+      {
+        "sourceRecordId": "uci-967-record-40612",
+        "registrableDomain": "top-fashion-models.info",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7246
+      },
+      {
+        "sourceRecordId": "uci-967-record-43540",
+        "registrableDomain": "halles-de-lyon-paulbocuse.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6411
+      },
+      {
+        "sourceRecordId": "uci-967-record-55540",
+        "registrableDomain": "st-marys-catholic.bromley.sch.uk",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6855
+      },
+      {
+        "sourceRecordId": "uci-967-record-62005",
+        "registrableDomain": "scottish-enterprise-mediacentre.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5395
+      },
+      {
+        "sourceRecordId": "uci-967-record-63594",
+        "registrableDomain": "memorial-national-des-marins.fr",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6544
+      },
+      {
+        "sourceRecordId": "uci-967-record-68877",
+        "registrableDomain": "pebble-in-the-pond.co.uk",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.58
+      },
+      {
+        "sourceRecordId": "uci-967-record-73869",
+        "registrableDomain": "equipecycliste-groupama-fdj.fr",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5867
+      },
+      {
+        "sourceRecordId": "uci-967-record-87633",
+        "registrableDomain": "wir-sind-dann-mal-weg.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6757
+      },
+      {
+        "sourceRecordId": "uci-967-record-89728",
+        "registrableDomain": "elektronikai-hulladek-felvasarlas.hu",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6218
+      },
+      {
+        "sourceRecordId": "uci-967-record-102403",
+        "registrableDomain": "gt-world-challenge-europe.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6302
+      },
+      {
+        "sourceRecordId": "uci-967-record-113929",
+        "registrableDomain": "environmentalhistory-au-nz.org",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5232
+      },
+      {
+        "sourceRecordId": "uci-967-record-124545",
+        "registrableDomain": "i-love-delray-beach.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5033
+      },
+      {
+        "sourceRecordId": "uci-967-record-127610",
+        "registrableDomain": "pinkladyfoodphotographeroftheyear.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5164
+      },
+      {
+        "sourceRecordId": "uci-967-record-130513",
+        "registrableDomain": "novotel-dubai-world-trade-centre.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.8831
+      },
+      {
+        "sourceRecordId": "uci-967-record-136214",
+        "registrableDomain": "developpement-durable.gouv.fr",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.663
+      },
+      {
+        "sourceRecordId": "uci-967-record-148504",
+        "registrableDomain": "drustvo-zenska-svetovalnica.si",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5066
+      },
+      {
+        "sourceRecordId": "uci-967-record-153224",
+        "registrableDomain": "asbestos-removal-specialists.co.uk",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6514
+      },
+      {
+        "sourceRecordId": "uci-967-record-160241",
+        "registrableDomain": "developpement-durable.gouv.fr",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.6079
+      },
+      {
+        "sourceRecordId": "uci-967-record-167501",
+        "registrableDomain": "the-medium-is-not-enough.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7362
+      },
+      {
+        "sourceRecordId": "uci-967-record-193107",
+        "registrableDomain": "ihr-immobilienmakler-in-heidelberg.de",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.7704
+      },
+      {
+        "sourceRecordId": "uci-967-record-193706",
+        "registrableDomain": "collingsworthpubliclibrary.info",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.593
+      },
+      {
+        "sourceRecordId": "uci-967-record-198926",
+        "registrableDomain": "amdigital.co.uk",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5009
+      },
+      {
+        "sourceRecordId": "uci-967-record-199093",
+        "registrableDomain": "international-schools-database.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5577
+      },
+      {
+        "sourceRecordId": "uci-967-record-211484",
+        "registrableDomain": "bmvc2021-virtualconference.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5099
+      },
+      {
+        "sourceRecordId": "uci-967-record-221665",
+        "registrableDomain": "graf-von-faber-castell.com",
+        "label": "LEGITIMATE",
+        "prediction": "PHISHING",
+        "phishingProbability": 0.5941
+      }
+    ],
+    "falseNegatives": [
+      {
+        "sourceRecordId": "uci-967-record-30",
+        "registrableDomain": "liuy-9a930.web.app",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1344
+      },
+      {
+        "sourceRecordId": "uci-967-record-35",
+        "registrableDomain": "hidok4f8zl.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1442
+      },
+      {
+        "sourceRecordId": "uci-967-record-38",
+        "registrableDomain": "www.ooguy.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0699
+      },
+      {
+        "sourceRecordId": "uci-967-record-53",
+        "registrableDomain": "sabadonoappmagazine.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0345
+      },
+      {
+        "sourceRecordId": "uci-967-record-60",
+        "registrableDomain": "metafb-tvz6efk.web.app",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1067
+      },
+      {
+        "sourceRecordId": "uci-967-record-109",
+        "registrableDomain": "carisss.repl.co",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2184
+      },
+      {
+        "sourceRecordId": "uci-967-record-122",
+        "registrableDomain": "commetryx.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4965
+      },
+      {
+        "sourceRecordId": "uci-967-record-150",
+        "registrableDomain": "mefound.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2983
+      },
+      {
+        "sourceRecordId": "uci-967-record-228",
+        "registrableDomain": "fbcode.co",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1614
+      },
+      {
+        "sourceRecordId": "uci-967-record-247",
+        "registrableDomain": "wrkbenchh.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0695
+      },
+      {
+        "sourceRecordId": "uci-967-record-261",
+        "registrableDomain": "xsph.ru",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4709
+      },
+      {
+        "sourceRecordId": "uci-967-record-273",
+        "registrableDomain": "wifizone.org",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1266
+      },
+      {
+        "sourceRecordId": "uci-967-record-333",
+        "registrableDomain": "faewood.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0117
+      },
+      {
+        "sourceRecordId": "uci-967-record-374",
+        "registrableDomain": "inviosped-titolare.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4592
+      },
+      {
+        "sourceRecordId": "uci-967-record-417",
+        "registrableDomain": "blocktrail.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4347
+      },
+      {
+        "sourceRecordId": "uci-967-record-445",
+        "registrableDomain": "chieuphan-bdshotram.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3552
+      },
+      {
+        "sourceRecordId": "uci-967-record-481",
+        "registrableDomain": "is.gd",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0023
+      },
+      {
+        "sourceRecordId": "uci-967-record-494",
+        "registrableDomain": "adobe1023.web.app",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0497
+      },
+      {
+        "sourceRecordId": "uci-967-record-512",
+        "registrableDomain": "tamtilo.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.049
+      },
+      {
+        "sourceRecordId": "uci-967-record-621",
+        "registrableDomain": "blocktrail.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2821
+      },
+      {
+        "sourceRecordId": "uci-967-record-687",
+        "registrableDomain": "terapiaespecializada.es",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0202
+      },
+      {
+        "sourceRecordId": "uci-967-record-697",
+        "registrableDomain": "nogiledeneli.ru",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1977
+      },
+      {
+        "sourceRecordId": "uci-967-record-708",
+        "registrableDomain": "yodsecinserv.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0964
+      },
+      {
+        "sourceRecordId": "uci-967-record-783",
+        "registrableDomain": "dev-sbdjsdbabsefuridaaa.pantheonsite.io",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4081
+      },
+      {
+        "sourceRecordId": "uci-967-record-793",
+        "registrableDomain": "ecolerubanvert.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.315
+      },
+      {
+        "sourceRecordId": "uci-967-record-810",
+        "registrableDomain": "soulpowerlive.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2585
+      },
+      {
+        "sourceRecordId": "uci-967-record-840",
+        "registrableDomain": "blocktrail.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3502
+      },
+      {
+        "sourceRecordId": "uci-967-record-855",
+        "registrableDomain": "myparcel-7da57.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3316
+      },
+      {
+        "sourceRecordId": "uci-967-record-865",
+        "registrableDomain": "mahallafond.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4985
+      },
+      {
+        "sourceRecordId": "uci-967-record-901",
+        "registrableDomain": "downtraff.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1475
+      },
+      {
+        "sourceRecordId": "uci-967-record-948",
+        "registrableDomain": "mattiazambetti.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0063
+      },
+      {
+        "sourceRecordId": "uci-967-record-957",
+        "registrableDomain": "crypto-pool.fr",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2809
+      },
+      {
+        "sourceRecordId": "uci-967-record-961",
+        "registrableDomain": "yoga-v-e0f5a.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4378
+      },
+      {
+        "sourceRecordId": "uci-967-record-986",
+        "registrableDomain": "greathills6.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3068
+      },
+      {
+        "sourceRecordId": "uci-967-record-1025",
+        "registrableDomain": "karizcustomizeme.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3657
+      },
+      {
+        "sourceRecordId": "uci-967-record-1028",
+        "registrableDomain": "dj-wedding.tk",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4177
+      },
+      {
+        "sourceRecordId": "uci-967-record-1029",
+        "registrableDomain": "rgystre3.repl.co",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1472
+      },
+      {
+        "sourceRecordId": "uci-967-record-1087",
+        "registrableDomain": "sharepoint.agency",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3024
+      },
+      {
+        "sourceRecordId": "uci-967-record-1183",
+        "registrableDomain": "disinvestigations.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3629
+      },
+      {
+        "sourceRecordId": "uci-967-record-1209",
+        "registrableDomain": "shipinhaoshop.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1632
+      },
+      {
+        "sourceRecordId": "uci-967-record-1243",
+        "registrableDomain": "gmxfka.web.app",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.016
+      },
+      {
+        "sourceRecordId": "uci-967-record-1253",
+        "registrableDomain": "av-receiver-experte.de",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0254
+      },
+      {
+        "sourceRecordId": "uci-967-record-1308",
+        "registrableDomain": "gg4288.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1941
+      },
+      {
+        "sourceRecordId": "uci-967-record-1315",
+        "registrableDomain": "doc-postale.firebaseapp.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1586
+      },
+      {
+        "sourceRecordId": "uci-967-record-1325",
+        "registrableDomain": "fbcode.co",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.2219
+      },
+      {
+        "sourceRecordId": "uci-967-record-1332",
+        "registrableDomain": "blocktrail.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.3934
+      },
+      {
+        "sourceRecordId": "uci-967-record-1340",
+        "registrableDomain": "mutfakci.az",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.0167
+      },
+      {
+        "sourceRecordId": "uci-967-record-1450",
+        "registrableDomain": "feticost.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1225
+      },
+      {
+        "sourceRecordId": "uci-967-record-1458",
+        "registrableDomain": "55web.repl.co",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.1414
+      },
+      {
+        "sourceRecordId": "uci-967-record-1460",
+        "registrableDomain": "webprogobest.com",
+        "label": "PHISHING",
+        "prediction": "LEGITIMATE",
+        "phishingProbability": 0.4753
+      }
+    ],
+    "legacyDisagreementCaseReview": [
+      {
+        "registrableDomain": "netflix-billing-alert.gq",
+        "legacy": {
+          "legacyLabel": "PHISHING",
+          "modelPrediction": "PHISHING",
+          "phishingProbability": 0.9847,
+          "ruleClassification": "UNDER_REVIEW",
+          "ruleScore": 55
+        },
+        "benchmark": {
+          "records": 0,
+          "sourceLabels": {
+            "PHISHING": 0,
+            "LEGITIMATE": 0
+          },
+          "sourceRecordIds": [],
+          "exactUrlMatchRecordIds": []
+        }
+      },
+      {
+        "registrableDomain": "evil-phish-portal.pw",
+        "legacy": {
+          "legacyLabel": "PHISHING",
+          "modelPrediction": "PHISHING",
+          "phishingProbability": 0.9746,
+          "ruleClassification": "UNDER_REVIEW",
+          "ruleScore": 41
+        },
+        "benchmark": {
+          "records": 0,
+          "sourceLabels": {
+            "PHISHING": 0,
+            "LEGITIMATE": 0
+          },
+          "sourceRecordIds": [],
+          "exactUrlMatchRecordIds": []
+        }
+      },
+      {
+        "registrableDomain": "dhl-express-package-delivery-tax.racing",
+        "legacy": {
+          "legacyLabel": "PHISHING",
+          "modelPrediction": "PHISHING",
+          "phishingProbability": 0.9961,
+          "ruleClassification": "UNDER_REVIEW",
+          "ruleScore": 50
+        },
+        "benchmark": {
+          "records": 0,
+          "sourceLabels": {
+            "PHISHING": 0,
+            "LEGITIMATE": 0
+          },
+          "sourceRecordIds": [],
+          "exactUrlMatchRecordIds": []
+        }
+      }
+    ]
+  },
+  "quality": {
+    "sourceRows": 235795,
+    "sourceLabelCounts": {
+      "0": 100945,
+      "1": 134850
+    },
+    "deduplicatedRecords": 235370,
+    "exactDuplicateRowsCollapsed": 425,
+    "exactUrlLabelConflictGroups": 0,
+    "malformedRowsExcluded": 0,
+    "uniqueSourceDomainValues": 220086,
+    "sourceDomainValuesWithBothLabels": 54,
+    "uniqueRegistrableDomains": 197301,
+    "registrableDomainsWithBothLabels": 106,
+    "rowsInMixedLabelRegistrableDomains": 607,
+    "nearDuplicateGroups": 5837,
+    "nearDuplicateRowsBeyondFirst": 23692,
+    "nearDuplicateGroupsWithBothLabels": 51,
+    "sourceDomainHostMismatchRows": 36,
+    "potentialSensitiveUrlRows": 1355,
+    "exactUrlMatchesWithLegacyCorpus": 0,
+    "exactUrlLabelDisagreementsWithLegacyCorpus": 0
+  },
+  "limitations": [
+    "UCI labels are dataset reference labels, not independently re-adjudicated Trust Layer ground truth.",
+    "No per-record source origin or collection timestamp is present; source-level collection time cannot be assigned to each URL.",
+    "Confidence intervals bootstrap registrable-domain clusters, but do not account for source-label error or the single-source dataset design.",
+    "The fixed model has never been fitted or calibrated on this benchmark; calibration values are evaluation only and were not used to adjust it."
+  ]
+}
